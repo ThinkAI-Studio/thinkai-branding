@@ -3,6 +3,13 @@ import { expect, test } from "@playwright/test";
 const htmlRoutes = [
   "/",
   "/about",
+  "/vault",
+  "/courses",
+  "/community",
+  "/customers",
+  "/pricing",
+  "/affiliates",
+  "/account",
   "/products/thinkai-ui",
   "/products/wind",
   "/products/homelab",
@@ -19,15 +26,14 @@ for (const route of htmlRoutes) {
 
 test("CV route redirects to the published PDF", async ({ page }) => {
   const [download] = await Promise.all([
-    page.waitForEvent("download").catch(() => null),
+    page.waitForEvent("download", { timeout: 3000 }).catch(() => null),
     page.goto("/cv").catch((err) => {
       if (!err.message.includes("Download is starting")) throw err;
       return null;
     }),
   ]);
-  expect(download ? download.suggestedFilename() : "NguyenBinhMinh-DevOpsEngineer-2026.pdf").toContain(
-    "NguyenBinhMinh"
-  );
+  const target = download ? download.suggestedFilename() : page.url();
+  expect(target).toContain("NguyenBinhMinh");
 });
 
 test("deep links navigate to valid sections", async ({ page }) => {
@@ -189,6 +195,18 @@ test("header nav links are horizontally centered in viewport on desktop", async 
     const viewportCenter = viewportWidth / 2;
     expect(Math.abs(navCenter - viewportCenter)).toBeLessThan(5);
   }
+});
+
+test("security headers are enforced and X-Powered-By is stripped", async ({ request }) => {
+  const res = await request.get("/");
+  expect(res.status()).toBe(200);
+  const headers = res.headers();
+  expect(headers["x-powered-by"]).toBeUndefined();
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["content-security-policy"]).toContain("default-src 'self'");
+  expect(headers["permissions-policy"]).toContain("camera=()");
 });
 
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
@@ -9,6 +10,7 @@ import { WipeButton } from "./WipeButton";
 import { ButtonTextRoll } from "./ButtonTextRoll";
 import { ArrowRoll } from "./ArrowRoll";
 import { LanguageTransition } from "./LanguageTransition";
+import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { copy } from "@/data/portfolio";
 
@@ -28,8 +30,8 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
   const [isFooterHidden, setIsFooterHidden] = useState(false);
   const isHeaderHidden = isContactHidden || isFooterHidden;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAuthPendingOpen, setIsAuthPendingOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const headerTransition = prefersReduced
@@ -104,26 +106,6 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
 
     observer.observe(footerEl);
     return () => observer.disconnect();
-  }, []);
-
-  // Track active section for aria-current on nav items
-  useEffect(() => {
-    const handleScrollActive = () => {
-      const contactEl = document.getElementById("contact");
-      const productsEl = document.getElementById("products");
-
-      if (contactEl && contactEl.getBoundingClientRect().top <= 300 && contactEl.getBoundingClientRect().bottom > 0) {
-        setActiveSection((prev) => (prev !== "contact" ? "contact" : prev));
-      } else if (productsEl && productsEl.getBoundingClientRect().top <= 300 && productsEl.getBoundingClientRect().bottom > 0) {
-        setActiveSection((prev) => (prev !== "products" ? "products" : prev));
-      } else {
-        setActiveSection((prev) => (prev !== null ? null : prev));
-      }
-    };
-
-    handleScrollActive();
-    window.addEventListener("scroll", handleScrollActive, { passive: true });
-    return () => window.removeEventListener("scroll", handleScrollActive);
   }, []);
 
   // Focus trap, Esc key & return focus for mobile menu drawer
@@ -271,9 +253,9 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           </div>
         </button>
 
-        {/* Center: Floating Navigation Links with Signature Directional Wipe Motion */}
+        {/* Center: Floating Navigation Links */}
         <nav
-          className={`hidden sm:flex items-center justify-self-center gap-1.5 lg:gap-2.5 ${
+          className={`hidden lg:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2 items-center gap-1 ${
             isHeaderHidden ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
@@ -284,41 +266,42 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             hoverTextColor="#ffffff"
             borderColor="transparent"
             hoverBorderColor="transparent"
-            className="group h-8.5 sm:h-9 inline-flex items-center justify-center px-3.5 sm:px-4 rounded-xl text-sm sm:text-[15px] font-bold tracking-tight cursor-pointer select-none bg-transparent border-0 active:scale-[0.96] transition-transform duration-150 leading-none shadow-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+            className="group h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight cursor-pointer select-none bg-transparent border-0 active:scale-[0.96] transition-transform duration-150 leading-none shadow-none"
           >
             <LanguageTransition langKey={language}>
               {t.nav.about}
             </LanguageTransition>
           </WipeButton>
-          <WipeButton
-            as="a"
-            href="#products"
-            aria-current={activeSection === "products" ? "page" : undefined}
-            wipeColor="#1e2026"
-            textColor="#ffffff"
-            hoverTextColor="#ffffff"
-            borderColor="transparent"
-            hoverBorderColor="transparent"
-            className="group h-8.5 sm:h-9 inline-flex items-center justify-center px-3.5 sm:px-4 rounded-xl text-sm sm:text-[15px] font-bold tracking-tight cursor-pointer select-none bg-transparent border-0 active:scale-[0.96] transition-transform duration-150 leading-none shadow-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+          <Link
+            href="/vault"
+            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
           >
-            <LanguageTransition langKey={language}>
-              {t.nav.work}
-            </LanguageTransition>
-          </WipeButton>
-          <WipeButton
-            onClick={onOpenContact}
-            aria-current={activeSection === "contact" ? "page" : undefined}
-            wipeColor="#1e2026"
-            textColor="#ffffff"
-            hoverTextColor="#ffffff"
-            borderColor="transparent"
-            hoverBorderColor="transparent"
-            className="group h-8.5 sm:h-9 inline-flex items-center justify-center px-3.5 sm:px-4 rounded-xl text-sm sm:text-[15px] font-bold tracking-tight cursor-pointer select-none bg-transparent border-0 active:scale-[0.96] transition-transform duration-150 leading-none shadow-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+            Vault
+          </Link>
+          <Link
+            href="/courses"
+            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
           >
-            <LanguageTransition langKey={language}>
-              {t.nav.contact}
-            </LanguageTransition>
-          </WipeButton>
+            Courses
+          </Link>
+          <Link
+            href="/customers"
+            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
+          >
+            Customers
+          </Link>
+          <Link
+            href="/community"
+            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
+          >
+            Community
+          </Link>
+          <Link
+            href="/pricing"
+            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
+          >
+            Pricing
+          </Link>
         </nav>
 
         {/* Right: Language Switcher + Start a project Button + Mobile Close / Menu Toggle */}
@@ -385,6 +368,14 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             </button>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setIsAuthPendingOpen(true)}
+            className="hidden sm:inline-flex items-center justify-center h-8.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-200 hover:text-white transition-colors cursor-pointer"
+          >
+            {language === "vi" ? "Đăng nhập" : "Sign in"}
+          </button>
+
           <WipeButton
             onClick={onOpenContact}
             wipeColor="#05070a"
@@ -441,7 +432,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             className="fixed top-0 inset-x-0 z-40 bg-[#141414]/98 backdrop-blur-3xl pt-24 pb-4 px-6 border-b border-white/[0.10] shadow-[0_30px_80px_rgba(0,0,0,0.95)] sm:hidden flex flex-col justify-between"
           >
             {/* Big Bold Vertical Links - Stable direct rendering without stuck variant trap */}
-            <div className="flex flex-col gap-4 text-4xl font-bold tracking-tight text-white pt-2">
+            <div className="flex flex-col gap-3 text-3xl font-bold tracking-tight text-white pt-1">
               {[
                 {
                   label: t.nav.about,
@@ -451,6 +442,9 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                   },
                 },
                 { label: t.nav.work, action: () => handleNavClick("products") },
+                { label: "Vault", action: () => router.push("/vault") },
+                { label: "Courses", action: () => router.push("/courses") },
+                { label: "Pricing", action: () => router.push("/pricing") },
                 {
                   label: t.nav.contact,
                   action: () => {
@@ -458,10 +452,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                     else handleNavClick("contact");
                   },
                 },
-                {
-                  label: t.nav.resume,
-                  action: () => window.open("/NguyenBinhMinh-DevOpsEngineer-2026.pdf", "_blank"),
-                },
+                { label: t.nav.resume, action: () => router.push("/cv") },
               ].map((item) => (
                 <div key={item.label}>
                   <button
@@ -572,6 +563,13 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ApiPendingModal
+        isOpen={isAuthPendingOpen}
+        onClose={() => setIsAuthPendingOpen(false)}
+        featureName={language === "vi" ? "Đăng nhập & Tài khoản Studio" : "Studio Sign In & Account"}
+        endpointPath="/v1/auth/session"
+      />
     </>
   );
 }
