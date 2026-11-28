@@ -7,7 +7,13 @@ import { useLanguage } from "@/context/LanguageContext";
 import { TaiHeader } from "@/components/tai-ui/TaiHeader";
 import { MaskedTextReveal } from "@/components/tai-ui/MaskedTextReveal";
 import { HeroSection } from "@/components/tai-ui/HeroSection";
-import { ChapterHolodexCarousel } from "@/components/tai-ui/ChapterHolodexCarousel";
+import { EcosystemTicker } from "@/components/platform/EcosystemTicker";
+import {
+  HomeCoursesPreview,
+  HomeVaultPreview,
+  HomePricingSection,
+} from "@/components/platform/HomePlatformPreviews";
+import { ThinkAiTerminalPreview } from "@/components/platform/ThinkAiTerminalPreview";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
 import { WipeButton } from "@/components/tai-ui/WipeButton";
 import { SkillsGrid } from "@/components/tai-ui/SkillsGrid";
@@ -52,13 +58,20 @@ export default function PortfolioPage() {
       />
 
       <main id="main-content" tabIndex={-1} className="outline-none">
-      {/* ─── 02. HERO SECTION (Moonlight Glitter Path 2D Dither Canvas) ─── */}
-      <HeroSection />
+      {/* ─── 02. HERO SECTION (Interactive 3D Ocean + Asymmetric Holodex) ─── */}
+      <HeroSection onOpenContact={() => setIsContactOpen(true)} />
 
-      {/* ─── 03. CHAPTER 01 CAROUSEL (GPU Progress + Holodex 3D Stack) ─── */}
-      <ChapterHolodexCarousel />
+      {/* ─── 03. ECOSYSTEM TICKER (Verified Stack Strip) ─── */}
+      <EcosystemTicker />
 
-      {/* ─── 04. PRODUCT SHOWCASE (Progressive Disclosure Split Grid) ─── */}
+      {/* ─── 04. COURSES & VAULT PREVIEWS (Skeleton-First Platform) ─── */}
+      <HomeCoursesPreview />
+      <HomeVaultPreview />
+
+      {/* ─── 05. THINKAI INTERACTIVE TERMINAL ─── */}
+      <ThinkAiTerminalPreview />
+
+      {/* ─── 06. PRODUCT SHOWCASE (Progressive Disclosure Split Grid) ─── */}
       <section id="products" className="relative z-20 bg-[#030305] py-24 sm:py-32 border-t border-white/[0.08] tai-container-lines">
         <span id="work" className="sr-only" />
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
@@ -178,10 +191,13 @@ export default function PortfolioPage() {
       {/* ─── 05. REVIEWS MARQUEE (below Products, above Tech Skills) ─── */}
       <ReviewMarquee />
 
-      {/* ─── 06. SKILLS SECTION (12 Individual Skill Cards with Scroll Stagger) ─── */}
+      {/* ─── 08. SKILLS SECTION (12 Individual Skill Cards with Scroll Stagger) ─── */}
       <SkillsGrid />
 
-      {/* ─── 06.5. FREQUENTLY ASKED QUESTIONS ─── */}
+      {/* ─── 09. MEMBERSHIP PRICING SKELETON ─── */}
+      <HomePricingSection />
+
+      {/* ─── 09.5. FREQUENTLY ASKED QUESTIONS ─── */}
       <FaqSection />
 
       {/* ─── 07. CALL TO ACTION CLOSURE ─── */}

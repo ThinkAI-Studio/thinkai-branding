@@ -209,4 +209,33 @@ test("security headers are enforced and X-Powered-By is stripped", async ({ requ
   expect(headers["permissions-policy"]).toContain("camera=()");
 });
 
+test("hero renders interactive 3d ocean canvas and responds to pointer ripples without errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  const oceanStage = page.locator('[data-testid="hero-ocean-3d-canvas"]');
+  await expect(oceanStage).toBeVisible();
+  await expect(oceanStage.locator("canvas")).toHaveCount(1);
+
+  const heroSection = page.locator("#top");
+  const box = await heroSection.boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.6);
+    await page.mouse.click(box.x + box.width * 0.65, box.y + box.height * 0.6);
+  }
+  await expect(page.locator("text=RIPPLES: 01")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("interactive terminal executes quick commands cleanly", async ({ page }) => {
+  await page.goto("/");
+  const terminal = page.locator("#terminal");
+  await terminal.scrollIntoViewIfNeeded();
+  await terminal.getByRole("button", { name: "$ tai security headers" }).click();
+  await expect(page.locator('[data-testid="terminal-output-log"]')).toContainText("X-Powered-By: stripped");
+});
+
+
 

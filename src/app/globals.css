@@ -353,6 +353,25 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes tai-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tai-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: tai-marquee-scroll 34s linear infinite;
+}
+
+.tai-marquee-track:hover {
+  animation-play-state: paused;
+}
+
 /* Reduced Motion Backstop */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -360,7 +379,8 @@ html {
   }
   .tai-beam-border,
   .tai-shimmer,
-  .tai-progress-bar {
+  .tai-progress-bar,
+  .tai-marquee-track {
     animation: none !important;
   }
   *,
