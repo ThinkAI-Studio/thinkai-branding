@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState, useCallback } from "react";
 import gsap from "gsap";
 import { useReducedMotion } from "motion/react";
 import { TechLogo } from "@/components/tai-ui/TechLogos";
+import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import "./skills-stack.css";
@@ -141,7 +142,7 @@ export function SkillsGrid() {
       id="skills"
       ref={sectionRef}
       aria-labelledby="skills-heading"
-      className="relative z-20 bg-[#0A0A0B] py-16 sm:py-20 text-white border-t border-white/[0.10] overflow-x-clip"
+      className="relative z-20 bg-[#08090c] py-16 sm:py-20 text-white border-t border-white/[0.08] overflow-x-clip tai-container-lines"
     >
       {prefersReduced ? (
         /* Reduced Motion: Static Accessible View containing all 17 skills across WEB, DEVOPS, DESIGNER */
@@ -281,7 +282,7 @@ export function SkillsGrid() {
             </div>
 
             {/* Sliding Bento Stacks Area (Reserved Height: 460px to prevent layout shift) */}
-            <div className="relative w-full max-w-[1380px] mx-auto min-h-[460px] h-[460px] flex items-center justify-center my-6">
+            <SpotlightGroup className="relative w-full max-w-[1380px] mx-auto min-h-[460px] h-[460px] flex items-center justify-center my-6">
               {/* STACK 1: WEB (Frontend Architecture) */}
               <div
                 ref={(el) => {
@@ -304,7 +305,7 @@ export function SkillsGrid() {
                     </div>
                   </div>
 
-                  <div className="bento-block col-span-4 rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block col-span-4 rounded-xl bg-[#101216] border border-white/[0.08] p-8 flex items-center justify-center shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
                     <h3 className="sr-only">Next.js 16</h3>
                     <div className="text-5xl sm:text-6xl font-black tracking-tighter text-white flex items-center gap-1.5 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <span>NEXT</span>
@@ -312,7 +313,7 @@ export function SkillsGrid() {
                     </div>
                   </div>
 
-                  <div className="bento-block col-span-3 rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block col-span-3 rounded-xl bg-[#101216] border border-white/[0.08] p-8 flex items-center justify-center shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
                     <h3 className="sr-only">TypeScript</h3>
                     <div className="w-20 h-20 rounded-xl border border-white/20 bg-white/10 flex items-center justify-center text-white font-mono text-4xl font-black shadow-lg bento-inner-mark">
                       TS
@@ -321,7 +322,7 @@ export function SkillsGrid() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-3.5">
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center min-h-[90px]">
                     <h4 className="sr-only">Tailwind CSS v4</h4>
                     <div className="flex items-center gap-3 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Tailwind CSS v4" className="w-7 h-7 object-contain" />
@@ -329,7 +330,7 @@ export function SkillsGrid() {
                     </div>
                   </div>
 
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center min-h-[90px]">
                     <h4 className="sr-only">GSAP + Motion</h4>
                     <div className="flex items-center gap-2.5 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="GSAP" className="w-6 h-6 object-contain" />
@@ -338,7 +339,7 @@ export function SkillsGrid() {
                     </div>
                   </div>
 
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center min-h-[90px]">
                     <h4 className="sr-only">Three.js / GLSL</h4>
                     <div className="flex items-center gap-3 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Three.js WebGL" className="w-7 h-7 object-contain" />
@@ -370,7 +371,7 @@ export function SkillsGrid() {
                     </div>
                   </div>
 
-                  <div className="bento-block col-span-5 rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center gap-5 shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block col-span-5 rounded-xl bg-[#101216] border border-white/[0.08] p-8 flex items-center justify-center gap-5 shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
                     <h3 className="sr-only">Docker & Podman</h3>
                     <div className="h-16 px-4 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center gap-2.5 text-white [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Docker" className="w-8 h-8 object-contain" />
@@ -383,7 +384,7 @@ export function SkillsGrid() {
                 </div>
 
                 <div className="grid grid-cols-4 gap-3.5">
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center gap-3 min-h-[90px]">
                     <h4 className="sr-only">Linux</h4>
                     <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Linux" className="w-6 h-6 object-contain" />
@@ -391,7 +392,7 @@ export function SkillsGrid() {
                     <span className="font-mono text-sm font-bold text-white tracking-wide">LINUX</span>
                   </div>
 
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center gap-3 min-h-[90px]">
                     <h4 className="sr-only">Go</h4>
                     <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Go" className="w-6 h-6 object-contain" />
@@ -399,7 +400,7 @@ export function SkillsGrid() {
                     <span className="font-mono text-sm font-bold text-white tracking-wide">GOLANG</span>
                   </div>
 
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-2.5 min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center gap-2.5 min-h-[90px]">
                     <h4 className="sr-only">Tailscale + Trivy</h4>
                     <div className="flex items-center gap-2 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Tailscale" className="w-5 h-5 object-contain" />
@@ -408,7 +409,7 @@ export function SkillsGrid() {
                     <span className="font-mono text-xs font-bold text-white tracking-wide">TAILSCALE + TRIVY</span>
                   </div>
 
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-2.5 min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center gap-2.5 min-h-[90px]">
                     <h4 className="sr-only">GitHub Actions + Argo CD</h4>
                     <div className="flex items-center gap-2 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="GitHub Actions" className="w-5 h-5 object-contain" />
@@ -431,7 +432,7 @@ export function SkillsGrid() {
                 </div>
 
                 <div className="grid grid-cols-12 gap-3.5">
-                  <div className="bento-block col-span-6 rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center gap-6 shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block col-span-6 rounded-xl bg-[#101216] border border-white/[0.08] p-8 flex items-center justify-center gap-6 shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
                     <h3 className="sr-only">Design Systems & Tokens</h3>
                     <div className="w-18 h-18 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center p-4 text-white [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Design Systems" className="w-12 h-12 object-contain" />
@@ -453,7 +454,7 @@ export function SkillsGrid() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-3.5">
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center gap-3 min-h-[90px]">
                     <h4 className="sr-only">Typography & Art Direction</h4>
                     <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Typography" className="w-6 h-6 object-contain" />
@@ -461,7 +462,7 @@ export function SkillsGrid() {
                     <span className="font-mono text-sm font-bold text-white tracking-wide">TYPOGRAPHY</span>
                   </div>
 
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center gap-3 min-h-[90px]">
                     <h4 className="sr-only">Motion Design</h4>
                     <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Motion Design" className="w-6 h-6 object-contain" />
@@ -469,7 +470,7 @@ export function SkillsGrid() {
                     <span className="font-mono text-sm font-bold text-white tracking-wide">MOTION</span>
                   </div>
 
-                  <div className="bento-block rounded-xl bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
+                  <div data-spotlight-card="" className="tai-spotlight-card bento-block rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex items-center justify-center gap-3 min-h-[90px]">
                     <h4 className="sr-only">Prototyping</h4>
                     <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
                       <TechLogo name="Prototyping" className="w-6 h-6 object-contain" />
@@ -478,7 +479,7 @@ export function SkillsGrid() {
                   </div>
                 </div>
               </div>
-            </div>
+            </SpotlightGroup>
           </div>
 
           {/* ========================================================
