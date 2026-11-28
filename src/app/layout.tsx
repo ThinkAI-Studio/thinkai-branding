@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans-local",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono-local",
+});
 
 const barlowHero = localFont({
   src: "./fonts/BarlowCondensed-Bold.woff2",
@@ -62,7 +75,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${barlowHero.variable} ${barlowSecondary.className}`} data-theme="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${barlowHero.variable} ${barlowSecondary.className} ${geistSans.variable} ${jetbrainsMono.variable}`}
+      data-theme="dark"
+      suppressHydrationWarning
+    >
       <body>
         <div className="tai-grain-overlay" aria-hidden="true" />
         <ThemeProvider>

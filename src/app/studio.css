@@ -2,17 +2,17 @@
 @import "tailwindcss";
 
 :root {
-  --tai-bg: #141414;
-  --tai-sheet: #141414;
-  --tai-sheet-alt: #141414;
-  --tai-card-surface: #1E1E1E;
-  --tai-code-block: #0B0B0B;
+  --tai-bg: #030305;
+  --tai-sheet: #08090c;
+  --tai-sheet-alt: #06070a;
+  --tai-card-surface: #101216;
+  --tai-code-block: #060608;
   --tai-drawer-bg: #f4f4f5;
-  --tai-border: rgba(255, 255, 255, 0.10);
-  --tai-border-strong: rgba(255, 255, 255, 0.28);
+  --tai-border: rgba(255, 255, 255, 0.08);
+  --tai-border-strong: rgba(255, 255, 255, 0.24);
   --tai-fg: #fcfcfc;
-  --tai-fg-muted: #8a8a93;
-  --tai-fg-subtle: #5a5a63;
+  --tai-fg-muted: #9a9aa6;
+  --tai-fg-subtle: #6b6b78;
   --tai-accent-green: #4ade80;
 }
 
@@ -20,7 +20,7 @@
   background-color: var(--tai-bg);
   color: var(--tai-fg);
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans-local), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   letter-spacing: -0.015em;
   overflow-x: clip;
   position: relative;
@@ -57,6 +57,7 @@
 
 /* Grotesque Headings - ThinkAI Studio */
 .tai-heading-xl {
+  font-family: var(--font-display-local), sans-serif;
   font-size: clamp(2.4rem, 7.5vw, 7rem);
   font-weight: 700;
   line-height: 0.94;
@@ -64,13 +65,15 @@
 }
 
 .tai-heading-hero {
-  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-family: var(--font-display-local), sans-serif;
+  font-size: clamp(2.4rem, 6.4vw, 5.2rem);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.02;
   letter-spacing: -0.026em;
 }
 
 .tai-heading-lg {
+  font-family: var(--font-display-local), sans-serif;
   font-size: clamp(2rem, 5vw, 4.8rem);
   font-weight: 700;
   line-height: 0.94;
@@ -85,7 +88,8 @@
 
 /* Minimalist label */
 .tai-label {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono-local), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-feature-settings: "tnum" 1, "zero" 1;
   font-size: 11.5px;
   letter-spacing: 0.16em;
   color: var(--tai-fg-muted);

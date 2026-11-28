@@ -1,16 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-tai-bg: #141414;
-  --color-tai-sheet: #141414;
-  --color-tai-surface: #141414;
-  --color-tai-surface-raised: #1E1E1E;
-  --color-tai-card: #1E1E1E;
-  --color-tai-card-raised: #1E1E1E;
-  --color-tai-card-inset: #0B0B0B;
-  --color-tai-border: rgba(255, 255, 255, 0.10);
-  --color-tai-border-strong: rgba(255, 255, 255, 0.28);
+  --color-tai-bg: #030305;
+  --color-tai-sheet: #08090c;
+  --color-tai-surface: #0c0e12;
+  --color-tai-surface-raised: #161920;
+  --color-tai-card: #101216;
+  --color-tai-card-raised: #161920;
+  --color-tai-card-inset: #060608;
+  --color-tai-border: rgba(255, 255, 255, 0.08);
+  --color-tai-border-strong: rgba(255, 255, 255, 0.24);
   --color-tai-green: #4ade80;
+  --color-tai-venice: #2985b8;
+  --font-sans: var(--font-sans-local), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono-local), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
   --radius-card: 12px;
@@ -23,16 +26,17 @@
 }
 
 :root {
-  --tai-bg: #141414;
-  --tai-sheet: #141414;
-  --tai-surface: #141414;
-  --tai-surface-raised: #1E1E1E;
-  --tai-card: #1E1E1E;
-  --tai-card-raised: #1E1E1E;
-  --tai-card-inset: #0B0B0B;
-  --tai-border: rgba(255, 255, 255, 0.10);
-  --tai-border-strong: rgba(255, 255, 255, 0.28);
+  --tai-bg: #030305;
+  --tai-sheet: #08090c;
+  --tai-surface: #0c0e12;
+  --tai-surface-raised: #161920;
+  --tai-card: #101216;
+  --tai-card-raised: #161920;
+  --tai-card-inset: #060608;
+  --tai-border: rgba(255, 255, 255, 0.08);
+  --tai-border-strong: rgba(255, 255, 255, 0.24);
   --tai-accent-green: #4ade80;
+  --tai-accent-venice: #2985b8;
   --radius-card: 12px;
   --radius-btn: 12px;
   --radius-tag: 12px;
@@ -53,7 +57,7 @@ body {
   overflow-x: clip;
   background-color: var(--tai-bg);
   color: #fcfcfc;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans-local), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -180,10 +184,184 @@ html {
   outline-offset: 2px !important;
 }
 
+/* CSS Houdini animatable beam angle */
+@property --tai-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes tai-beam-spin {
+  to {
+    --tai-beam-angle: 360deg;
+  }
+}
+
+.tai-beam-border {
+  position: relative;
+  padding: 1px;
+  border-radius: 12px;
+  background: conic-gradient(
+    from var(--tai-beam-angle),
+    transparent 65%,
+    rgba(41, 133, 184, 0.72) 86%,
+    rgba(232, 246, 255, 0.96) 95%,
+    transparent 100%
+  );
+  animation: tai-beam-spin 4.5s linear infinite;
+}
+
+/* Constant 1440px structural container lines (MengTo/Skills container-lines) */
+.tai-container-lines {
+  --container-max: 1440px;
+  --container-pad: clamp(16px, 3vw, 32px);
+  --line-color: rgba(255, 255, 255, 0.055);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  position: relative;
+  isolation: isolate;
+}
+
+.tai-container-lines::before,
+.tai-container-lines::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 1px;
+  background: var(--line-color);
+  pointer-events: none;
+}
+
+.tai-container-lines::before {
+  left: max(var(--container-pad), calc((100vw - var(--container-max)) / 2));
+}
+
+.tai-container-lines::after {
+  right: max(var(--container-pad), calc((100vw - var(--container-max)) / 2));
+}
+
+.tai-corner-square {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--line-strong);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Micro-bevel top-down specular rim */
+.tai-micro-bevel {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.52),
+    0 14px 32px -14px rgba(0, 0, 0, 0.75);
+}
+
+/* Neighborhood gradient-border flashlight (MengTo/Skills) */
+.tai-spotlight-card {
+  --mouse-x: -9999px;
+  --mouse-y: -9999px;
+  --spotlight-opacity: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+.tai-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    255px circle at var(--mouse-x) var(--mouse-y),
+    rgba(232, 246, 255, 0.9) 0%,
+    rgba(41, 133, 184, 0.5) 38%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--spotlight-opacity);
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tai-spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    255px circle at var(--mouse-x) var(--mouse-y),
+    rgba(41, 133, 184, 0.08),
+    transparent 70%
+  );
+  opacity: var(--spotlight-opacity);
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (hover: none), (pointer: coarse), (forced-colors: active) {
+  .tai-spotlight-card::before,
+  .tai-spotlight-card::after {
+    display: none;
+  }
+}
+
+/* GPU-composited 5s carousel progress bar */
+@keyframes tai-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.tai-progress-bar {
+  transform-origin: left center;
+  animation: tai-progress-fill 5s linear 1 forwards;
+}
+
+/* Obsidian Skeleton Shimmer */
+@keyframes tai-shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.tai-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(41, 133, 184, 0.1) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: tai-shimmer-sweep 2.4s ease-in-out infinite;
+}
+
+.font-mono,
+.tai-tabular {
+  font-feature-settings: "tnum" 1, "zero" 1;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Reduced Motion Backstop */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .tai-beam-border,
+  .tai-shimmer,
+  .tai-progress-bar {
+    animation: none !important;
   }
   *,
   *::before,
