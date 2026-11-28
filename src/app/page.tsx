@@ -1,28 +1,26 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { projects, copy } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
-import { ThreeHalftoneCanvas } from "@/components/tai-ui/ThreeHalftoneCanvas";
 import { TaiHeader } from "@/components/tai-ui/TaiHeader";
 import { MaskedTextReveal } from "@/components/tai-ui/MaskedTextReveal";
 import { HeroSection } from "@/components/tai-ui/HeroSection";
+import { ChapterHolodexCarousel } from "@/components/tai-ui/ChapterHolodexCarousel";
+import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
+import { WipeButton } from "@/components/tai-ui/WipeButton";
 import { SkillsGrid } from "@/components/tai-ui/SkillsGrid";
 import { ScrollIndicator } from "@/components/tai-ui/ScrollIndicator";
 import { ParallaxProductCover } from "@/components/tai-ui/ParallaxProductCover";
 import { AboutDrawer } from "@/components/tai-ui/AboutDrawer";
 import { ContactModal } from "@/components/tai-ui/ContactModal";
 import { SmoothScroll } from "@/components/tai-ui/SmoothScroll";
-import { WipeButton } from "@/components/tai-ui/WipeButton";
 import { LanguageTransition } from "@/components/tai-ui/LanguageTransition";
-import { ScrollTextReveal } from "@/components/tai-ui/ScrollTextReveal";
 import { PagePreloader } from "@/components/tai-ui/PagePreloader";
 import { StudioFooter } from "@/components/tai-ui/StudioFooter";
 import { ReviewMarquee } from "@/components/tai-ui/ReviewMarquee";
 import { StickyMobileCTA } from "@/components/tai-ui/StickyMobileCTA";
-import { OceanStirZone } from "@/components/tai-ui/OceanStirZone";
 import { FaqSection } from "@/components/tai-ui/FaqSection";
 import "./studio.css";
 
@@ -32,56 +30,13 @@ export default function PortfolioPage() {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
 
-
-  // Set Browser Title to ThinkAI Studio
   useEffect(() => {
     document.title = "ThinkAI Studio";
   }, []);
 
-
-  // Chapter 01 Carousel State & Progress Bar
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [progress, setProgress] = useState(0);
-
-
-
-
-  // Auto-advancing Carousel with Progress Bar Timer
-  useEffect(() => {
-    const duration = 5000;
-    const intervalTime = 50;
-    const step = (intervalTime / duration) * 100;
-
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          setActiveSlide((curr) => (curr + 1) % t.carousel.slides.length);
-          return 0;
-        }
-        return prev + step;
-      });
-    }, intervalTime);
-
-    return () => clearInterval(timer);
-  }, [activeSlide, t.carousel.slides.length]);
-
-  const handlePrevSlide = () => {
-    setActiveSlide((prev) => (prev - 1 + t.carousel.slides.length) % t.carousel.slides.length);
-    setProgress(0);
-  };
-
-  const handleNextSlide = () => {
-    setActiveSlide((prev) => (prev + 1) % t.carousel.slides.length);
-    setProgress(0);
-  };
-
-
-
   return (
     <div className="tai-studio-root selection:bg-white selection:text-black relative min-h-screen">
-      {/* ─── INITIAL STUDIO PRELOADER SCREEN ─── */}
       <PagePreloader />
-      {/* ─── ACCESSIBILITY SKIP LINK ─── */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-white focus:text-black focus:font-mono focus:text-xs focus:font-bold focus:shadow-2xl focus:outline-none focus:ring-2 focus:ring-black"
@@ -89,112 +44,24 @@ export default function PortfolioPage() {
         {language === "vi" ? "Chuyển đến nội dung chính" : "Skip to main content"}
       </a>
 
-      {/* ─── 120HZ ULTRA-SMOOTH MOMENTUM SCROLLING ENGINE (LENIS) ─── */}
       <SmoothScroll isLocked={isAboutOpen || isContactOpen} />
 
-      {/* ─── UNIFIED GLOBAL THREE.JS CANVAS FIXED BACKGROUND (Venice Adriatic Caustics) ─── */}
-      <ThreeHalftoneCanvas />
-
-      {/* ─── 01. AUTHENTIC TRANSPARENT HEADER ─── */}
       <TaiHeader
         onOpenAbout={() => setIsAboutOpen(true)}
         onOpenContact={() => setIsContactOpen(true)}
       />
 
-      {/* ─── MAIN LANDMARK ─── */}
       <main id="main-content" tabIndex={-1} className="outline-none">
-      {/* ─── 02. HERO SECTION DIRECT OVER THREE.JS CANVAS ─── */}
+      {/* ─── 02. HERO SECTION (Moonlight Glitter Path 2D Dither Canvas) ─── */}
       <HeroSection />
 
-      {/* ─── 03. TRANSITION SHEET & INTERACTIVE CHAPTER 01 CAROUSEL (Edge-to-Edge Wide) ─── */}
-      <section className="relative z-20 bg-[#0A0A0B] py-28 sm:py-36 border-t border-white/[0.10] shadow-2xl">
-        <div className="max-w-[1720px] mx-auto px-6 sm:px-12 lg:px-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left Col (1-4): Carousel Controls with Directional Forward Wipe */}
-            <div className="lg:col-span-4 space-y-6">
-              {/* Header with Navigation Arrows & Tag */}
-              <div className="flex items-center justify-between text-neutral-400 text-sm font-mono pb-3 border-b border-white/[0.08] relative">
-                <div className="flex items-center gap-2">
-                  <WipeButton
-                    onClick={handlePrevSlide}
-                    className="w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer text-sm font-mono"
-                    wipeColor="#ffffff"
-                    textColor="#ffffff"
-                    hoverTextColor="#05070a"
-                    ariaLabel={t.carousel.prevSlide}
-                  >
-                    ←
-                  </WipeButton>
-                  <WipeButton
-                    onClick={handleNextSlide}
-                    className="w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer text-sm font-mono"
-                    wipeColor="#ffffff"
-                    textColor="#ffffff"
-                    hoverTextColor="#05070a"
-                    ariaLabel={t.carousel.nextSlide}
-                  >
-                    →
-                  </WipeButton>
-                </div>
-                <div className="px-2.5 py-1 rounded-xl bg-white/[0.06] text-xs font-mono font-bold text-neutral-200">
-                  {t.carousel.slides[activeSlide].tag}
-                </div>
-
-                {/* Working Progress Bar */}
-                <div className="absolute bottom-0 left-0 h-[2px] bg-white/10 w-full overflow-hidden">
-                  <div
-                    className="h-full bg-white transition-all duration-75 ease-linear"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Animated Carousel Slide Content */}
-              <div className="min-h-[140px]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${activeSlide}-${language}`}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-4"
-                  >
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
-                      {t.carousel.slides[activeSlide].title}
-                    </h2>
-                    <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-light">
-                      {t.carousel.slides[activeSlide].desc}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* Right Col (5-12): Massive Editorial Headline & Narrative */}
-            <div className="lg:col-span-8 space-y-8">
-              <ScrollTextReveal
-                text={t.carousel.narrativeHeadline}
-                as="h3"
-                className="text-2xl sm:text-4xl lg:text-6xl font-medium tracking-tight text-white leading-[1.16]"
-              />
-
-              <LanguageTransition
-                langKey={language}
-                as="p"
-                className="text-base sm:text-lg text-neutral-300 leading-relaxed font-light max-w-4xl"
-              >
-                {t.carousel.narrativeBody}
-              </LanguageTransition>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ─── 03. CHAPTER 01 CAROUSEL (GPU Progress + Holodex 3D Stack) ─── */}
+      <ChapterHolodexCarousel />
 
       {/* ─── 04. PRODUCT SHOWCASE (Progressive Disclosure Split Grid) ─── */}
-      <section id="products" className="relative z-20 bg-[#0A0A0B] py-24 sm:py-32 border-t border-white/[0.10] shadow-2xl">
+      <section id="products" className="relative z-20 bg-[#030305] py-24 sm:py-32 border-t border-white/[0.08] tai-container-lines">
         <span id="work" className="sr-only" />
-        <div className="max-w-[1600px] mx-auto px-6 sm:px-12 lg:px-16">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
             {/* Left 2 Cols: Sticky Section Label */}
             <div className="lg:col-span-2 lg:sticky lg:top-24">
@@ -209,7 +76,7 @@ export default function PortfolioPage() {
             </div>
 
             {/* Right 10 Cols: Asymmetric Split Grid Collection */}
-            <div className="lg:col-span-10 divide-y divide-dotted divide-white/20">
+            <SpotlightGroup className="lg:col-span-10 divide-y divide-dotted divide-white/20">
               {projects.map((project, index) => {
                 const indexStr = String(index + 1).padStart(2, "0");
                 const totalStr = String(projects.length).padStart(2, "0");
@@ -303,7 +170,7 @@ export default function PortfolioPage() {
                   </div>
                 );
               })}
-            </div>
+            </SpotlightGroup>
           </div>
         </div>
       </section>
@@ -318,24 +185,21 @@ export default function PortfolioPage() {
       <FaqSection />
 
       {/* ─── 07. CALL TO ACTION CLOSURE ─── */}
-      <section id="contact" className="relative z-10 min-h-[92vh] flex items-center justify-center pt-36 sm:pt-48 pb-28 px-6 bg-transparent pointer-events-none">
+      <section id="contact" className="relative z-10 min-h-[78vh] flex items-center justify-center pt-28 sm:pt-36 pb-24 px-6 bg-[#030305] border-t border-white/[0.08] tai-container-lines pointer-events-none">
         <div className="space-y-10 max-w-5xl text-center flex flex-col items-center justify-center pointer-events-auto">
           {/* Massive Heading */}
           <LanguageTransition langKey={language}>
             <MaskedTextReveal
               as="h2"
               text={t.cta.headline}
-              className="tai-heading-xl text-white tracking-tighter drop-shadow-[0_12px_40px_rgba(0,0,0,0.85)]"
+              className="tai-heading-xl text-white tracking-tighter"
             />
           </LanguageTransition>
 
         </div>
       </section>
 
-      {/* ─── 07B. OCEAN STIR INTERACTIVE ZONE ─── */}
-      <OceanStirZone />
-
-      {/* ─── 08. STUDIO FOOTER ─── */}
+      {/* ─── 08. STUDIO FOOTER (4-Layer Engraved + Venice Ocean WebGL Band + OceanStirZone) ─── */}
       <StudioFooter
         onOpenAbout={() => setIsAboutOpen(true)}
         onOpenContact={() => setIsContactOpen(true)}

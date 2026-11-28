@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Github, Linkedin, Mail, Twitter } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { profile, copy } from "@/data/portfolio";
+import { ThreeHalftoneCanvas } from "@/components/tai-ui/ThreeHalftoneCanvas";
+import { OceanStirZone } from "@/components/tai-ui/OceanStirZone";
 import {
   OpenAiIcon,
   GeminiIcon,
@@ -19,10 +21,17 @@ interface StudioFooterProps {
   onOpenContact?: () => void;
 }
 
+/**
+ * 4-Layer DesignCode-inspired FooterEngravedTerrain architecture:
+ * Layer 1: Deep Obsidian #030304 base + 1px architectural hairline
+ * Layer 2: 4-column Platform Sitemap (above rising ocean band)
+ * Layer 3: Lazy-loaded ThreeHalftoneCanvas ("footer-band") with top-down obsidian fade mask
+ * Layer 4: Embedded OceanStirZone ("Hold to stir currents") + subtle matte micro-grain
+ */
 export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) {
   const { language } = useLanguage();
+  const isVi = language === "vi";
   const t = copy[language];
-
 
   const aiPlatforms = [
     { name: "ChatGPT", icon: OpenAiIcon, url: "https://chatgpt.com" },
@@ -33,43 +42,34 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
   ];
 
   return (
-    <footer
-      className="relative z-20 w-full select-none min-h-[100svh] flex flex-col justify-between"
-      style={{ backgroundColor: "#1455B4", color: "#F7EFDC" }}
-    >
-      {/* Content Block: max-width 1280, compact padding & vertical rhythm */}
-      <div className="w-full max-w-[1280px] mx-auto px-6 sm:px-12 pt-8 pb-6 space-y-6 relative z-10 lg:flex-shrink-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column (Span 6): Brand, 1-line Manifesto, Unified Icons Row */}
-          <div className="lg:col-span-6 space-y-4">
-            {/* Wordmark */}
+    <footer className="relative z-20 w-full bg-[#030304] text-[#eceae4] border-t border-white/[0.08] overflow-hidden select-none tai-container-lines">
+      {/* Upper Content Grid (z-20 above rising WebGL ocean band) */}
+      <div className="relative z-20 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-16 sm:pt-20 pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+          {/* Brand Column (Span 4) */}
+          <div className="lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3">
-              <div
-                className="relative w-7 h-7 p-1 flex items-center justify-center border shadow-sm"
-                style={{
-                  backgroundColor: "rgba(247, 239, 220, 0.12)",
-                  borderColor: "rgba(247, 239, 220, 0.28)",
-                }}
-              >
+              <div className="relative w-8 h-8 p-1.5 flex items-center justify-center rounded-lg bg-white/[0.04] border border-white/[0.12] tai-micro-bevel">
                 <Image
                   src="/images/thinkai_studio_logo.png"
                   alt="ThinkAI Studio"
                   fill
-                  sizes="28px"
+                  sizes="32px"
                   className="object-contain"
                 />
               </div>
-              <span className="font-mono font-extrabold text-lg sm:text-xl tracking-tight text-[#F7EFDC] uppercase">THINKAI STUDIO</span>
+              <span className="font-mono font-bold text-base tracking-tight text-white uppercase">
+                ThinkAI Studio
+              </span>
             </div>
 
-            {/* Manifesto: 1 concise sentence */}
-            <p className="text-xs sm:text-sm text-[#F7EFDC] leading-relaxed max-w-md font-sans opacity-90">
-              {language === "vi"
-                ? "Studio hệ thống & giao diện kỹ thuật số chuyên nghiệp."
-                : "A Systems & Craft Web Studio engineering high-performance modern web."}
+            <p className="text-sm text-neutral-400 leading-relaxed max-w-xs">
+              {isVi
+                ? "Hệ sinh thái kỹ thuật, UI primitives và công cụ AI được thiết kế với độ chính xác hạ tầng."
+                : "Engineering platforms, UI primitives, and AI tooling built with infrastructure-grade precision."}
             </p>
 
-            {/* Social & AI Icons in one clean row - All 9 identical 32px square boxes */}
+            {/* Social & Ask-AI Row */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <div className="flex items-center gap-1.5">
                 <a
@@ -77,41 +77,38 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub"
-                  className="w-8 h-8 flex items-center justify-center border border-[rgba(247,239,220,0.4)] rounded-xl text-[#F7EFDC] hover:text-white hover:border-[#F7EFDC] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
                 >
                   <Github className="w-3.5 h-3.5" />
                 </a>
-
                 <a
                   href={profile.linkedin}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
-                  className="w-8 h-8 flex items-center justify-center border border-[rgba(247,239,220,0.4)] rounded-xl text-[#F7EFDC] hover:text-white hover:border-[#F7EFDC] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
                 >
                   <Linkedin className="w-3.5 h-3.5" />
                 </a>
-
                 <a
                   href={`mailto:${profile.email}`}
                   aria-label="Email"
-                  className="w-8 h-8 flex items-center justify-center border border-[rgba(247,239,220,0.4)] rounded-xl text-[#F7EFDC] hover:text-white hover:border-[#F7EFDC] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
                 </a>
-
                 <a
                   href="https://x.com/bnhminh1010"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="X"
-                  className="w-8 h-8 flex items-center justify-center border border-[rgba(247,239,220,0.4)] rounded-xl text-[#F7EFDC] hover:text-white hover:border-[#F7EFDC] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
                 >
                   <Twitter className="w-3.5 h-3.5" />
                 </a>
               </div>
 
-              <span className="w-px h-4 bg-[#F7EFDC]/30 mx-1 hidden sm:block" />
+              <span className="w-px h-4 bg-white/[0.12] mx-1 hidden sm:block" />
 
               <div className="flex items-center gap-1.5">
                 {aiPlatforms.map((platform) => {
@@ -122,12 +119,12 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                       type="button"
                       onClick={() => {
                         if (typeof navigator !== "undefined" && navigator.clipboard) {
-                          navigator.clipboard.writeText(t.footer.askAiPrompt);
+                          void navigator.clipboard.writeText(t.footer.askAiPrompt);
                         }
                         window.open(platform.url, "_blank", "noopener,noreferrer");
                       }}
                       aria-label={`Ask ${platform.name} about ThinkAI`}
-                      className="w-8 h-8 flex items-center justify-center border border-[rgba(247,239,220,0.4)] rounded-xl text-[#F7EFDC] hover:text-white hover:border-[#F7EFDC] transition-colors cursor-pointer select-none"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors cursor-pointer"
                     >
                       <IconComponent className="w-3.5 h-3.5" />
                     </button>
@@ -135,165 +132,164 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                 })}
               </div>
             </div>
+
+            <p className="font-mono text-[11px] text-neutral-500 pt-2">
+              © {new Date().getFullYear()} ThinkAI Studio · Ho Chi Minh City, Vietnam
+            </p>
           </div>
 
-          {/* Right Column (Span 6): Two Nav Columns (01 / Products, 02 / Studio) */}
-          <div className="lg:col-span-6 grid grid-cols-2 gap-6 sm:gap-8 pt-2 lg:pt-0">
-            {/* Nav Column 1: Products */}
+          {/* 4-Column Platform Sitemap (Span 8) */}
+          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
+            {/* Col 1: Platform */}
             <div className="space-y-3">
-              <div
-                className="text-[13px] font-bold text-[#F7EFDC] pb-1.5 border-b border-[#F7EFDC]/30"
-              >
-                {language === "vi" ? "Sản phẩm" : "Products"}
-              </div>
-              <ul className="flex flex-col font-mono text-xs">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
+                Platform
+              </h3>
+              <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
-                  <Link
-                    href="/products/thinkai-ui"
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
-                  >
-                    <span>
-                      ThinkAI UI
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↗</span>
-                    </span>
+                  <Link href="/courses" className="hover:text-white transition-colors">
+                    Courses
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/products/wind"
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
-                  >
-                    <span>
-                      Wind Digital Folio
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↗</span>
-                    </span>
+                  <Link href="/pricing" className="hover:text-white transition-colors">
+                    Pricing
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/products/homelab"
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
-                  >
-                    <span>
-                      HostDeck Console
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↗</span>
-                    </span>
+                  <Link href="/affiliates" className="hover:text-white transition-colors">
+                    Affiliates
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/products/thinkai"
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
-                  >
-                    <span>
-                      ThinkAI Learning
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↗</span>
-                    </span>
+                  <Link href="/account" className="hover:text-white transition-colors">
+                    Account
                   </Link>
                 </li>
               </ul>
             </div>
 
-            {/* Nav Column 2: Studio */}
+            {/* Col 2: Vault */}
             <div className="space-y-3">
-              <div
-                className="text-[13px] font-bold text-[#F7EFDC] pb-1.5 border-b border-[#F7EFDC]/30"
-              >
-                Studio
-              </div>
-              <ul className="flex flex-col font-mono text-xs">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
+                Vault
+              </h3>
+              <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
-                  <button
-                    type="button"
-                    onClick={onOpenAbout}
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
-                  >
-                    <span>
-                      {language === "vi" ? "Về Studio (Drawer)" : "About Studio (Drawer)"}
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↳</span>
-                    </span>
-                  </button>
+                  <Link href="/vault?tab=templates" className="hover:text-white transition-colors">
+                    Design Templates
+                  </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/about"
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
-                  >
-                    <span>
-                      {language === "vi" ? "Hồ sơ (/about)" : "Full Dossier (/about)"}
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↗</span>
-                    </span>
+                  <Link href="/vault?tab=skills" className="hover:text-white transition-colors">
+                    AI Agent Skills
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/products/thinkai-ui" className="hover:text-white transition-colors">
+                    ThinkAI UI ↗
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/products/homelab" className="hover:text-white transition-colors">
+                    HostDeck ↗
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 3: Community */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
+                Community
+              </h3>
+              <ul className="space-y-2 text-xs font-mono text-neutral-400">
+                <li>
+                  <Link href="/community" className="hover:text-white transition-colors">
+                    Community Hub
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/customers" className="hover:text-white transition-colors">
+                    Customers
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/about" className="hover:text-white transition-colors">
+                    Studio Dossier
                   </Link>
                 </li>
                 <li>
                   <button
                     type="button"
-                    onClick={onOpenContact}
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
+                    onClick={onOpenAbout}
+                    className="hover:text-white transition-colors cursor-pointer text-left"
                   >
-                    <span>
-                      {language === "vi" ? "Bắt đầu dự án" : "Start a Project"}
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↳</span>
-                    </span>
+                    Quick Bio ↳
                   </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Studio & Engineering */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
+                Studio
+              </h3>
+              <ul className="space-y-2 text-xs font-mono text-neutral-400">
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenContact}
+                    className="hover:text-white transition-colors cursor-pointer text-left"
+                  >
+                    {isVi ? "Bắt đầu dự án ↳" : "Start a Project ↳"}
+                  </button>
+                </li>
+                <li>
+                  <Link href="/products/wind" className="hover:text-white transition-colors">
+                    Wind Folio ↗
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/products/thinkai" className="hover:text-white transition-colors">
+                    ThinkAI Learning ↗
+                  </Link>
                 </li>
                 <li>
                   <a
                     href="/NguyenBinhMinh-DevOpsEngineer-2026.pdf"
                     target="_blank"
                     rel="noreferrer"
-                    className="w-full flex items-center justify-start text-left min-h-[44px] sm:min-h-[32px] py-1 text-[#F7EFDC] hover:text-white transition-colors group cursor-pointer"
+                    className="hover:text-white transition-colors"
                   >
-                    <span>
-                      DevOps CV (PDF)
-                      <span className="text-[10px] opacity-70 inline-block ml-1 group-hover:translate-x-0.5 transition-transform">↗</span>
-                    </span>
+                    DevOps CV (PDF) ↗
                   </a>
                 </li>
               </ul>
             </div>
           </div>
         </div>
-
-        {/* Meta Row: Copyright on left, Back to Top on right (exactly two items) */}
-        <div
-          className="pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 font-mono text-xs"
-          style={{ borderColor: "rgba(247, 239, 220, 0.28)" }}
-        >
-          <div className="font-medium whitespace-nowrap" style={{ color: "rgba(247, 239, 220, 0.90)" }}>
-            ThinkAI Studio © 2026. All Rights Reserved.
-          </div>
-
-          <a
-            href="#top"
-            className="hover:text-white transition-colors whitespace-nowrap"
-            style={{ color: "rgba(247, 239, 220, 0.90)" }}
-          >
-            {t.footer.backToTop}
-          </a>
-        </div>
       </div>
 
-      {/* Artwork: flex remainder on desktop (>=1024px) */}
-      <picture className="block w-full pointer-events-none -mt-16 sm:-mt-24 md:-mt-32 lg:mt-0 lg:flex-1 lg:min-h-0 relative z-0 overflow-hidden">
-        <source media="(max-width: 639px)" srcSet="/images/footer-lighthouse-sky-mobile.avif" type="image/avif" />
-        <source media="(max-width: 639px)" srcSet="/images/footer-lighthouse-sky-mobile.webp" type="image/webp" />
-        <source srcSet="/images/footer-lighthouse-sky.avif" type="image/avif" />
-        <source srcSet="/images/footer-lighthouse-sky.webp" type="image/webp" />
-        <img
-          src="/images/footer-lighthouse-sky.png"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="w-full h-auto block pointer-events-none footer-artwork-img"
+      {/* Bottom Rising Venice Ocean WebGL Band (DesignCode FooterEngravedTerrain Style) */}
+      <div className="relative w-full h-[260px] sm:h-[320px] flex flex-col justify-end overflow-hidden">
+        {/* Top-down obsidian mask so ocean caustics emerge smoothly from #030304 */}
+        <div
+          className="absolute inset-0 z-10"
           style={{
-            maskImage: "linear-gradient(180deg, transparent 0px, #000 64px)",
-            WebkitMaskImage: "linear-gradient(180deg, transparent 0px, #000 64px)",
+            WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 34%, #000 100%)",
+            maskImage: "linear-gradient(180deg, transparent 0%, #000 34%, #000 100%)",
           }}
-        />
-      </picture>
+        >
+          <ThreeHalftoneCanvas mode="footer-band" />
+        </div>
+
+        {/* Interactive Stir Bar Floating Over Ocean */}
+        <div className="relative z-30">
+          <OceanStirZone />
+        </div>
+      </div>
     </footer>
   );
 }
-
-export default StudioFooter;

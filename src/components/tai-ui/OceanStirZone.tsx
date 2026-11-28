@@ -204,20 +204,20 @@ export function OceanStirZone() {
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
-      className="tai-ocean-interactive-zone relative z-20 w-full py-8 border-y border-white/[0.08] bg-[#040920]/35 bg-gradient-to-b from-[#040920]/20 via-[#040920]/35 to-[#040920]/55 flex flex-col sm:flex-row items-center justify-between px-6 sm:px-12 lg:px-16 gap-4 overflow-hidden select-none"
+      className="tai-ocean-interactive-zone relative z-30 w-full py-8 border-t border-white/[0.08] bg-[#03050a]/35 backdrop-blur-[2px] flex flex-col sm:flex-row items-center justify-between px-6 sm:px-10 lg:px-14 gap-4 overflow-hidden select-none"
       style={{ touchAction: "pan-y" }}
     >
       {/* Studio Brand Mark & Glyph */}
       <div className="flex items-center gap-3">
-        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-        <span className="font-mono text-xs text-blue-200 uppercase tracking-widest font-bold">THINKAI STUDIO · OCEAN TELEMETRY EDITION</span>
+        <span className="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse" />
+        <span className="font-mono text-xs text-[#e8f6ff]/90 uppercase tracking-widest font-bold">THINKAI STUDIO · ADRIATIC OCEAN CANVAS</span>
       </div>
 
-      <div className="hidden md:inline-flex items-center font-mono text-xs text-blue-300/80">
+      <div className="hidden md:inline-flex items-center font-mono text-xs text-[#93c5fd]/85">
         {t.ocean.quote}
       </div>
 
-      <div className="inline-flex items-center gap-2 font-mono text-xs text-neutral-300">
+      <div className="inline-flex items-center gap-2 font-mono text-xs text-neutral-200 px-3 py-1.5 rounded-lg border border-white/[0.12] bg-black/45">
         <span className="w-2 h-2 rounded-full bg-emerald-400" />
         <span>{t.ocean.holdPrompt}</span>
       </div>
