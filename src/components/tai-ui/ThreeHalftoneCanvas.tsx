@@ -63,6 +63,9 @@ export function ThreeHalftoneCanvas({
       renderer.domElement.style.transform = "translateZ(0)";
       container.appendChild(renderer.domElement);
 
+      const rippleSlots = Array.from({ length: 6 }, () => new THREE.Vector4(0.5, 0.5, -100, 0));
+      let rippleIdx = 0;
+
       const uniforms = {
         u_time: { value: 0 },
         u_resolution: {
@@ -73,11 +76,16 @@ export function ThreeHalftoneCanvas({
         },
         u_mouse: { value: new THREE.Vector2(0.5, 0.5) },
         u_target_mouse: { value: new THREE.Vector2(0.5, 0.5) },
+        u_hover: { value: 0.0 },
+        u_target_hover: { value: 0.0 },
+        u_mouse_vel: { value: 0.0 },
+        u_target_vel: { value: 0.0 },
         u_scroll: { value: 0 },
         u_target_scroll: { value: 0 },
         u_stir: { value: 0.0 },
         u_target_stir: { value: 0.0 },
         u_stir_pos: { value: new THREE.Vector2(0.5, 0.5) },
+        u_ripples: { value: rippleSlots },
       };
 
       const vertexShader = `
@@ -93,9 +101,12 @@ export function ThreeHalftoneCanvas({
         uniform vec2 u_resolution;
         uniform float u_pixel_scale;
         uniform vec2 u_mouse;
+        uniform float u_hover;
+        uniform float u_mouse_vel;
         uniform float u_scroll;
         uniform float u_stir;
         uniform vec2 u_stir_pos;
+        uniform vec4 u_ripples[6];
         varying vec2 vUv;
 
         vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -139,33 +150,61 @@ export function ThreeHalftoneCanvas({
           p.x *= aspect;
 
           float scrollOffset = u_scroll * 1.5;
-          float speed = 0.22 + u_stir * 0.12;
+          float speed = 0.24 + u_stir * 0.14 + u_mouse_vel * 0.18;
           float t = u_time * speed + scrollOffset * 0.2;
+
+          // Continuous hover wake around live cursor
+          vec2 mouseAspect = vec2(u_mouse.x * aspect, u_mouse.y);
+          float distToMouse = distance(p, mouseAspect);
+          float mouseWake = exp(-distToMouse * 4.2) * u_hover;
+          vec2 dirToMouse = (p - mouseAspect) / max(0.06, distToMouse);
+          vec2 pDistorted = p + dirToMouse * (mouseWake * (0.045 + u_mouse_vel * 0.08) * sin(distToMouse * 18.0 - u_time * 5.0));
+
+          // Click & drag expanding caustic ripples
+          float rippleWave = 0.0;
+          float rippleGlow = 0.0;
+          for (int i = 0; i < 6; i++) {
+            vec4 rp = u_ripples[i];
+            if (rp.w > 0.001) {
+              float age = max(0.0, u_time - rp.z);
+              vec2 rpAspect = vec2(rp.x * aspect, rp.y);
+              float d = distance(p, rpAspect);
+              float front = age * 0.95;
+              float band = exp(-pow(d - front, 2.0) * 62.0);
+              float decay = exp(-age * 1.35) * exp(-d * 1.1);
+              rippleWave += sin((d - front) * 38.0) * band * decay * rp.w;
+              rippleGlow += band * decay * rp.w;
+            }
+          }
 
           vec2 stirOrigin = u_stir_pos;
           stirOrigin.x *= aspect;
           float distToStir = distance(p, stirOrigin);
-          float stirWave = sin(distToStir * 40.0 - u_time * 6.5) * exp(-distToStir * 9.5) * u_stir * 0.14;
+          float stirWave = sin(distToStir * 40.0 - u_time * 6.5) * exp(-distToStir * 9.5) * u_stir * 0.16;
 
-          vec2 waveUv = rotate2D(p, 0.38);
-          float w1 = sin(waveUv.x * 2.6 + waveUv.y * 1.2 + t * 1.05 + stirWave);
+          vec2 waveUv = rotate2D(pDistorted, 0.38);
+          float w1 = sin(waveUv.x * 2.6 + waveUv.y * 1.2 + t * 1.05 + stirWave + rippleWave * 0.25);
           float w2 = sin(waveUv.x * 5.4 - waveUv.y * 2.2 - t * 0.85);
           float wave = w1 * 0.6 + w2 * 0.4;
 
-          vec2 cCoord = p * 3.8 + vec2(t * 0.27, t * 0.18) + stirWave * 0.35;
+          vec2 cCoord = pDistorted * 3.8 + vec2(t * 0.27, t * 0.18) + (stirWave + rippleWave * 0.12) * 0.4;
           float c1 = abs(snoise(cCoord));
           float c2 = abs(snoise(cCoord * 1.8 - vec2(t * 0.21)));
           float caustics = pow(1.0 - (c1 * 0.6 + c2 * 0.4), 2.1);
-          caustics += u_stir * exp(-distToStir * 10.0) * 0.28;
+          caustics += u_stir * exp(-distToStir * 9.0) * 0.30;
+          caustics += mouseWake * (0.26 + u_mouse_vel * 0.22);
+          caustics += rippleGlow * 0.48;
 
           float intensity = smoothstep(-0.35, 0.35, wave) * 0.4 + caustics * 0.6;
 
-          // Deep Adriatic (#050a12) -> Venice Sapphire (#2985b8) caustic highlight
-          vec3 baseCol = vec3(0.016, 0.028, 0.048);
-          vec3 peakCol = vec3(0.11, 0.34, 0.56);
+          // Deep Adriatic (#050a12) -> Venice Sapphire (#2985b8) -> Lunar Seafoam ripple highlight
+          vec3 baseCol = vec3(0.014, 0.028, 0.048);
+          vec3 peakCol = vec3(0.14, 0.42, 0.68);
+          vec3 foamCol = vec3(0.58, 0.86, 0.99);
 
-          float lift = pow(clamp(intensity, 0.0, 1.0), 2.3);
+          float lift = pow(clamp(intensity, 0.0, 1.0), 2.15);
           vec3 col = mix(baseCol, peakCol, lift);
+          col = mix(col, foamCol, clamp(rippleGlow * 0.38 + mouseWake * u_mouse_vel * 0.22, 0.0, 0.55));
 
           float pitch = 4.4 * u_pixel_scale;
           vec2 rotCoord = rotate2D(gl_FragCoord.xy, 0.785398);
@@ -173,7 +212,7 @@ export function ThreeHalftoneCanvas({
           float dist = length(cell);
           float mask = 1.0 - smoothstep(0.23 - 0.11, 0.23 + 0.11, dist);
           vec3 dotCol = vec3(0.010, 0.016, 0.025);
-          col = mix(col, dotCol, mask * 0.45);
+          col = mix(col, dotCol, mask * 0.32);
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -191,11 +230,82 @@ export function ThreeHalftoneCanvas({
       const mesh = new THREE.Mesh(geometry, material);
       scene.add(mesh);
 
+      let isBandPointerDown = false;
+      let lastBandRipple = 0;
+      let prevNx = 0.5;
+      let prevNy = 0.5;
+
+      const emitBandRipple = (nx: number, ny: number, strength = 1.0) => {
+        rippleSlots[rippleIdx].set(nx, ny, uniforms.u_time.value, strength);
+        rippleIdx = (rippleIdx + 1) % 6;
+      };
+
       const handleMouseMove = (e: MouseEvent) => {
+        if (mode === "footer-band") {
+          const rect = container.getBoundingClientRect();
+          if (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom
+          ) {
+            const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+            const speed = Math.min(1, Math.hypot(nx - prevNx, ny - prevNy) * 18);
+            prevNx = nx;
+            prevNy = ny;
+            uniforms.u_target_mouse.value.set(nx, ny);
+            uniforms.u_target_hover.value = 1.0;
+            uniforms.u_target_vel.value = Math.max(uniforms.u_target_vel.value, speed);
+            if (isBandPointerDown) {
+              uniforms.u_stir_pos.value.set(nx, ny);
+              uniforms.u_target_stir.value = 0.85;
+              const now = performance.now();
+              if (now - lastBandRipple > 120) {
+                lastBandRipple = now;
+                emitBandRipple(nx, ny, 0.8);
+              }
+            }
+          } else {
+            uniforms.u_target_hover.value = 0.0;
+          }
+          return;
+        }
         uniforms.u_target_mouse.value.set(
           e.clientX / (window.innerWidth || 1),
           e.clientY / (window.innerHeight || 1)
         );
+      };
+
+      const handlePointerDown = (e: PointerEvent) => {
+        if (mode !== "footer-band") return;
+        const rect = container.getBoundingClientRect();
+        if (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom
+        ) {
+          isBandPointerDown = true;
+          lastBandRipple = performance.now();
+          const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+          uniforms.u_target_mouse.value.set(nx, ny);
+          uniforms.u_target_hover.value = 1.0;
+          uniforms.u_stir_pos.value.set(nx, ny);
+          uniforms.u_target_stir.value = 0.85;
+          emitBandRipple(nx, ny, 1.0);
+        }
+      };
+
+      const handlePointerUp = () => {
+        if (!isBandPointerDown) return;
+        isBandPointerDown = false;
+        uniforms.u_target_stir.value = 0.0;
       };
 
       const updateSize = (w: number, h: number) => {
@@ -228,6 +338,10 @@ export function ThreeHalftoneCanvas({
       if (!isCoarse) {
         window.addEventListener("mousemove", handleMouseMove, { passive: true });
       }
+      if (mode === "footer-band") {
+        window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+        window.addEventListener("pointerup", handlePointerUp, { passive: true });
+      }
 
       const clock = new THREE.Clock();
       renderer.render(scene, camera);
@@ -236,7 +350,10 @@ export function ThreeHalftoneCanvas({
         if (document.hidden || prefersReduced || !isIntersecting) return;
         const delta = clock.getDelta();
         uniforms.u_time.value += delta;
-        uniforms.u_mouse.value.lerp(uniforms.u_target_mouse.value, 0.06);
+        uniforms.u_mouse.value.lerp(uniforms.u_target_mouse.value, 0.12);
+        uniforms.u_hover.value += (uniforms.u_target_hover.value - uniforms.u_hover.value) * 0.10;
+        uniforms.u_mouse_vel.value += (uniforms.u_target_vel.value - uniforms.u_mouse_vel.value) * 0.12;
+        uniforms.u_target_vel.value *= 0.90;
         uniforms.u_stir.value += (uniforms.u_target_stir.value - uniforms.u_stir.value) * 0.12;
         renderer.render(scene, camera);
       };
@@ -250,6 +367,10 @@ export function ThreeHalftoneCanvas({
         ro?.disconnect();
         if (!isCoarse) {
           window.removeEventListener("mousemove", handleMouseMove);
+        }
+        if (mode === "footer-band") {
+          window.removeEventListener("pointerdown", handlePointerDown);
+          window.removeEventListener("pointerup", handlePointerUp);
         }
         delete (window as unknown as { __setOceanStir?: unknown }).__setOceanStir;
         geometry.dispose();

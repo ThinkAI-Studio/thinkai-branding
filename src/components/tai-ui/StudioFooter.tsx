@@ -273,13 +273,18 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
       </div>
 
       {/* Bottom Rising Venice Ocean WebGL Band (DesignCode FooterEngravedTerrain Style) */}
-      <div className="relative w-full h-[260px] sm:h-[320px] flex flex-col justify-end overflow-hidden">
+      <div className="relative w-full h-[280px] sm:h-[340px] flex flex-col justify-end overflow-hidden cursor-crosshair">
+        <div className="pointer-events-none relative z-30 flex justify-center pb-2">
+          <span className="px-3 py-1 rounded-full bg-[#030305]/70 border border-white/[0.08] backdrop-blur-md font-mono text-[10px] uppercase tracking-[0.16em] text-[#7dd3fc]/90">
+            {isVi ? "DI CHUỘT HOẶC BẤM ĐỂ TẠO SÓNG BIỂN" : "MOVE OR CLICK OCEAN · HOLD TO STIR"}
+          </span>
+        </div>
         {/* Top-down obsidian mask so ocean caustics emerge smoothly from #030304 */}
         <div
           className="absolute inset-0 z-10"
           style={{
-            WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 34%, #000 100%)",
-            maskImage: "linear-gradient(180deg, transparent 0%, #000 34%, #000 100%)",
+            WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 32%, #000 100%)",
+            maskImage: "linear-gradient(180deg, transparent 0%, #000 32%, #000 100%)",
           }}
         >
           <ThreeHalftoneCanvas mode="footer-band" />
