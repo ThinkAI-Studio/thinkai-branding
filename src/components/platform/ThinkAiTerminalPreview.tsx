@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { Terminal, CornerDownLeft } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import { useLanguage } from "@/context/LanguageContext";
 
 const QUICK_COMMANDS = [
@@ -71,6 +73,7 @@ function evaluateLocalCommand(rawCmd: string, isVi: boolean): string[] {
 export function ThinkAiTerminalPreview() {
   const { language } = useLanguage();
   const isVi = language === "vi";
+  const prefersReduced = useReducedMotion();
 
   const [input, setInput] = useState("");
   const [logs, setLogs] = useState<LogEntry[]>([
@@ -110,7 +113,7 @@ export function ThinkAiTerminalPreview() {
       className="relative z-20 bg-[#030305] py-20 sm:py-28 border-t border-white/[0.08] tai-container-lines"
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <RevealBlock className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Copy & Quick Command Chips */}
           <div className="lg:col-span-5 space-y-5">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
@@ -164,7 +167,13 @@ export function ThinkAiTerminalPreview() {
                 className="p-4 sm:p-5 space-y-4 font-mono text-xs min-h-[210px] max-h-[260px] overflow-y-auto"
               >
                 {logs.map((entry, idx) => (
-                  <div key={`${entry.cmd}-${idx}`} className="space-y-1.5">
+                  <motion.div
+                    key={`${entry.cmd}-${idx}`}
+                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="space-y-1.5"
+                  >
                     <div className="text-[#7dd3fc]">
                       <span className="text-neutral-500 mr-2">$</span>
                       <span>{entry.cmd}</span>
@@ -174,7 +183,7 @@ export function ThinkAiTerminalPreview() {
                         {line}
                       </div>
                     ))}
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
@@ -206,7 +215,7 @@ export function ThinkAiTerminalPreview() {
               </form>
             </div>
           </div>
-        </div>
+        </RevealBlock>
       </div>
     </section>
   );

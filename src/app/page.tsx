@@ -5,7 +5,6 @@ import { ArrowUpRight } from "lucide-react";
 import { projects, copy } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 import { TaiHeader } from "@/components/tai-ui/TaiHeader";
-import { MaskedTextReveal } from "@/components/tai-ui/MaskedTextReveal";
 import { HeroSection } from "@/components/tai-ui/HeroSection";
 import { EcosystemTicker } from "@/components/platform/EcosystemTicker";
 import {
@@ -15,6 +14,8 @@ import {
 } from "@/components/platform/HomePlatformPreviews";
 import { ThinkAiTerminalPreview } from "@/components/platform/ThinkAiTerminalPreview";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
+import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
+import { ShipClosureSection } from "@/components/tai-ui/ShipClosureSection";
 import { WipeButton } from "@/components/tai-ui/WipeButton";
 import { SkillsGrid } from "@/components/tai-ui/SkillsGrid";
 import { ScrollIndicator } from "@/components/tai-ui/ScrollIndicator";
@@ -94,7 +95,7 @@ export default function PortfolioPage() {
                 const indexStr = String(index + 1).padStart(2, "0");
                 const totalStr = String(projects.length).padStart(2, "0");
                 return (
-                  <div key={project.id} className="py-14 sm:py-16 first:pt-0 last:pb-0">
+                  <RevealBlock key={project.id} className="py-14 sm:py-16 first:pt-0 last:pb-0">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                       {/* Column 1 (Span 7): Media Preview */}
                       <div className="lg:col-span-7">
@@ -111,10 +112,14 @@ export default function PortfolioPage() {
 
                       {/* Column 2 (Span 5): Editorial SoraLabs Studio Style */}
                       <div className="lg:col-span-5 space-y-6">
-                        {/* Micro-tag */}
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium">
+                        {/* Micro-tag & Verified Metric */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium tai-tabular">
                             {indexStr} / {totalStr} · {project.mark}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#2985b8]/10 border border-[#38bdf8]/25 font-mono text-[11px] text-[#7dd3fc] tai-tabular">
+                            <span className="font-bold text-white">{project.metric.value}</span>
+                            <span>{project.metric.label[language]}</span>
                           </span>
                           {project.isArchived && (
                             <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-medium font-mono">
@@ -180,7 +185,7 @@ export default function PortfolioPage() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </RevealBlock>
                 );
               })}
             </SpotlightGroup>
@@ -200,20 +205,8 @@ export default function PortfolioPage() {
       {/* ─── 09.5. FREQUENTLY ASKED QUESTIONS ─── */}
       <FaqSection />
 
-      {/* ─── 07. CALL TO ACTION CLOSURE ─── */}
-      <section id="contact" className="relative z-10 min-h-[78vh] flex items-center justify-center pt-28 sm:pt-36 pb-24 px-6 bg-[#030305] border-t border-white/[0.08] tai-container-lines pointer-events-none">
-        <div className="space-y-10 max-w-5xl text-center flex flex-col items-center justify-center pointer-events-auto">
-          {/* Massive Heading */}
-          <LanguageTransition langKey={language}>
-            <MaskedTextReveal
-              as="h2"
-              text={t.cta.headline}
-              className="tai-heading-xl text-white tracking-tighter"
-            />
-          </LanguageTransition>
-
-        </div>
-      </section>
+      {/* ─── 10. CALL TO ACTION CLOSURE (Ocean Horizon Beacon) ─── */}
+      <ShipClosureSection onOpenContact={() => setIsContactOpen(true)} />
 
       {/* ─── 08. STUDIO FOOTER (4-Layer Engraved + Venice Ocean WebGL Band + OceanStirZone) ─── */}
       <StudioFooter

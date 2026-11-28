@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Layers, Cpu, Check, ShieldCheck } from "lucide-react";
+import { motion } from "motion/react";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
+import { RevealBlock, StaggerContainer, StaggerCard } from "@/components/tai-ui/MotionPrimitives";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -113,7 +115,7 @@ export function HomeCoursesPreview() {
       className="relative z-20 bg-[#030305] py-20 sm:py-28 border-t border-white/[0.08] tai-container-lines"
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <RevealBlock className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2.5">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
@@ -126,52 +128,55 @@ export function HomeCoursesPreview() {
 
           <Link
             href="/courses"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] font-mono text-xs font-semibold text-white transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] hover:border-[#38bdf8]/45 font-mono text-xs font-semibold text-white transition-all self-start sm:self-auto"
           >
             <span>{isVi ? "Xem toàn bộ Courses" : "Browse all courses"}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
-        </div>
+        </RevealBlock>
 
-        <SpotlightGroup className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {COURSE_TRACKS.map((track) => {
-            const copyTrack = isVi ? track.vi : track.en;
-            return (
-              <div
-                key={track.code}
-                data-spotlight-card=""
-                className="tai-spotlight-card tai-micro-bevel rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex flex-col justify-between gap-6"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-neutral-400 tai-tabular">{track.code}</span>
-                    <span className="px-2 py-0.5 rounded bg-[#2985b8]/15 border border-[#2985b8]/35 text-[#7dd3fc]">
-                      {track.level} · API PENDING
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-xl font-bold text-white tracking-tight">{copyTrack.title}</h3>
-                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">{copyTrack.desc}</p>
-                  </div>
-                  <div className="space-y-2 pt-2">
-                    <div className="h-3 w-full rounded tai-shimmer" />
-                    <div className="h-3 w-4/5 rounded tai-shimmer" />
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-neutral-500">GO API PHASE 2</span>
-                  <button
-                    type="button"
-                    onClick={() => setModalOpen(true)}
-                    className="px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-white cursor-pointer transition-colors"
+        <SpotlightGroup>
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {COURSE_TRACKS.map((track) => {
+              const copyTrack = isVi ? track.vi : track.en;
+              return (
+                <StaggerCard key={track.code}>
+                  <div
+                    data-spotlight-card=""
+                    className="tai-spotlight-card tai-micro-bevel h-full rounded-xl bg-[#101216] border border-white/[0.08] p-6 flex flex-col justify-between gap-6"
                   >
-                    {copyTrack.cta}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between font-mono text-[11px]">
+                        <span className="text-neutral-400 tai-tabular">{track.code}</span>
+                        <span className="px-2 py-0.5 rounded bg-[#2985b8]/15 border border-[#2985b8]/35 text-[#7dd3fc]">
+                          {track.level} · API PENDING
+                        </span>
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="text-xl font-bold text-white tracking-tight">{copyTrack.title}</h3>
+                        <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">{copyTrack.desc}</p>
+                      </div>
+                      <div className="space-y-2 pt-2">
+                        <div className="h-3 w-full rounded tai-shimmer" />
+                        <div className="h-3 w-4/5 rounded tai-shimmer" />
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between">
+                      <span className="font-mono text-[11px] text-neutral-500">GO API PHASE 2</span>
+                      <button
+                        type="button"
+                        onClick={() => setModalOpen(true)}
+                        className="px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-white cursor-pointer transition-colors active:scale-95"
+                      >
+                        {copyTrack.cta}
+                      </button>
+                    </div>
+                  </div>
+                </StaggerCard>
+              );
+            })}
+          </StaggerContainer>
         </SpotlightGroup>
       </div>
 
@@ -199,7 +204,7 @@ export function HomeVaultPreview() {
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Sticky Copy */}
-          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
+          <RevealBlock className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
               <span>THINKAI VAULT · /V1/VAULT</span>
@@ -217,27 +222,41 @@ export function HomeVaultPreview() {
                 : "Production Next.js templates, Figma kits, and portable SKILL.md bundles. Downloads connect to R2 signed URLs via Go API in Phase 2."}
             </p>
 
-            {/* Tab Switcher */}
-            <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#030305] border border-white/[0.1]">
+            {/* Spring-Animated Tab Switcher */}
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#030305] border border-white/[0.1]">
               <button
                 type="button"
                 onClick={() => setTab("templates")}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
-                  tab === "templates" ? "bg-white text-black" : "text-neutral-400 hover:text-white"
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
+                  tab === "templates" ? "text-black" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>{isVi ? "Design Templates" : "Design Templates"}</span>
+                {tab === "templates" && (
+                  <motion.span
+                    layoutId="home-vault-tab"
+                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                    className="absolute inset-0 rounded-lg bg-white"
+                  />
+                )}
+                <Layers className="w-3.5 h-3.5 relative z-10" />
+                <span className="relative z-10">Design Templates</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTab("skills")}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
-                  tab === "skills" ? "bg-white text-black" : "text-neutral-400 hover:text-white"
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
+                  tab === "skills" ? "text-black" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                <Cpu className="w-3.5 h-3.5" />
-                <span>{isVi ? "AI Agent Skills" : "AI Agent Skills"}</span>
+                {tab === "skills" && (
+                  <motion.span
+                    layoutId="home-vault-tab"
+                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                    className="absolute inset-0 rounded-lg bg-white"
+                  />
+                )}
+                <Cpu className="w-3.5 h-3.5 relative z-10" />
+                <span className="relative z-10">AI Agent Skills</span>
               </button>
             </div>
 
@@ -250,41 +269,44 @@ export function HomeVaultPreview() {
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
-          </div>
+          </RevealBlock>
 
           {/* Right 2x2 Skeleton Grid */}
-          <SpotlightGroup className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={`${tab}-${i}`}
-                data-spotlight-card=""
-                className="tai-spotlight-card tai-micro-bevel rounded-xl bg-[#101216] border border-white/[0.08] p-5 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-3">
-                  <div className="h-28 w-full rounded-lg tai-shimmer border border-white/[0.06]" />
-                  <div className="flex items-center justify-between">
-                    <div className="h-3.5 w-28 rounded tai-shimmer" />
-                    <span className="font-mono text-[10px] text-[#7dd3fc] uppercase">
-                      {tab === "templates" ? "NEXT.JS" : "SKILL.MD"}
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-4/5 rounded tai-shimmer" />
-                </div>
-
-                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                  <span className="font-mono text-[10px] text-neutral-500">SIGNED R2 PENDING</span>
-                  <button
-                    type="button"
-                    onClick={() => setModalOpen(true)}
-                    className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 cursor-pointer transition-colors"
+          <SpotlightGroup className="lg:col-span-7">
+            <StaggerContainer key={tab} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <StaggerCard key={`${tab}-${i}`}>
+                  <div
+                    data-spotlight-card=""
+                    className="tai-spotlight-card tai-micro-bevel h-full rounded-xl bg-[#101216] border border-white/[0.08] p-5 flex flex-col justify-between gap-4"
                   >
-                    {tab === "templates"
-                      ? isVi ? "Tải Template" : "Download"
-                      : isVi ? "Cài Skill" : "Install Skill"}
-                  </button>
-                </div>
-              </div>
-            ))}
+                    <div className="space-y-3">
+                      <div className="h-28 w-full rounded-lg tai-shimmer border border-white/[0.06]" />
+                      <div className="flex items-center justify-between">
+                        <div className="h-3.5 w-28 rounded tai-shimmer" />
+                        <span className="font-mono text-[10px] text-[#7dd3fc] uppercase">
+                          {tab === "templates" ? "NEXT.JS" : "SKILL.MD"}
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-4/5 rounded tai-shimmer" />
+                    </div>
+
+                    <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                      <span className="font-mono text-[10px] text-neutral-500">SIGNED R2 PENDING</span>
+                      <button
+                        type="button"
+                        onClick={() => setModalOpen(true)}
+                        className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 cursor-pointer transition-colors active:scale-95"
+                      >
+                        {tab === "templates"
+                          ? isVi ? "Tải Template" : "Download"
+                          : isVi ? "Cài Skill" : "Install Skill"}
+                      </button>
+                    </div>
+                  </div>
+                </StaggerCard>
+              ))}
+            </StaggerContainer>
           </SpotlightGroup>
         </div>
       </div>
@@ -311,7 +333,7 @@ export function HomePricingSection() {
       className="relative z-20 bg-[#08090c] py-20 sm:py-28 border-t border-white/[0.08] tai-container-lines"
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 space-y-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <RevealBlock className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2.5">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
@@ -335,11 +357,18 @@ export function HomePricingSection() {
                   key={item.id}
                   type="button"
                   onClick={() => setCycle(item.id)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
-                    cycle === item.id ? "bg-white text-black" : "text-neutral-400 hover:text-white"
+                  className={`relative px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
+                    cycle === item.id ? "text-black" : "text-neutral-400 hover:text-white"
                   }`}
                 >
-                  {item.label}
+                  {cycle === item.id && (
+                    <motion.span
+                      layoutId="home-pricing-cycle"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-white"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -352,63 +381,66 @@ export function HomePricingSection() {
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-        </div>
+        </RevealBlock>
 
-        <SpotlightGroup className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {PRICING_TIERS.map((tier) => {
-            const copyTier = isVi ? tier.vi : tier.en;
-            return (
-              <div
-                key={tier.id}
-                data-spotlight-card=""
-                className={`tai-spotlight-card tai-micro-bevel rounded-xl p-6 flex flex-col justify-between gap-6 border ${
-                  tier.highlight
-                    ? "bg-[#101216] border-[#38bdf8]/45"
-                    : "bg-[#101216] border-white/[0.08]"
-                }`}
-              >
-                <div className="space-y-5">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-bold text-white">{copyTier.name}</h3>
-                    {tier.highlight && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#2985b8]/20 border border-[#38bdf8]/40 font-mono text-[10px] font-bold uppercase text-[#e8f6ff]">
-                        {isVi ? "Khuyên dùng" : "Recommended"}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs sm:text-sm text-neutral-400">{copyTier.desc}</p>
-
-                  <div className="py-4 border-y border-white/[0.08] space-y-2">
-                    <div className="h-8 w-28 rounded-lg tai-shimmer" />
-                    <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-wider">
-                      {cycle} · GO API PRICING TABLE PENDING
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {Array.from({ length: 3 }).map((_, idx) => (
-                      <div key={idx} className="flex items-center gap-2.5">
-                        <Check className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
-                        <div className="h-2.5 w-full rounded tai-shimmer" />
+        <SpotlightGroup>
+          <StaggerContainer className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {PRICING_TIERS.map((tier) => {
+              const copyTier = isVi ? tier.vi : tier.en;
+              return (
+                <StaggerCard key={tier.id}>
+                  <div
+                    data-spotlight-card=""
+                    className={`tai-spotlight-card tai-micro-bevel h-full rounded-xl p-6 flex flex-col justify-between gap-6 border ${
+                      tier.highlight
+                        ? "bg-[#101216] border-[#38bdf8]/45"
+                        : "bg-[#101216] border-white/[0.08]"
+                    }`}
+                  >
+                    <div className="space-y-5">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xl font-bold text-white">{copyTier.name}</h3>
+                        {tier.highlight && (
+                          <span className="px-2.5 py-0.5 rounded-md bg-[#2985b8]/20 border border-[#38bdf8]/40 font-mono text-[10px] font-bold uppercase text-[#e8f6ff]">
+                            {isVi ? "Khuyên dùng" : "Recommended"}
+                          </span>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <p className="text-xs sm:text-sm text-neutral-400">{copyTier.desc}</p>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedTier(copyTier.name)}
-                  className={`w-full py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
-                    tier.highlight
-                      ? "bg-white text-black hover:bg-neutral-200"
-                      : "bg-white/[0.06] text-white hover:bg-white/[0.12] border border-white/[0.12]"
-                  }`}
-                >
-                  {copyTier.cta}
-                </button>
-              </div>
-            );
-          })}
+                      <div className="py-4 border-y border-white/[0.08] space-y-2">
+                        <div className="h-8 w-28 rounded-lg tai-shimmer" />
+                        <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-wider">
+                          {cycle} · GO API PRICING TABLE PENDING
+                        </div>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        {Array.from({ length: 3 }).map((_, idx) => (
+                          <div key={idx} className="flex items-center gap-2.5">
+                            <Check className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
+                            <div className="h-2.5 w-full rounded tai-shimmer" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTier(copyTier.name)}
+                      className={`w-full py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-[0.98] ${
+                        tier.highlight
+                          ? "bg-white text-black hover:bg-neutral-200"
+                          : "bg-white/[0.06] text-white hover:bg-white/[0.12] border border-white/[0.12]"
+                      }`}
+                    >
+                      {copyTier.cta}
+                    </button>
+                  </div>
+                </StaggerCard>
+              );
+            })}
+          </StaggerContainer>
         </SpotlightGroup>
 
         <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-500">

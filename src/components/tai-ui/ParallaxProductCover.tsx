@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { Lock, ArrowUpRight } from "lucide-react";
+import { TiltSurface } from "@/components/tai-ui/MotionPrimitives";
 
 interface ParallaxProductCoverProps {
   image: string;
@@ -41,24 +42,35 @@ export function ParallaxProductCover({
   const y = shouldReduceMotion ? "0%" : yTransform;
 
   return (
-    <div
-      ref={containerRef}
-      className="relative aspect-[16/10] w-full bg-[#0a0a0d] border border-white/10 hover:border-white/25 transition-colors duration-500 rounded-xl overflow-hidden group shadow-2xl select-none"
-    >
-      {/* Parallax Image Layer with 1.15 Scale for Edge-to-Edge Scrubbing */}
-      <motion.div
-        style={{ y, scale: shouldReduceMotion ? 1 : 1.15 }}
-        className="absolute inset-0 w-full h-full will-change-transform"
+    <TiltSurface maxTilt={3.2}>
+      <div
+        ref={containerRef}
+        className="relative aspect-[16/10] w-full bg-[#0a0a0d] border border-white/10 hover:border-[#38bdf8]/45 transition-colors duration-500 rounded-xl overflow-hidden group shadow-2xl select-none tai-micro-bevel"
       >
-        <Image
-          src={image}
-          alt={title}
-          fill
-          sizes="(max-width: 1024px) 100vw, 55vw"
-          priority={priority}
-          className="object-cover object-center"
+        {/* Parallax Image Layer with 1.15 Scale for Edge-to-Edge Scrubbing */}
+        <motion.div
+          style={{ y, scale: shouldReduceMotion ? 1 : 1.15 }}
+          className="absolute inset-0 w-full h-full will-change-transform"
+        >
+          <Image
+            src={image}
+            alt={title}
+            fill
+            sizes="(max-width: 1024px) 100vw, 55vw"
+            priority={priority}
+            className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          />
+        </motion.div>
+
+        {/* Subtle Ocean Specular Sheen on Hover */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+          style={{
+            background:
+              "linear-gradient(125deg, rgba(232, 246, 255, 0.08) 0%, transparent 45%, rgba(41, 133, 184, 0.08) 100%)",
+          }}
         />
-      </motion.div>
 
       {/* Hairline Specular Inset Border */}
       <div className="absolute inset-0 pointer-events-none rounded-xl border border-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" />
@@ -98,6 +110,7 @@ export function ParallaxProductCover({
           </a>
         </div>
       )}
-    </div>
+      </div>
+    </TiltSurface>
   );
 }

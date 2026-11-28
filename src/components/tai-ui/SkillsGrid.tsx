@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import gsap from "gsap";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { TechLogo } from "@/components/tai-ui/TechLogos";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
 import { useLanguage } from "@/context/LanguageContext";
@@ -259,7 +259,7 @@ export function SkillsGrid() {
               </h2>
 
               {/* Discrete Notch Indicator Tabs / Manual Controls */}
-              <div className="flex items-center gap-3 pt-4" role="tablist" aria-label="Skill Stacks">
+              <div className="flex items-center gap-2 pt-4 p-1 rounded-2xl bg-[#030305] border border-white/[0.08]" role="tablist" aria-label="Skill Stacks">
                 {stackLabels.map((st) => (
                   <button
                     key={st.id}
@@ -269,13 +269,20 @@ export function SkillsGrid() {
                     aria-selected={currentStackIdx === st.id}
                     onClick={() => handleNotchClick(st.id)}
                     className={cn(
-                      "px-3.5 py-1 rounded-xl text-xs font-medium transition-all cursor-pointer border",
+                      "relative px-4 py-1.5 rounded-xl text-xs font-mono transition-colors cursor-pointer",
                       currentStackIdx === st.id
-                        ? "bg-white text-black border-white shadow-[0_0_12px_rgba(255,255,255,0.4)] font-bold scale-105"
-                        : "bg-white/[0.04] text-neutral-400 border-white/[0.1] hover:text-white hover:border-white/20"
+                        ? "text-black font-bold"
+                        : "text-neutral-400 hover:text-white"
                     )}
                   >
-                    <span>{st.category}</span>
+                    {currentStackIdx === st.id && (
+                      <motion.span
+                        layoutId="active-skill-tab"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-white shadow-[0_0_14px_rgba(232,246,255,0.35)]"
+                      />
+                    )}
+                    <span className="relative z-10">{st.category}</span>
                   </button>
                 ))}
               </div>

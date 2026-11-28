@@ -237,5 +237,26 @@ test("interactive terminal executes quick commands cleanly", async ({ page }) =>
   await expect(page.locator('[data-testid="terminal-output-log"]')).toContainText("X-Powered-By: stripped");
 });
 
+test("ship closure beacon and footer ocean accept pointer interaction without errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  const contact = page.locator("#contact");
+  await contact.scrollIntoViewIfNeeded();
+  await expect(contact.getByRole("button", { name: /start a project|bắt đầu dự án/i })).toBeVisible();
+
+  const footer = page.locator("footer");
+  await footer.scrollIntoViewIfNeeded();
+  const fBox = await footer.boundingBox();
+  expect(fBox).not.toBeNull();
+  if (fBox) {
+    await page.mouse.move(fBox.x + fBox.width * 0.5, fBox.y + fBox.height - 90);
+    await page.mouse.click(fBox.x + fBox.width * 0.5, fBox.y + fBox.height - 90);
+  }
+  expect(errors).toEqual([]);
+});
+
+
 
 

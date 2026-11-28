@@ -1,9 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
+import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import { safeJsonLd } from "@/lib/security";
 
 export interface FAQItem {
@@ -79,8 +81,9 @@ export const FAQ_DATA: FAQItem[] = [
 export function FaqSection() {
   const { language } = useLanguage();
   const isVi = language === "vi";
+  const prefersReduced = useReducedMotion();
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  // Generate FAQPage JSON-LD from the exact same array
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -106,47 +109,77 @@ export function FaqSection() {
         className="relative z-20 bg-[#08090c] py-20 sm:py-28 border-t border-white/[0.08] tai-container-lines"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-8 space-y-10">
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-neutral-300 font-mono text-xs font-bold tracking-widest uppercase">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>{isVi ? "CÂU HỎI THƯỜNG GẶP" : "FREQUENTLY ASKED QUESTIONS"}</span>
-          </div>
-          <h2
-            id="faq-heading"
-            className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight"
-          >
-            {isVi ? "Giải đáp thắc mắc về Studio" : "Studio Inquiries & FAQ"}
-          </h2>
-          <p className="max-w-xl mx-auto text-neutral-400 text-sm sm:text-base font-light">
-            {isVi
-              ? "Thông tin chi tiết về năng lực kỹ thuật, quy trình làm việc và cam kết của ThinkAI Studio."
-              : "Core capabilities, response velocity, technical stack, and direct founder engineering."}
-          </p>
-        </div>
-
-        <SpotlightGroup className="space-y-4">
-          {FAQ_DATA.map((item, idx) => (
-            <details
-              key={item.id}
-              data-spotlight-card=""
-              open={idx === 0}
-              className="tai-spotlight-card tai-micro-bevel group p-5 sm:p-6 rounded-xl bg-[#101216] border border-white/[0.08] transition-colors"
+          <RevealBlock className="text-center space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-neutral-300 font-mono text-xs font-bold tracking-widest uppercase">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span>{isVi ? "CÂU HỎI THƯỜNG GẶP" : "FREQUENTLY ASKED QUESTIONS"}</span>
+            </div>
+            <h2
+              id="faq-heading"
+              className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight"
             >
-              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white text-base sm:text-lg select-none">
-                <span className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-neutral-500">
-                    0{idx + 1}
-                  </span>
-                  <span>{item.question[language]}</span>
-                </span>
-                <ChevronDown className="w-4 h-4 text-neutral-400 group-open:rotate-180 transition-transform duration-200 shrink-0" />
-              </summary>
-              <p className="mt-4 text-sm sm:text-base text-neutral-300 leading-relaxed font-light border-t border-white/[0.06] pt-4 pl-7">
-                {item.answer[language]}
-              </p>
-            </details>
-          ))}
-        </SpotlightGroup>
+              {isVi ? "Giải đáp thắc mắc về Studio" : "Studio Inquiries & FAQ"}
+            </h2>
+            <p className="max-w-xl mx-auto text-neutral-400 text-sm sm:text-base font-light">
+              {isVi
+                ? "Thông tin chi tiết về năng lực kỹ thuật, quy trình làm việc và cam kết của ThinkAI Studio."
+                : "Core capabilities, response velocity, technical stack, and direct founder engineering."}
+            </p>
+          </RevealBlock>
+
+          <SpotlightGroup className="space-y-4">
+            {FAQ_DATA.map((item, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div
+                  key={item.id}
+                  data-spotlight-card=""
+                  className={`tai-spotlight-card tai-micro-bevel rounded-xl bg-[#101216] border transition-colors ${
+                    isOpen ? "border-[#38bdf8]/40" : "border-white/[0.08]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`${item.id}-panel`}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 cursor-pointer text-left font-bold text-white text-base sm:text-lg select-none"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="font-mono text-xs text-neutral-500 tai-tabular">
+                        0{idx + 1}
+                      </span>
+                      <span>{item.question[language]}</span>
+                    </span>
+                    <motion.span
+                      animate={{ rotate: isOpen ? 180 : 0 }}
+                      transition={prefersReduced ? { duration: 0 } : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      className="shrink-0"
+                    >
+                      <ChevronDown className={`w-4 h-4 ${isOpen ? "text-[#38bdf8]" : "text-neutral-400"}`} />
+                    </motion.span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={`${item.id}-panel`}
+                        initial={prefersReduced ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={prefersReduced ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                        transition={prefersReduced ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 text-sm sm:text-base text-neutral-300 leading-relaxed font-light border-t border-white/[0.06] ml-7 mr-5">
+                          {item.answer[language]}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </SpotlightGroup>
         </div>
       </section>
     </>
