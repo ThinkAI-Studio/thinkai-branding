@@ -3,6 +3,8 @@
 import React from "react";
 import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
+import { safeJsonLd } from "@/lib/security";
 
 export interface FAQItem {
   id: string;
@@ -96,12 +98,12 @@ export function FaqSection() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
       />
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="relative z-20 bg-[#0A0A0B] py-20 sm:py-28 border-t border-white/[0.10] shadow-2xl"
+        className="relative z-20 bg-[#08090c] py-20 sm:py-28 border-t border-white/[0.08] tai-container-lines"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-8 space-y-10">
         <div className="text-center space-y-3">
@@ -122,12 +124,13 @@ export function FaqSection() {
           </p>
         </div>
 
-        <div className="space-y-4">
+        <SpotlightGroup className="space-y-4">
           {FAQ_DATA.map((item, idx) => (
             <details
               key={item.id}
+              data-spotlight-card=""
               open={idx === 0}
-              className="group p-5 sm:p-6 rounded-xl bg-[#232326] border border-white/10 hover:border-white/[0.28] transition-colors"
+              className="tai-spotlight-card tai-micro-bevel group p-5 sm:p-6 rounded-xl bg-[#101216] border border-white/[0.08] transition-colors"
             >
               <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white text-base sm:text-lg select-none">
                 <span className="flex items-center gap-3">
@@ -143,7 +146,7 @@ export function FaqSection() {
               </p>
             </details>
           ))}
-        </div>
+        </SpotlightGroup>
         </div>
       </section>
     </>
