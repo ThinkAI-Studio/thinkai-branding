@@ -228,7 +228,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 transition: headerTransition,
               }
         }
-        className="fixed top-0 inset-x-0 z-50 bg-transparent px-3.5 sm:px-10 lg:px-12 py-3.5 sm:py-6 flex sm:grid sm:grid-cols-[1fr_auto_1fr] items-center justify-between pointer-events-none select-none"
+        className="fixed top-0 inset-x-0 z-50 bg-transparent px-3.5 sm:px-10 lg:px-12 py-3.5 sm:py-6 flex items-center justify-between pointer-events-none select-none"
       >
         {/* Left: Pure Floating Logo Icon (Authentic Studio Style) */}
         <button
