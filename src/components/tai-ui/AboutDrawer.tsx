@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Download } from "lucide-react";
 import { PonytailFlipText } from "./PixelMotion";
 import { PonytailTextLine } from "./PonytailPlaceholder";
+import { AlpineMountainBanner } from "./AlpineMountainBanner";
 import { SpotlightGroup } from "./SpotlightCard";
 import { WipeButton } from "./WipeButton";
 import { useDialogTrap } from "@/hooks/use-dialog-trap";
@@ -72,9 +73,19 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
           >
             <div className="min-h-full flex flex-col justify-between space-y-10">
               <div className="space-y-8">
-                {/* Header */}
-                <motion.div {...getRevealProps(0.06)} className="space-y-3 pb-3 border-b border-white/[0.08]">
-                  <div className="flex items-center justify-between">
+                {/* Header Stage with 3D Alpine Mountain Horizon */}
+                <motion.div
+                  {...getRevealProps(0.06)}
+                  className="relative -mx-8 sm:-mx-14 -mt-12 px-8 sm:px-14 pt-10 pb-6 overflow-hidden border-b border-white/[0.08] min-h-[178px] flex flex-col justify-between"
+                >
+                  <AlpineMountainBanner className="absolute inset-0 z-0" />
+                  <div
+                    data-about-mountain-scrim="true"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#090b10]/85 via-[#090b10]/25 to-transparent"
+                  />
+
+                  <div className="relative z-10 flex items-center justify-between">
                     <div className="flex items-center gap-2.5 text-sm font-extrabold text-[#ededed]">
                       <span className="w-2 h-2 rounded-full bg-[#38bdf8]" />
                       <span>{t.headerLabel}</span>
@@ -82,7 +93,7 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
 
                     <button
                       onClick={onClose}
-                      className="group flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.07] text-white text-xs font-mono font-bold hover:bg-white/[0.14] border border-white/[0.1] transition-colors cursor-pointer select-none"
+                      className="group flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#090b10]/80 text-white text-xs font-mono font-bold hover:bg-[#141824] border border-white/[0.14] transition-colors cursor-pointer select-none"
                     >
                       <PonytailFlipText
                         text={t.close}
@@ -91,7 +102,10 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                       <span className="text-[10px] text-neutral-400 font-mono">ESC</span>
                     </button>
                   </div>
-                  <PonytailTextLine pattern="$ > { SYSTEMS · VERON GROUP · SPEC } | ~ #" />
+
+                  <div className="relative z-10 pt-8">
+                    <PonytailTextLine pattern="$ > { SYSTEMS · VERON GROUP · SPEC } | ~ #" />
+                  </div>
                 </motion.div>
 
                 {/* Founder Identity Header */}

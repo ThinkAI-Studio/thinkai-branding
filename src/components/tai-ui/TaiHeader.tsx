@@ -3,9 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Moon, Sun } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { LanguageTransition } from "./LanguageTransition";
 import { PonytailFlipText } from "./PixelMotion";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
@@ -21,6 +21,7 @@ interface TaiHeaderProps {
 const LUXURY_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
+  const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, setLanguage } = useLanguage();
   const prefersReduced = useReducedMotion();
@@ -141,16 +142,15 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
   const handleLogoClick = (e: React.MouseEvent) => {
     e.preventDefault();
     setIsMobileMenuOpen(false);
+    if (pathname !== "/") {
+      router.push("/");
+      return;
+    }
     if (typeof window !== "undefined") {
-      if ("scrollRestoration" in history) {
-        history.scrollRestoration = "manual";
-      }
-      window.scrollTo(0, 0);
       if (window.location.hash) {
-        window.location.replace(window.location.pathname);
-      } else {
-        window.location.reload();
+        window.history.replaceState(null, "", "/");
       }
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
     }
   };
 
@@ -190,9 +190,9 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
         }
         className="fixed top-0 inset-x-0 z-50 bg-transparent px-3.5 sm:px-10 lg:px-12 py-3.5 sm:py-6 flex items-center justify-between pointer-events-none select-none"
       >
-        {/* Left: Pure Floating Logo Icon + Theme Sweep Switch */}
+        {/* Left: Pure Floating Logo Icon */}
         <div
-          className={`flex items-center gap-2 sm:gap-2.5 sm:justify-self-start ${
+          className={`flex items-center sm:justify-self-start ${
             isHeaderHidden && !isMobileMenuOpen ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
@@ -216,26 +216,6 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 unoptimized
               />
             </div>
-          </button>
-
-          <button
-            type="button"
-            data-testid="theme-toggle-button"
-            onClick={handleThemeToggle}
-            disabled={isSweepHidden}
-            aria-label={
-              theme === "light"
-                ? language === "vi" ? "Chuyển sang Dark Mode" : "Switch to Dark Mode"
-                : language === "vi" ? "Chuyển sang Light Mode" : "Switch to Light Mode"
-            }
-            title={
-              theme === "light"
-                ? language === "vi" ? "Chuyển sang Dark Mode" : "Switch to Dark Mode"
-                : language === "vi" ? "Chuyển sang Light Mode" : "Switch to Light Mode"
-            }
-            className="h-8 w-8 inline-flex items-center justify-center rounded-[10px] bg-[#0d1016]/90 hover:bg-[#151a24] border border-white/[0.12] hover:border-[#38bdf8]/55 text-neutral-300 hover:text-white transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
-          >
-            {theme === "light" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
           </button>
         </div>
 
@@ -298,63 +278,95 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             isHeaderHidden && !isMobileMenuOpen ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
-          {/* Segmented Language Switcher */}
-          <div
-            data-testid="language-toggle-button"
-            role="group"
-            aria-label={t.nav.switchLangAria}
-            onClick={toggleLanguage}
-            title={t.nav.switchLangAria}
-            className="group relative h-9 hidden sm:inline-flex items-center p-[3px] rounded-[10px] bg-[#0d1016]/95 border border-white/[0.12] hover:border-white/[0.24] transition-colors cursor-pointer select-none active:scale-[0.98]"
-          >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (language === "en") toggleLanguage();
-                else setLanguage("en");
-              }}
-              data-lang="en"
-              data-tai-lang-active={language === "en" ? "true" : undefined}
-              aria-pressed={language === "en"}
-              aria-label="EN - Switch to English"
-              className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
-                language === "en" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
-              }`}
+          {/* Unified Utility Capsule: Segmented Language Switcher + Orbital Theme Toggle */}
+          <div className="h-9 inline-flex items-center p-[3px] rounded-[10px] bg-[#0d1016]/95 border border-white/[0.12] hover:border-white/[0.24] transition-colors select-none">
+            <div
+              data-testid="language-toggle-button"
+              role="group"
+              aria-label={t.nav.switchLangAria}
+              onClick={toggleLanguage}
+              title={t.nav.switchLangAria}
+              className="group relative h-full hidden sm:inline-flex items-center cursor-pointer active:scale-[0.98]"
             >
-              {language === "en" && (
-                <motion.span
-                  layoutId="active-header-lang-slider"
-                  className="absolute inset-0 bg-[#ededed] rounded-[7px]"
-                  transition={sliderTransition}
-                />
-              )}
-              <span className="relative z-10">EN</span>
-            </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (language === "en") toggleLanguage();
+                  else setLanguage("en");
+                }}
+                data-lang="en"
+                data-tai-lang-active={language === "en" ? "true" : undefined}
+                aria-pressed={language === "en"}
+                aria-label="EN - Switch to English"
+                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                  language === "en" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                {language === "en" && (
+                  <motion.span
+                    layoutId="active-header-lang-slider"
+                    className="absolute inset-0 bg-[#ededed] rounded-[7px]"
+                    transition={sliderTransition}
+                  />
+                )}
+                <span className="relative z-10">EN</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (language === "vi") toggleLanguage();
+                  else setLanguage("vi");
+                }}
+                data-lang="vi"
+                data-tai-lang-active={language === "vi" ? "true" : undefined}
+                aria-pressed={language === "vi"}
+                aria-label="VI - Chuyển sang Tiếng Việt"
+                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                  language === "vi" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                {language === "vi" && (
+                  <motion.span
+                    layoutId="active-header-lang-slider"
+                    className="absolute inset-0 bg-[#ededed] rounded-[7px]"
+                    transition={sliderTransition}
+                  />
+                )}
+                <span className="relative z-10">VI</span>
+              </button>
+            </div>
+
+            <span className="hidden sm:block w-px h-3.5 bg-white/[0.14] mx-1" aria-hidden="true" />
 
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (language === "vi") toggleLanguage();
-                else setLanguage("vi");
-              }}
-              data-lang="vi"
-              data-tai-lang-active={language === "vi" ? "true" : undefined}
-              aria-pressed={language === "vi"}
-              aria-label="VI - Chuyển sang Tiếng Việt"
-              className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
-                language === "vi" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
-              }`}
+              data-testid="theme-toggle-button"
+              onClick={handleThemeToggle}
+              disabled={isSweepHidden}
+              aria-label={
+                theme === "light"
+                  ? language === "vi" ? "Chuyển sang Dark Mode" : "Switch to Dark Mode"
+                  : language === "vi" ? "Chuyển sang Light Mode" : "Switch to Light Mode"
+              }
+              title={
+                theme === "light"
+                  ? language === "vi" ? "Chuyển sang Dark Mode" : "Switch to Dark Mode"
+                  : language === "vi" ? "Chuyển sang Light Mode" : "Switch to Light Mode"
+              }
+              className="h-full w-8 inline-flex items-center justify-center rounded-[7px] text-neutral-300 hover:text-white hover:bg-white/[0.08] transition-[background-color,color,transform] cursor-pointer active:scale-95 disabled:opacity-50"
             >
-              {language === "vi" && (
-                <motion.span
-                  layoutId="active-header-lang-slider"
-                  className="absolute inset-0 bg-[#ededed] rounded-[7px]"
-                  transition={sliderTransition}
+              <span
+                aria-hidden="true"
+                className="relative w-3.5 h-3.5 rounded-full border border-current overflow-hidden inline-flex items-center"
+              >
+                <span
+                  className="w-1/2 h-full bg-current transition-transform duration-300"
+                  style={{ transform: theme === "light" ? "translateX(100%)" : "translateX(0%)" }}
                 />
-              )}
-              <span className="relative z-10">VI</span>
+              </span>
             </button>
           </div>
 

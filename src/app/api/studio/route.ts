@@ -56,6 +56,7 @@ export async function PATCH(req: NextRequest) {
     const updated = await mutateStudioStore((current) => {
       const nextAnnouncement = { ...current.announcement };
       const nextProfile = { ...current.profile };
+      const nextAssistant = { ...current.assistant };
       const changedParts: string[] = [];
 
       if (body.announcement && typeof body.announcement === "object") {
@@ -100,6 +101,35 @@ export async function PATCH(req: NextRequest) {
         changedParts.push("profile");
       }
 
+      if (body.assistant && typeof body.assistant === "object") {
+        const ast = body.assistant as Record<string, unknown>;
+        if (typeof ast.enabled === "boolean") nextAssistant.enabled = ast.enabled;
+        if (typeof ast.assistantName === "string" && sanitizeText(ast.assistantName, 24)) {
+          nextAssistant.assistantName = sanitizeText(ast.assistantName, 24);
+        }
+        if (typeof ast.modelAlias === "string" && sanitizeText(ast.modelAlias, 32)) {
+          nextAssistant.modelAlias = sanitizeText(ast.modelAlias, 32);
+        }
+        if (
+          ast.preferredRoute === "auto" ||
+          ast.preferredRoute === "custom-wrapper" ||
+          ast.preferredRoute === "google-ai-studio" ||
+          ast.preferredRoute === "local-knowledge"
+        ) {
+          nextAssistant.preferredRoute = ast.preferredRoute;
+        }
+        if (typeof ast.maxOutputTokens === "number" && Number.isFinite(ast.maxOutputTokens)) {
+          nextAssistant.maxOutputTokens = Math.min(2048, Math.max(128, Math.round(ast.maxOutputTokens)));
+        }
+        if (typeof ast.welcomeEn === "string" && sanitizeText(ast.welcomeEn, 240)) {
+          nextAssistant.welcomeEn = sanitizeText(ast.welcomeEn, 240);
+        }
+        if (typeof ast.welcomeVi === "string" && sanitizeText(ast.welcomeVi, 240)) {
+          nextAssistant.welcomeVi = sanitizeText(ast.welcomeVi, 240);
+        }
+        changedParts.push("assistant");
+      }
+
       const nextAudit = changedParts.length
         ? appendAuditLog(
             current.auditLog,
@@ -113,6 +143,7 @@ export async function PATCH(req: NextRequest) {
         ...current,
         announcement: nextAnnouncement,
         profile: nextProfile,
+        assistant: nextAssistant,
         auditLog: nextAudit,
       };
       return { data, result: data };

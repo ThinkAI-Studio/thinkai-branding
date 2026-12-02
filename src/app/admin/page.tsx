@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Bell,
+  Bot,
   Calendar as CalendarIcon,
   Check,
   Download,
@@ -33,6 +34,11 @@ import { AdminOverviewTab, type StudioHealth } from "@/components/admin/AdminOve
 import { AdminWaitlistTab } from "@/components/admin/AdminWaitlistTab";
 import { AdminContentTab } from "@/components/admin/AdminContentTab";
 import { AdminCatalogTab } from "@/components/admin/AdminCatalogTab";
+import {
+  AdminAssistantTab,
+  type AdminAssistantEnvStatus,
+} from "@/components/admin/AdminAssistantTab";
+import type { TaiTelemetrySnapshot } from "@/lib/tai-harness/types";
 import type {
   BookingStatus,
   CalendarCategory,
@@ -43,6 +49,7 @@ import type {
 import type {
   CatalogStatus,
   StudioAnnouncement,
+  StudioAssistantConfig,
   StudioCatalogItem,
   StudioFaqItem,
   StudioProfileConfig,
@@ -50,7 +57,7 @@ import type {
   WaitlistStatus,
 } from "@/lib/studio-store";
 
-type AdminTab = "overview" | "schedule" | "bookings" | "waitlist" | "cms" | "catalog" | "settings";
+type AdminTab = "overview" | "schedule" | "bookings" | "waitlist" | "cms" | "catalog" | "assistant" | "settings";
 
 export default function AdminDashboardPage() {
   const { language, toggleLanguage } = useLanguage();
@@ -58,6 +65,11 @@ export default function AdminDashboardPage() {
 
   const [store, setStore] = useState<CalendarStoreData | null>(null);
   const [studioStore, setStudioStore] = useState<(StudioStoreData & { health?: StudioHealth }) | null>(null);
+  const [assistantMeta, setAssistantMeta] = useState<{
+    config: StudioAssistantConfig;
+    env: AdminAssistantEnvStatus;
+    telemetry: TaiTelemetrySnapshot;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -103,9 +115,10 @@ export default function AdminDashboardPage() {
   }, []);
 
   const loadAllStores = useCallback(async () => {
-    const [calRes, studioRes] = await Promise.all([
+    const [calRes, studioRes, astRes] = await Promise.all([
       fetch("/api/calendar?scope=admin", { cache: "no-store" }),
       fetch("/api/studio?scope=admin", { cache: "no-store" }),
+      fetch("/api/assistant/status?scope=admin", { cache: "no-store" }),
     ]);
     if (calRes.ok) {
       const calData = (await calRes.json()) as CalendarStoreData;
@@ -116,6 +129,14 @@ export default function AdminDashboardPage() {
       const stData = (await studioRes.json()) as StudioStoreData & { health?: StudioHealth };
       setStudioStore(stData);
     }
+    if (astRes.ok) {
+      const astData = (await astRes.json()) as {
+        config: StudioAssistantConfig;
+        env: AdminAssistantEnvStatus;
+        telemetry: TaiTelemetrySnapshot;
+      };
+      setAssistantMeta(astData);
+    }
   }, [syncSettingsFields]);
 
   useEffect(() => {
@@ -123,8 +144,9 @@ export default function AdminDashboardPage() {
     Promise.all([
       fetch("/api/calendar?scope=admin", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
       fetch("/api/studio?scope=admin", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/assistant/status?scope=admin", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     ])
-      .then(([calData, stData]) => {
+      .then(([calData, stData, astData]) => {
         if (cancelled) return;
         if (calData) {
           setStore(calData as CalendarStoreData);
@@ -132,6 +154,15 @@ export default function AdminDashboardPage() {
         }
         if (stData) {
           setStudioStore(stData as StudioStoreData & { health?: StudioHealth });
+        }
+        if (astData) {
+          setAssistantMeta(
+            astData as {
+              config: StudioAssistantConfig;
+              env: AdminAssistantEnvStatus;
+              telemetry: TaiTelemetrySnapshot;
+            }
+          );
         }
       })
       .catch(() => {});
@@ -197,7 +228,11 @@ export default function AdminDashboardPage() {
   };
 
   const patchStudio = async (
-    patch: { announcement?: StudioAnnouncement; profile?: StudioProfileConfig },
+    patch: {
+      announcement?: StudioAnnouncement;
+      profile?: StudioProfileConfig;
+      assistant?: StudioAssistantConfig;
+    },
     msg: string
   ) => {
     const res = await fetch("/api/studio", {
@@ -421,6 +456,13 @@ export default function AdminDashboardPage() {
         group: isVi ? "HỆ THỐNG" : "SYSTEM",
         items: [
           {
+            id: "assistant" as const,
+            icon: Bot,
+            label: isVi ? "TAI Harness (AI)" : "TAI Harness (AI)",
+            badge: assistantMeta?.telemetry.totalRequests ?? 0,
+            badgeTone: "neutral" as const,
+          },
+          {
             id: "settings" as const,
             icon: Settings2,
             label: isVi ? "Cấu hình" : "Availability Settings",
@@ -430,7 +472,15 @@ export default function AdminDashboardPage() {
         ],
       },
     ],
-    [isVi, store?.events.length, pendingCount, newWaitlistCount, studioStore?.catalog.length, studioStore?.faqs]
+    [
+      isVi,
+      store?.events.length,
+      pendingCount,
+      newWaitlistCount,
+      studioStore?.catalog.length,
+      studioStore?.faqs,
+      assistantMeta?.telemetry.totalRequests,
+    ]
   );
 
   const activeMeta = (() => {
@@ -1233,7 +1283,24 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {/* TAB 6: AVAILABILITY SETTINGS & BACKUP */}
+          {/* TAB 6: TAI HARNESS (AI) */}
+          {activeTab === "assistant" && assistantMeta && (
+            <AdminAssistantTab
+              isVi={isVi}
+              config={assistantMeta.config}
+              envStatus={assistantMeta.env}
+              telemetry={assistantMeta.telemetry}
+              onSaveConfig={async (astPatch) => {
+                await patchStudio(
+                  { assistant: astPatch },
+                  isVi ? "Đã lưu cấu hình TAI Harness." : "TAI Harness configuration saved."
+                );
+              }}
+              onRefreshTelemetry={loadAllStores}
+            />
+          )}
+
+          {/* TAB 7: AVAILABILITY SETTINGS & BACKUP */}
           {activeTab === "settings" && (
             <div className="tai-surface-card rounded-xl bg-[#090b10] border border-white/[0.08] p-6 space-y-6 max-w-3xl">
               <div className="space-y-4">
