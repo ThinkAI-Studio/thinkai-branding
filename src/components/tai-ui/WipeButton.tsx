@@ -61,7 +61,7 @@ export const WipeButton = React.forwardRef<HTMLButtonElement, WipeButtonProps>(
       return (
         <Slot
           className={cn(
-            "relative inline-flex items-center justify-center overflow-hidden r-btn cursor-pointer select-none transition-all active:scale-[0.98]",
+            "relative inline-flex items-center justify-center overflow-hidden rounded-xl cursor-pointer select-none transition-[transform,opacity,border-color,background-color,color] active:scale-[0.98]",
             className
           )}
           ref={ref as React.Ref<HTMLElement>}
@@ -101,6 +101,7 @@ export const WipeButton = React.forwardRef<HTMLButtonElement, WipeButtonProps>(
         )}
         {/* Foreground Content */}
         <span
+          data-tai-wipe-fg=""
           className="relative z-10 inline-flex items-center justify-center gap-2.5 sm:gap-3.5 w-full h-full transition-colors duration-250 leading-none"
           style={{
             color: wipeState === "in" && !prefersReduced ? hoverTextColor : textColor,
@@ -112,18 +113,20 @@ export const WipeButton = React.forwardRef<HTMLButtonElement, WipeButtonProps>(
     );
 
     const baseClasses = cn(
-      "relative inline-flex items-center justify-center overflow-hidden r-btn transition-all duration-300 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] active:scale-[0.98]",
+      "relative inline-flex items-center justify-center overflow-hidden rounded-xl transition-[transform,opacity,border-color,background-color,color] duration-300 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] active:scale-[0.98]",
       className
     );
 
+    const wipeKind = className?.includes("bg-[#ededed]") ? "primary" : "secondary";
+
     const sharedStyles: React.CSSProperties = {
       borderColor: wipeState === "in" ? hoverBorderColor : borderColor,
-      ...props.style,
     };
 
     if (props.as === "div") {
       return (
         <div
+          data-tai-wipe-btn={wipeKind}
           onClick={onClick as unknown as React.MouseEventHandler<HTMLDivElement>}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
@@ -141,6 +144,7 @@ export const WipeButton = React.forwardRef<HTMLButtonElement, WipeButtonProps>(
     if (href) {
       return (
         <a
+          data-tai-wipe-btn={wipeKind}
           href={href}
           target={target}
           rel={rel}
@@ -161,6 +165,7 @@ export const WipeButton = React.forwardRef<HTMLButtonElement, WipeButtonProps>(
 
     return (
       <button
+        data-tai-wipe-btn={wipeKind}
         type="button"
         onClick={onClick}
         onMouseEnter={handleMouseEnter}

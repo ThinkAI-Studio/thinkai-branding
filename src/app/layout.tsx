@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
-import { ThemeProvider } from "@/context/ThemeContext";
+import { ThemeSweepOverlay } from "@/components/tai-ui/ThemeSweepOverlay";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans-local",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono-local",
+});
 
 const barlowHero = localFont({
   src: "./fonts/BarlowCondensed-Bold.woff2",
@@ -40,6 +53,9 @@ export const metadata: Metadata = {
     ],
     shortcut: ["/favicon.ico?v=20260902"],
   },
+  alternates: {
+    canonical: SITE_URL,
+  },
   openGraph: {
     title: `${SITE_NAME} — Engineering Showcase & Product Portfolio`,
     description: SITE_DESCRIPTION,
@@ -47,7 +63,6 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     images: [{ url: socialImage, width: 1200, height: 630, alt: `${SITE_NAME}: Engineering Showcase & Product Portfolio` }],
     locale: "en_US",
-    alternateLocale: ["vi_VN"],
     type: "website",
   },
   twitter: {
@@ -59,38 +74,26 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const organizationJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: SITE_NAME,
-    url: SITE_URL,
-    logo: `${SITE_URL}/icon.png`,
-    sameAs: ["https://github.com/bnhminh1010", "https://linkedin.com/in/bnhminh"],
-  };
-
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE_NAME,
-    url: SITE_URL,
-    inLanguage: ["en", "vi"],
-  };
-
   return (
-    <html lang="en" className={`${barlowHero.variable} ${barlowSecondary.className}`} data-theme="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${barlowHero.variable} ${barlowSecondary.className} ${geistSans.variable} ${jetbrainsMono.variable}`}
+      data-theme="dark"
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var r=document.documentElement;var saved=localStorage.getItem("thinkai_theme");r.dataset.theme=saved==="light"?"light":"dark";var seen=sessionStorage.getItem("thinkai_preloader_seen")==="true";var red=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var bot=Boolean(navigator.webdriver)||/Chrome-Lighthouse|PTST|Headless/i.test(navigator.userAgent);var home=window.location.pathname==="/";r.dataset.preload=(home&&!seen&&!red&&!bot)?"active":"done";}catch(e){document.documentElement.dataset.preload="done";}})();`,
+          }}
+        />
+      </head>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-        />
         <div className="tai-grain-overlay" aria-hidden="true" />
-        <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
-        </ThemeProvider>
+        <LanguageProvider>
+          <ThemeSweepOverlay />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

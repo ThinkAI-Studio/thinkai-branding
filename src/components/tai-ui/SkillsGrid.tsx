@@ -1,708 +1,573 @@
 "use client";
 
-import React, { useRef, useEffect, useState, useCallback } from "react";
-import gsap from "gsap";
-import { useReducedMotion } from "motion/react";
+import React, { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { TechLogo } from "@/components/tai-ui/TechLogos";
+import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
+import { RevealBlock, StaggerContainer, StaggerCard } from "@/components/tai-ui/MotionPrimitives";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
-import "./skills-stack.css";
 
-/* 3D Flip letter component for "MODERN TECH STACK" */
-function FlipWord({ word, delayOffset = 0 }: { word: string; delayOffset?: number }) {
-  const letters = Array.from(word);
-  return (
-    <span className="inline-block whitespace-nowrap overflow-visible">
-      {letters.map((char, i) => (
-        <span
-          key={i}
-          className="flip-char inline-block will-change-transform"
-          data-delay={delayOffset + i * 0.03}
-        >
-          {char === " " ? "\u00A0" : char}
+type StackLayerId = "WEB" | "DEVOPS" | "DESIGNER";
+type StackFilter = "ALL" | StackLayerId;
+
+interface StackModule {
+  id: string;
+  index: string;
+  name: string;
+  layer: StackLayerId;
+  roleVi: string;
+  roleEn: string;
+  contextVi: string;
+  contextEn: string;
+  signal: string;
+}
+
+const STACK_LAYERS: { id: StackLayerId; code: string; labelVi: string; labelEn: string }[] = [
+  {
+    id: "WEB",
+    code: "01",
+    labelVi: "Giao diện & Đồ họa thời gian thực",
+    labelEn: "Frontend & Real-Time Graphics",
+  },
+  {
+    id: "DEVOPS",
+    code: "02",
+    labelVi: "Hạ tầng, Container & Bảo mật",
+    labelEn: "Infrastructure, Containers & Security",
+  },
+  {
+    id: "DESIGNER",
+    code: "03",
+    labelVi: "Hệ thống thiết kế & Chuyển động",
+    labelEn: "Design Systems & Motion Craft",
+  },
+];
+
+const STACK_MODULES: StackModule[] = [
+  // 01. WEB
+  {
+    id: "nextjs-16",
+    index: "01",
+    name: "Next.js 16",
+    layer: "WEB",
+    roleVi: "App Router, RSC & Static Edge Export",
+    roleEn: "App Router, RSC & Static Edge Export",
+    contextVi: "Đóng gói 24 routes tĩnh/SSG cho ThinkAI Studio & hệ thống tài liệu kỹ thuật.",
+    contextEn: "Powers 24 static/SSG routes for ThinkAI Studio and technical documentation.",
+    signal: "24 ROUTES · SSG",
+  },
+  {
+    id: "react-19",
+    index: "02",
+    name: "React 19",
+    layer: "WEB",
+    roleVi: "Concurrent UI & Component Architecture",
+    roleEn: "Concurrent UI & Component Architecture",
+    contextVi: "Kiến trúc state độc lập cho interactive terminal, vault preview và bộ lọc stack.",
+    contextEn: "Drives isolated interactive state across terminal, vault previews, and stack filters.",
+    signal: "CONCURRENT UI",
+  },
+  {
+    id: "typescript",
+    index: "03",
+    name: "TypeScript",
+    layer: "WEB",
+    roleVi: "Strict Type Contracts & Zero-Any Schemas",
+    roleEn: "Strict Type Contracts & Zero-Any Schemas",
+    contextVi: "Kiểm soát toàn bộ contract dữ liệu i18n, pricing matrix và CLI diagnostics.",
+    contextEn: "Enforces strict contracts across i18n payloads, pricing matrices, and CLI schemas.",
+    signal: "STRICT · 0 ERR",
+  },
+  {
+    id: "tailwind-v4",
+    index: "04",
+    name: "Tailwind CSS v4",
+    layer: "WEB",
+    roleVi: "CSS-First Tokens & Spatial Grid",
+    roleEn: "CSS-First Tokens & Spatial Grid",
+    contextVi: "Định nghĩa surface tokens (#08090c, #101318) và bố cục bất đối xứng 12-cột.",
+    contextEn: "Defines obsidian surface tokens (#08090c, #101318) and 12-col asymmetric grids.",
+    signal: "TOKENS · V4",
+  },
+  {
+    id: "gsap-motion",
+    index: "05",
+    name: "GSAP + Motion",
+    layer: "WEB",
+    roleVi: "Spring Physics & Reduced-Motion Safe",
+    roleEn: "Spring Physics & Reduced-Motion Safe",
+    contextVi: "Điều phối shared layoutId tabs, marquee review và fallback tĩnh khi reduced motion.",
+    contextEn: "Orchestrates shared layoutId tabs, marquees, and static reduced-motion fallbacks.",
+    signal: "60FPS · SPRING",
+  },
+  {
+    id: "threejs-glsl",
+    index: "06",
+    name: "Three.js / GLSL",
+    layer: "WEB",
+    roleVi: "Multi-Pass GLB Pixel & Shader World",
+    roleEn: "Multi-Pass GLB Pixel & Shader World",
+    contextVi: "Render vệ tinh 3D NASA CALIPSO dạng Bayer pixel/Ponytail + laser quỹ đạo đốt núi.",
+    contextEn: "Renders 3D NASA CALIPSO satellite via Bayer pixel/Ponytail + orbital laser terrain.",
+    signal: "WEBGL · 3-PASS",
+  },
+
+  // 02. DEVOPS
+  {
+    id: "linux",
+    index: "07",
+    name: "Linux",
+    layer: "DEVOPS",
+    roleVi: "Systemd Units, Cgroups & Host Hardening",
+    roleEn: "Systemd Units, Cgroups & Host Hardening",
+    contextVi: "Quản trị node bare-metal, cgroup resource limits và service daemon tự phục hồi.",
+    contextEn: "Manages bare-metal nodes, cgroup limits, and self-healing systemd service units.",
+    signal: "KERNEL · SYSTEMD",
+  },
+  {
+    id: "go",
+    index: "08",
+    name: "Go",
+    layer: "DEVOPS",
+    roleVi: "ThinkAI CLI & Low-Latency Edge Proxy",
+    roleEn: "ThinkAI CLI & Low-Latency Edge Proxy",
+    contextVi: "Xây dựng binary `thinkai` CLI không phụ thuộc runtime để kiểm tra health & local AI.",
+    contextEn: "Builds zero-dependency `thinkai` CLI binaries for health checks and local AI.",
+    signal: "STATIC BINARY",
+  },
+  {
+    id: "docker-podman",
+    index: "09",
+    name: "Docker & Podman",
+    layer: "DEVOPS",
+    roleVi: "Rootless Containers & Multi-Stage Builds",
+    roleEn: "Rootless Containers & Multi-Stage Builds",
+    contextVi: "Đóng gói service tối giản image size, tách biệt runtime và build dependencies.",
+    contextEn: "Packages minimal multi-stage images with rootless isolation and strict boundaries.",
+    signal: "OCI · ROOTLESS",
+  },
+  {
+    id: "k8s-k3s",
+    index: "10",
+    name: "Kubernetes & K3s",
+    layer: "DEVOPS",
+    roleVi: "Lightweight Clusters & Declarative Rollout",
+    roleEn: "Lightweight Clusters & Declarative Rollout",
+    contextVi: "Vận hành K3s cluster gọn nhẹ cho workload nội bộ với rolling update không downtime.",
+    contextEn: "Operates lightweight K3s clusters for internal workloads with zero-downtime rollouts.",
+    signal: "K3S · HA",
+  },
+  {
+    id: "gha-argocd",
+    index: "11",
+    name: "GitHub Actions + Argo CD",
+    layer: "DEVOPS",
+    roleVi: "CI Verification Gates & GitOps Sync",
+    roleEn: "CI Verification Gates & GitOps Sync",
+    contextVi: "Tự động typecheck, lint, Playwright E2E gate trước khi Argo CD đồng bộ manifest.",
+    contextEn: "Automates typecheck, lint, and Playwright E2E gates prior to Argo CD GitOps sync.",
+    signal: "GITOPS · CI/CD",
+  },
+  {
+    id: "tailscale-trivy",
+    index: "12",
+    name: "Tailscale + Trivy",
+    layer: "DEVOPS",
+    roleVi: "Zero-Trust Mesh & Vulnerability Scanning",
+    roleEn: "Zero-Trust Mesh & Vulnerability Scanning",
+    contextVi: "Mã hóa mesh nội bộ qua WireGuard và quét CVE container/filesystem trước deploy.",
+    contextEn: "Secures private mesh via WireGuard and scans container/FS CVEs before deploy.",
+    signal: "ZERO-TRUST · CVE",
+  },
+
+  // 03. DESIGNER
+  {
+    id: "design-systems",
+    index: "13",
+    name: "Design Systems & Tokens",
+    layer: "DESIGNER",
+    roleVi: "Semantic Tokens & Accessibility Contrast",
+    roleEn: "Semantic Tokens & Accessibility Contrast",
+    contextVi: "Chuẩn hóa bảng màu anti-halation (#ededed trên #08090c) và focus ring tức thì.",
+    contextEn: "Standardizes anti-halation contrast (#ededed on #08090c) and instant focus rings.",
+    signal: "WCAG AA · TOKENS",
+  },
+  {
+    id: "figma",
+    index: "14",
+    name: "Figma",
+    layer: "DESIGNER",
+    roleVi: "Component Specs & Spatial Blueprinting",
+    roleEn: "Component Specs & Spatial Blueprinting",
+    contextVi: "Dựng blueprint `.pen` / Figma trước khi đồng bộ 1:1 xuống Next.js production DOM.",
+    contextEn: "Authors `.pen` / Figma spatial blueprints synced 1:1 to Next.js production DOM.",
+    signal: "BLUEPRINT 1:1",
+  },
+  {
+    id: "typography",
+    index: "15",
+    name: "Typography & Art Direction",
+    layer: "DESIGNER",
+    roleVi: "Editorial Hierarchy & Tabular Mono",
+    roleEn: "Editorial Hierarchy & Tabular Mono",
+    contextVi: "Kết hợp Geist & Barlow Condensed cùng JetBrains Mono cho thông số kỹ thuật.",
+    contextEn: "Pairs Geist & Barlow Condensed with JetBrains Mono for technical telemetry.",
+    signal: "EDITORIAL · MONO",
+  },
+  {
+    id: "motion-design",
+    index: "16",
+    name: "Motion Design",
+    layer: "DESIGNER",
+    roleVi: "Tactile Micro-Feedback & Zero Jank",
+    roleEn: "Tactile Micro-Feedback & Zero Jank",
+    contextVi: "Chỉ animate transform/opacity, giữ phản hồi nút bấm và chuyển tab mượt mà.",
+    contextEn: "Restricts motion to transform/opacity for crisp, jank-free state transitions.",
+    signal: "TRANSFORM ONLY",
+  },
+  {
+    id: "prototyping",
+    index: "17",
+    name: "Prototyping",
+    layer: "DESIGNER",
+    roleVi: "Interactive PoCs & Browser Verification",
+    roleEn: "Interactive PoCs & Browser Verification",
+    contextVi: "Thử nghiệm shader, CLI TUI và layout thực tế trực tiếp trên Chromium headless.",
+    contextEn: "Validates shaders, CLI TUI concepts, and layouts live in headless Chromium.",
+    signal: "LIVE PROTOTYPE",
+  },
+];
+
+function renderSkillIcon(id: string): React.ReactNode {
+  const wellClass =
+    "w-9 h-9 rounded-lg bg-[#08090c] border border-white/[0.08] flex items-center justify-center shrink-0 text-[#ededed]";
+  const iconClass = "w-5 h-5 object-contain";
+
+  switch (id) {
+    case "nextjs-16":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Next.js 16" className={iconClass} />
         </span>
-      ))}
-    </span>
-  );
+      );
+    case "react-19":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="React" className={iconClass} />
+        </span>
+      );
+    case "typescript":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="TypeScript" className={iconClass} />
+        </span>
+      );
+    case "tailwind-v4":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Tailwind CSS" className={iconClass} />
+        </span>
+      );
+    case "gsap-motion":
+      return (
+        <div className="flex items-center gap-1.5">
+          <span className={wellClass}>
+            <TechLogo name="GSAP" className={iconClass} />
+          </span>
+          <span className={wellClass}>
+            <TechLogo name="Motion" className={iconClass} />
+          </span>
+        </div>
+      );
+    case "threejs-glsl":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Three.js" className={iconClass} />
+        </span>
+      );
+    case "linux":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Linux" className={iconClass} />
+        </span>
+      );
+    case "go":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Go" className={iconClass} />
+        </span>
+      );
+    case "docker-podman":
+      return (
+        <div className="flex items-center gap-1.5">
+          <span className={wellClass}>
+            <TechLogo name="Docker" className={iconClass} />
+          </span>
+          <span className={wellClass}>
+            <TechLogo name="Podman" className={iconClass} />
+          </span>
+        </div>
+      );
+    case "k8s-k3s":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Kubernetes & K3s" className={iconClass} />
+        </span>
+      );
+    case "gha-argocd":
+      return (
+        <div className="flex items-center gap-1.5">
+          <span className={wellClass}>
+            <TechLogo name="GitHub Actions" className={iconClass} />
+          </span>
+          <span className={wellClass}>
+            <TechLogo name="Argo CD" className={iconClass} />
+          </span>
+        </div>
+      );
+    case "tailscale-trivy":
+      return (
+        <div className="flex items-center gap-1.5">
+          <span className={wellClass}>
+            <TechLogo name="Tailscale" className={iconClass} />
+          </span>
+          <span className={wellClass}>
+            <TechLogo name="Trivy" className={iconClass} />
+          </span>
+        </div>
+      );
+    case "design-systems":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Design Systems" className={iconClass} />
+        </span>
+      );
+    case "figma":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Figma" className={iconClass} />
+        </span>
+      );
+    case "typography":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Typography" className={iconClass} />
+        </span>
+      );
+    case "motion-design":
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Motion Design" className={iconClass} />
+        </span>
+      );
+    case "prototyping":
+    default:
+      return (
+        <span className={wellClass}>
+          <TechLogo name="Prototyping" className={iconClass} />
+        </span>
+      );
+  }
 }
 
 export function SkillsGrid() {
   const { language } = useLanguage();
   const prefersReduced = useReducedMotion();
-  const [currentStackIdx, setCurrentStackIdx] = useState<number>(0);
-  const currentStackIdxRef = useRef<number>(0);
+  const isVi = language === "vi";
 
-  const sectionRef = useRef<HTMLElement>(null);
-  const stackContainersRef = useRef<(HTMLDivElement | null)[]>([]);
-  const mobileStackContainersRef = useRef<(HTMLDivElement | null)[]>([]);
+  const [activeFilter, setActiveFilter] = useState<StackFilter>("ALL");
+  const [selectedId, setSelectedId] = useState<string>("threejs-glsl");
 
+  const visibleLayers =
+    activeFilter === "ALL"
+      ? STACK_LAYERS
+      : STACK_LAYERS.filter((layer) => layer.id === activeFilter);
 
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const isPausedRef = useRef<boolean>(false);
+  const selectedModule =
+    STACK_MODULES.find((item) => item.id === selectedId) ?? STACK_MODULES[0];
 
-  // Animation durations (seconds)
-  const OUT_DUR  = 0.45;
-  const IN_DUR   = 0.55;
-  const HOLD_MS  = 2000; // hold starts after IN animation finishes
-
-  const showStack = useCallback((idx: number, instant = false) => {
-    currentStackIdxRef.current = idx;
-    setCurrentStackIdx(idx);
-
-    const animate = (containers: HTMLDivElement[]) => {
-      containers.forEach((stack, sIdx) => {
-        const isTarget = sIdx === idx;
-        if (instant) {
-          gsap.set(stack, {
-            opacity: isTarget ? 1 : 0,
-            y: 0,
-            scale: 1,
-            pointerEvents: isTarget ? "auto" : "none",
-            willChange: "auto",
-          });
-          return;
-        }
-
-        if (!isTarget) {
-          // Outgoing: power2.inOut, 0.45s
-          gsap.to(stack, {
-            opacity: 0,
-            y: -20,
-            scale: 0.96,
-            duration: OUT_DUR,
-            ease: "power2.inOut",
-            pointerEvents: "none",
-            willChange: "transform, opacity",
-            overwrite: "auto",
-            onComplete: () => gsap.set(stack, { willChange: "auto" }),
-          });
-        } else {
-          // Incoming: starts immediately (crossfade), power3.out, 0.55s
-          // Stagger inner bento cards by 0.04s each
-          const cards = stack.querySelectorAll<HTMLElement>(".bento-block");
-          if (cards.length > 0) {
-            gsap.set(stack, { opacity: 1, y: 0, scale: 1, pointerEvents: "auto", willChange: "auto" });
-            gsap.fromTo(
-              Array.from(cards),
-              { opacity: 0, y: 20, scale: 0.97 },
-              {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                duration: IN_DUR,
-                ease: "power3.out",
-                stagger: 0.04,
-                willChange: "transform, opacity",
-                overwrite: "auto",
-                onComplete: () => {
-                  cards.forEach((c) => gsap.set(c, { willChange: "auto" }));
-                },
-              }
-            );
-          } else {
-            gsap.fromTo(
-              stack,
-              { opacity: 0, y: 20, scale: 0.97 },
-              {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                duration: IN_DUR,
-                ease: "power3.out",
-                pointerEvents: "auto",
-                willChange: "transform, opacity",
-                overwrite: "auto",
-                onComplete: () => gsap.set(stack, { willChange: "auto" }),
-              }
-            );
-          }
-        }
-      });
-    };
-
-    animate(stackContainersRef.current.filter(Boolean) as HTMLDivElement[]);
-    animate(mobileStackContainersRef.current.filter(Boolean) as HTMLDivElement[]);
-  }, []);
-
-  const startTimer = useCallback(() => {
-    clearTimeout(timerRef.current ?? undefined);
-    // Schedule next switch only after hold + full incoming animation
-    const cycle = () => {
-      timerRef.current = setTimeout(() => {
-        if (!isPausedRef.current) {
-          const nextIdx = (currentStackIdxRef.current + 1) % 3;
-          showStack(nextIdx);
-        }
-        cycle(); // reschedule
-      }, HOLD_MS + IN_DUR * 1000);
-    };
-    cycle();
-  }, [showStack]);
-
-  const handleNotchClick = (idx: number) => {
-    showStack(idx);
-    startTimer();
-  };
-
-
-  useEffect(() => {
-    if (prefersReduced) return;
-
-    startTimer();
-
-    const handleVisibility = () => {
-      isPausedRef.current = document.hidden;
-      if (!document.hidden) {
-        startTimer();
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        isPausedRef.current = !entry.isIntersecting;
-        if (entry.isIntersecting) {
-          startTimer();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => {
-      clearTimeout(timerRef.current ?? undefined);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      observer.disconnect();
-    };
-  }, [prefersReduced, showStack, startTimer]);
-
-  const stackLabels = [
-    { id: 0, code: "01", category: "WEB", name: "WEB ARCHITECTURE" },
-    { id: 1, code: "02", category: "DEVOPS", name: "DEVOPS & INFRASTRUCTURE" },
-    { id: 2, code: "03", category: "DESIGNER", name: "DESIGNER & CRAFT" },
+  const filterOptions: { id: StackFilter; label: string; count: string }[] = [
+    { id: "ALL", label: "ALL", count: "17" },
+    { id: "WEB", label: "WEB", count: "06" },
+    { id: "DEVOPS", label: "DEVOPS", count: "06" },
+    { id: "DESIGNER", label: "DESIGNER", count: "05" },
   ];
 
   return (
     <section
       id="skills"
-      ref={sectionRef}
       aria-labelledby="skills-heading"
-      className="relative z-20 bg-[#0A0A0B] py-16 sm:py-20 text-white border-t border-white/[0.10] overflow-x-clip"
+      className="relative z-20 bg-transparent py-14 sm:py-20 border-t border-white/[0.08] tai-container-lines"
     >
-      {prefersReduced ? (
-        /* Reduced Motion: Static Accessible View containing all 17 skills across WEB, DEVOPS, DESIGNER */
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 space-y-16">
-          <div className="flex flex-col items-center text-center space-y-4">
-            <h2 id="skills-heading" className="text-4xl sm:text-6xl font-black tracking-tight text-white font-sans">
-              MODERN TECH STACK
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+        <div className="tai-content-stage lg:ml-auto lg:w-[84%] p-6 sm:p-10 lg:p-12">
+          {/* Header + Interactive Layer Filter Bar */}
+          <RevealBlock className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/[0.08]">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-sky-400">
+              <span>04</span>
+              <span className="text-neutral-600">/</span>
+              <span>{isVi ? "KIẾN TRÚC CÔNG NGHỆ" : "ENGINEERING STACK"}</span>
+            </div>
+            <h2
+              id="skills-heading"
+              className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#ededed]"
+            >
+              {isVi
+                ? "Stack vận hành thực chiến."
+                : "Production engineering stack."}
             </h2>
-            <p className="text-xs sm:text-sm font-mono text-neutral-400">
-              {language === "vi" ? "Kiến trúc tinh gọn, kiểm chứng thực tế." : "Zero unnecessary abstraction, verified in production."}
+            <p className="mt-2.5 text-sm sm:text-base text-neutral-400 leading-relaxed">
+              {isVi
+                ? "17 công nghệ cốt lõi chia thành 3 tầng Web, DevOps và Design — chọn hoặc rê chuột vào từng module để xem vai trò thực tế trong ThinkAI."
+                : "17 core modules organized across Web, DevOps, and Design — hover or select any module to inspect its exact production role inside ThinkAI."}
             </p>
           </div>
 
-          {/* Web Chapter */}
-          <div className="space-y-4">
-            <div className="text-xs font-mono font-bold text-neutral-400 border-b border-white/[0.10] pb-2">
-              WEB
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h3 className="text-xl font-bold text-white">React 19</h3>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h3 className="text-xl font-bold text-white">Next.js 16</h3>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h3 className="text-xl font-bold text-white">TypeScript</h3>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Tailwind CSS v4</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">GSAP + Motion</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Three.js / GLSL</h4>
-              </div>
-            </div>
+          <div
+            role="tablist"
+            aria-label={isVi ? "Lọc theo tầng công nghệ" : "Filter stack by layer"}
+            className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#08090c] p-1.5 self-start lg:self-auto"
+          >
+            {filterOptions.map((tab) => {
+              const isActive = activeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setActiveFilter(tab.id);
+                    if (tab.id !== "ALL") {
+                      const firstInLayer = STACK_MODULES.find((m) => m.layer === tab.id);
+                      if (firstInLayer) setSelectedId(firstInLayer.id);
+                    }
+                  }}
+                  className={cn(
+                    "relative px-3.5 py-2 rounded-lg font-mono text-xs tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
+                    isActive
+                      ? "text-[#030305] font-bold"
+                      : "text-neutral-400 hover:text-[#ededed]"
+                  )}
+                >
+                  {isActive &&
+                    (prefersReduced ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-lg bg-[#ededed]"
+                      />
+                    ) : (
+                      <motion.span
+                        layoutId="stack-filter-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-lg bg-[#ededed]"
+                      />
+                    ))}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span>{tab.label}</span>
+                    <span
+                      className={cn(
+                        "text-[10px]",
+                        isActive ? "text-neutral-700" : "text-neutral-500"
+                      )}
+                    >
+                      {tab.count}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
+        </RevealBlock>
 
-          {/* DevOps Chapter */}
-          <div className="space-y-4">
-            <div className="text-xs font-mono font-bold text-neutral-400 border-b border-white/[0.10] pb-2">
-              DEVOPS
+        {/* 3-Layer Stack Blueprint Matrix */}
+        <SpotlightGroup className="mt-7 space-y-6">
+          {visibleLayers.map((layer) => {
+            const modules = STACK_MODULES.filter((m) => m.layer === layer.id);
+            return (
+              <div key={layer.id} className="space-y-3">
+                <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-2">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs text-sky-400">{layer.code}</span>
+                    <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-[#ededed]">
+                      {layer.id}
+                    </span>
+                    <span className="hidden sm:inline text-xs text-neutral-500">
+                      — {isVi ? layer.labelVi : layer.labelEn}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[11px] text-neutral-500">
+                    {modules.length.toString().padStart(2, "0")} MODULES
+                  </span>
+                </div>
+
+                <StaggerContainer staggerDelay={0.04} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                  {modules.map((mod) => {
+                    const isSelected = selectedModule.id === mod.id;
+                    return (
+                      <StaggerCard key={mod.id}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setSelectedId(mod.id)}
+                          onFocus={() => setSelectedId(mod.id)}
+                          onClick={() => setSelectedId(mod.id)}
+                          className={cn(
+                            "tai-spotlight-card tai-surface-card group w-full h-full text-left rounded-2xl border p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
+                            isSelected
+                              ? "border-sky-400/50 bg-[#10141d]"
+                              : "border-white/[0.08] bg-[#090b10] hover:border-white/[0.18]"
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                              {renderSkillIcon(mod.id)}
+                            </div>
+                            <span className="font-mono text-[11px] text-neutral-500 tabular-nums">
+                              {mod.index}
+                            </span>
+                          </div>
+
+                          <h3 className="mt-3.5 text-sm font-semibold tracking-tight text-[#ededed] group-hover:text-white">
+                            {mod.name}
+                          </h3>
+                          <p className="mt-1 text-xs text-neutral-400 leading-relaxed line-clamp-1">
+                            {isVi ? mod.roleVi : mod.roleEn}
+                          </p>
+                        </button>
+                      </StaggerCard>
+                    );
+                  })}
+                </StaggerContainer>
+              </div>
+            );
+          })}
+        </SpotlightGroup>
+
+        {/* Live Production Context Inspector Bar */}
+        <div
+          aria-live="polite"
+          className="mt-8 rounded-2xl border border-white/[0.10] bg-[#08090c] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em]">
+              <span className="text-sky-400">[{selectedModule.index}]</span>
+              <span className="text-[#ededed] font-bold">{selectedModule.name}</span>
+              <span className="text-neutral-600">·</span>
+              <span className="text-neutral-400">{selectedModule.layer}</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h3 className="text-xl font-bold text-white">Kubernetes & K3s</h3>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h3 className="text-xl font-bold text-white">Docker & Podman</h3>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Linux</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Go</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Tailscale + Trivy</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">GitHub Actions + Argo CD</h4>
-              </div>
-            </div>
+            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+              {isVi ? selectedModule.contextVi : selectedModule.contextEn}
+            </p>
           </div>
-
-          {/* Designer Chapter */}
-          <div className="space-y-4">
-            <div className="text-xs font-mono font-bold text-neutral-400 border-b border-white/[0.10] pb-2">
-              DESIGNER
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h3 className="text-xl font-bold text-white">Design Systems & Tokens</h3>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Figma</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Typography & Art Direction</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Motion Design</h4>
-              </div>
-              <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5">
-                <h4 className="text-base font-bold text-white">Prototyping</h4>
-              </div>
-            </div>
+          <div className="shrink-0 font-mono text-[11px] uppercase tracking-wider px-3 py-1.5 rounded-lg border border-sky-400/30 bg-sky-500/10 text-sky-300 self-start sm:self-center">
+            {selectedModule.signal}
           </div>
         </div>
-      ) : (
-        <>
-          {/* ========================================================
-              DESKTOP AUTONOMOUS STAGE (>=768px): SoraLabs Minimalist Bento
-             ======================================================== */}
-          <div
-            className="hidden md:flex relative w-full flex-col justify-between px-6 lg:px-12 py-4 max-w-[1720px] mx-auto overflow-hidden pointer-events-auto"
-          >
-            {/* Headline & Notch Tracker */}
-            <div className="w-full flex flex-col items-center text-center select-none pt-1">
-              <h2
-                id="skills-heading"
-                className="text-5xl lg:text-7xl xl:text-8xl font-black tracking-tight text-white font-sans leading-[0.92] flex flex-col items-center"
-              >
-                <div className="flex gap-3 overflow-visible">
-                  <FlipWord word="MODERN" delayOffset={0} />
-                </div>
-                <div className="flex gap-3 overflow-visible">
-                  <FlipWord word="TECH" delayOffset={0.2} />
-                  <span className="w-3" />
-                  <FlipWord word="STACK" delayOffset={0.34} />
-                </div>
-              </h2>
-
-              {/* Discrete Notch Indicator Tabs / Manual Controls */}
-              <div className="flex items-center gap-3 pt-4" role="tablist" aria-label="Skill Stacks">
-                {stackLabels.map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    role="tab"
-                    id={`skill-tab-${st.id}`}
-                    aria-selected={currentStackIdx === st.id}
-                    onClick={() => handleNotchClick(st.id)}
-                    className={cn(
-                      "px-3.5 py-1 r-chip text-xs font-medium transition-all cursor-pointer border",
-                      currentStackIdx === st.id
-                        ? "bg-white text-black border-white shadow-[0_0_12px_rgba(255,255,255,0.4)] font-bold scale-105"
-                        : "bg-white/[0.04] text-neutral-400 border-white/[0.1] hover:text-white hover:border-white/20"
-                    )}
-                    style={{ "--chip-h": "26px" } as React.CSSProperties}
-                  >
-                    <span>{st.category}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Sliding Bento Stacks Area (Reserved Height: 460px to prevent layout shift) */}
-            <div className="relative w-full max-w-[1380px] mx-auto min-h-[460px] h-[460px] flex items-center justify-center my-6">
-              {/* STACK 1: WEB (Frontend Architecture) */}
-              <div
-                ref={(el) => {
-                  stackContainersRef.current[0] = el;
-                }}
-                className="w-full flex flex-col gap-3.5 absolute inset-x-0 my-auto"
-              >
-                <div className="pb-1 px-1">
-                  <span className="text-sm font-medium text-white">Web Architecture</span>
-                </div>
-
-                <div className="grid grid-cols-12 gap-3.5">
-                  <div className="bento-block col-span-5 r-panel bg-[#f4f4f6] p-8 flex items-center justify-center shadow-[0_24px_48px_rgba(0,0,0,0.6)] min-h-[230px]">
-                    <h3 className="sr-only">React 19</h3>
-                    <div className="w-20 h-20 r-inner bg-black/[0.06] border border-black/10 flex items-center justify-center p-4 text-black [filter:brightness(0)] bento-inner-mark">
-                      <TechLogo name="React" className="w-14 h-14 object-contain" />
-                    </div>
-                    <div className="flex flex-col ml-4">
-                      <span className="text-3xl font-black tracking-tight text-black">REACT 19</span>
-                    </div>
-                  </div>
-
-                  <div className="bento-block col-span-4 r-panel bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
-                    <h3 className="sr-only">Next.js 16</h3>
-                    <div className="text-5xl sm:text-6xl font-black tracking-tighter text-white flex items-center gap-1.5 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <span>NEXT</span>
-                      <span className="text-[#A3A3A3] text-4xl">.js</span>
-                    </div>
-                  </div>
-
-                  <div className="bento-block col-span-3 r-panel bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
-                    <h3 className="sr-only">TypeScript</h3>
-                    <div className="w-20 h-20 r-inner border border-white/20 bg-white/10 flex items-center justify-center text-white font-mono text-4xl font-black shadow-lg bento-inner-mark">
-                      TS
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3.5">
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center min-h-[90px]">
-                    <h4 className="sr-only">Tailwind CSS v4</h4>
-                    <div className="flex items-center gap-3 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Tailwind CSS v4" className="w-7 h-7 object-contain" />
-                      <span className="font-mono text-sm font-bold tracking-wider text-white">TAILWIND</span>
-                    </div>
-                  </div>
-
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center min-h-[90px]">
-                    <h4 className="sr-only">GSAP + Motion</h4>
-                    <div className="flex items-center gap-2.5 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="GSAP" className="w-6 h-6 object-contain" />
-                      <TechLogo name="Motion" className="w-5 h-5 object-contain" />
-                      <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-white">GSAP + MOTION</span>
-                    </div>
-                  </div>
-
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center min-h-[90px]">
-                    <h4 className="sr-only">Three.js / GLSL</h4>
-                    <div className="flex items-center gap-3 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Three.js WebGL" className="w-7 h-7 object-contain" />
-                      <span className="font-mono text-sm font-bold tracking-wider text-white">THREE.JS</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* STACK 2: DEVOPS & INFRASTRUCTURE */}
-              <div
-                ref={(el) => {
-                  stackContainersRef.current[1] = el;
-                }}
-                className="w-full flex flex-col gap-3.5 absolute inset-x-0 my-auto opacity-0 pointer-events-none"
-              >
-                <div className="pb-1 px-1">
-                  <span className="text-sm font-medium text-white">DevOps &amp; Systems</span>
-                </div>
-
-                <div className="grid grid-cols-12 gap-3.5">
-                  <div className="bento-block col-span-7 r-panel bg-[#f4f4f6] p-8 flex items-center justify-center gap-6 shadow-[0_24px_48px_rgba(0,0,0,0.6)] min-h-[230px]">
-                    <h3 className="sr-only">Kubernetes & K3s</h3>
-                    <div className="w-20 h-20 r-inner bg-black/[0.06] border border-black/10 flex items-center justify-center p-4 text-black [filter:brightness(0)] bento-inner-mark">
-                      <TechLogo name="Kubernetes & K3s" className="w-14 h-14 object-contain" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-3xl font-black tracking-tight text-black">KUBERNETES</span>
-                    </div>
-                  </div>
-
-                  <div className="bento-block col-span-5 r-panel bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center gap-5 shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
-                    <h3 className="sr-only">Docker & Podman</h3>
-                    <div className="h-16 px-4 r-inner bg-white/[0.06] border border-white/10 flex items-center justify-center gap-2.5 text-white [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Docker" className="w-8 h-8 object-contain" />
-                      <TechLogo name="Podman" className="w-7 h-7 object-contain" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-2xl font-bold tracking-tight text-white">DOCKER &amp; PODMAN</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-4 gap-3.5">
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
-                    <h4 className="sr-only">Linux</h4>
-                    <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Linux" className="w-6 h-6 object-contain" />
-                    </div>
-                    <span className="font-mono text-sm font-bold text-white tracking-wide">LINUX</span>
-                  </div>
-
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
-                    <h4 className="sr-only">Go</h4>
-                    <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Go" className="w-6 h-6 object-contain" />
-                    </div>
-                    <span className="font-mono text-sm font-bold text-white tracking-wide">GOLANG</span>
-                  </div>
-
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-2.5 min-h-[90px]">
-                    <h4 className="sr-only">Tailscale + Trivy</h4>
-                    <div className="flex items-center gap-2 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Tailscale" className="w-5 h-5 object-contain" />
-                      <TechLogo name="Trivy" className="w-5 h-5 object-contain" />
-                    </div>
-                    <span className="font-mono text-xs font-bold text-white tracking-wide">TAILSCALE + TRIVY</span>
-                  </div>
-
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-2.5 min-h-[90px]">
-                    <h4 className="sr-only">GitHub Actions + Argo CD</h4>
-                    <div className="flex items-center gap-2 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="GitHub Actions" className="w-5 h-5 object-contain" />
-                      <TechLogo name="Argo CD" className="w-5 h-5 object-contain" />
-                    </div>
-                    <span className="font-mono text-xs font-bold text-white tracking-wide">ACTIONS + ARGO</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* STACK 3: DESIGNER */}
-              <div
-                ref={(el) => {
-                  stackContainersRef.current[2] = el;
-                }}
-                className="w-full flex flex-col gap-3.5 absolute inset-x-0 my-auto opacity-0 pointer-events-none"
-              >
-                <div className="pb-1 px-1">
-                  <span className="text-sm font-medium text-white">Design Systems &amp; Spatial Craft</span>
-                </div>
-
-                <div className="grid grid-cols-12 gap-3.5">
-                  <div className="bento-block col-span-6 r-panel bg-[#1E1E1E] border border-white/[0.10] p-8 flex items-center justify-center gap-6 shadow-[0_20px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.12)] min-h-[230px]">
-                    <h3 className="sr-only">Design Systems & Tokens</h3>
-                    <div className="w-18 h-18 r-inner bg-white/[0.06] border border-white/10 flex items-center justify-center p-4 text-white [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Design Systems" className="w-12 h-12 object-contain" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-3xl font-black tracking-tight text-white">DESIGN SYSTEMS</span>
-                    </div>
-                  </div>
-
-                  <div className="bento-block col-span-6 r-panel bg-[#f4f4f6] p-8 flex items-center justify-center gap-6 shadow-[0_24px_48px_rgba(0,0,0,0.6)] min-h-[230px]">
-                    <h4 className="sr-only">Figma</h4>
-                    <div className="w-18 h-18 r-inner bg-black/[0.06] border border-black/10 flex items-center justify-center p-4 text-black [filter:brightness(0)] bento-inner-mark">
-                      <TechLogo name="Figma" className="w-10 h-10 object-contain" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-3xl font-black tracking-tight text-black">FIGMA</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3.5">
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
-                    <h4 className="sr-only">Typography & Art Direction</h4>
-                    <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Typography" className="w-6 h-6 object-contain" />
-                    </div>
-                    <span className="font-mono text-sm font-bold text-white tracking-wide">TYPOGRAPHY</span>
-                  </div>
-
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
-                    <h4 className="sr-only">Motion Design</h4>
-                    <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Motion Design" className="w-6 h-6 object-contain" />
-                    </div>
-                    <span className="font-mono text-sm font-bold text-white tracking-wide">MOTION</span>
-                  </div>
-
-                  <div className="bento-block r-panel bg-[#1E1E1E] border border-white/[0.10] p-6 flex items-center justify-center gap-3 min-h-[90px]">
-                    <h4 className="sr-only">Prototyping</h4>
-                    <div className="w-6 h-6 [filter:brightness(0)_invert(1)] bento-inner-mark">
-                      <TechLogo name="Prototyping" className="w-6 h-6 object-contain" />
-                    </div>
-                    <span className="font-mono text-sm font-bold text-white tracking-wide">PROTOTYPING</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ========================================================
-              MOBILE VIEW (<768px): Autonomous 2.0s Cycle
-             ======================================================== */}
-          <div className="block md:hidden py-8 px-4 space-y-6">
-            <div className="flex flex-col items-center text-center space-y-3 pb-4 border-b border-white/[0.10]">
-              <h2 className="text-4xl sm:text-5xl font-black tracking-tight text-white font-sans leading-none">
-                MODERN<br />TECH STACK
-              </h2>
-              <p className="text-xs font-mono text-neutral-400">
-                {language === "vi" ? "Kiến trúc tinh gọn, kiểm chứng thực tế." : "Zero unnecessary abstraction, verified in production."}
-              </p>
-              <div className="flex items-center gap-2 pt-2" role="tablist" aria-label="Mobile Skill Stacks">
-                {stackLabels.map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    role="tab"
-                    id={`mobile-tab-${st.id}`}
-                    aria-selected={currentStackIdx === st.id}
-                    onClick={() => handleNotchClick(st.id)}
-                    className={cn(
-                      "px-3 py-1 r-chip text-xs font-medium transition-all cursor-pointer border",
-                      currentStackIdx === st.id
-                        ? "bg-white text-black border-white font-bold"
-                        : "bg-white/[0.04] text-neutral-400 border-white/[0.1]"
-                    )}
-                    style={{ "--chip-h": "26px" } as React.CSSProperties}
-                  >
-                    <span>{st.category}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Mobile Autonomous Cycling Container (Reserved height 580px to prevent layout shift) */}
-            <div className="relative w-full min-h-[580px] h-[580px] overflow-hidden">
-              {/* Stack 1 Mobile */}
-              <div
-                ref={(el) => {
-                  mobileStackContainersRef.current[0] = el;
-                }}
-                className="w-full space-y-4 absolute inset-x-0 top-0"
-              >
-                <div className="text-xs font-mono font-bold text-neutral-400 border-b border-white/[0.10] pb-2 flex items-center justify-between">
-                  <span>WEB</span>
-                  <span className="text-white">FRONTEND</span>
-                </div>
-                <div className="r-panel bg-[#f4f4f6] text-black p-6 flex items-center justify-center min-h-[140px]">
-                  <h3 className="sr-only">React 19</h3>
-                  <div className="w-16 h-16 [filter:brightness(0)]">
-                    <TechLogo name="React" className="w-16 h-16 object-contain" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center">
-                    <h3 className="sr-only">Next.js 16</h3>
-                    <span className="font-mono text-lg font-black text-white">NEXT.JS</span>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center">
-                    <h3 className="sr-only">TypeScript</h3>
-                    <span className="font-mono text-lg font-black text-white">TS</span>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center">
-                    <h4 className="sr-only">Tailwind CSS v4</h4>
-                    <span className="font-mono text-xs font-bold text-white">TAILWIND</span>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center gap-2">
-                    <h4 className="sr-only">GSAP + Motion</h4>
-                    <TechLogo name="GSAP" className="w-4 h-4 object-contain" />
-                    <TechLogo name="Motion" className="w-3.5 h-3.5 object-contain" />
-                    <span className="font-mono text-xs font-bold text-white">GSAP + MOTION</span>
-                  </div>
-                </div>
-                <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center">
-                  <h4 className="sr-only">Three.js / GLSL</h4>
-                  <span className="font-mono text-sm font-bold text-white">THREE.JS / GLSL</span>
-                </div>
-              </div>
-
-              {/* Stack 2 Mobile */}
-              <div
-                ref={(el) => {
-                  mobileStackContainersRef.current[1] = el;
-                }}
-                className="w-full space-y-4 absolute inset-x-0 top-0 opacity-0 pointer-events-none"
-              >
-                <div className="text-xs font-mono font-bold text-neutral-400 border-b border-white/[0.10] pb-2 flex items-center justify-between">
-                  <span>DEVOPS</span>
-                  <span className="text-white">INFRASTRUCTURE</span>
-                </div>
-                <div className="r-panel bg-[#f4f4f6] text-black p-6 flex items-center justify-center gap-4 min-h-[140px]">
-                  <h3 className="sr-only">Kubernetes & K3s</h3>
-                  <div className="w-14 h-14 [filter:brightness(0)]">
-                    <TechLogo name="Kubernetes & K3s" className="w-14 h-14 object-contain" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-2xl font-black tracking-tight text-black">KUBERNETES</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center gap-2">
-                    <h3 className="sr-only">Docker & Podman</h3>
-                    <TechLogo name="Docker" className="w-4 h-4 object-contain" />
-                    <TechLogo name="Podman" className="w-4 h-4 object-contain" />
-                    <span className="font-mono text-xs font-bold text-white">DOCKER &amp; PODMAN</span>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center">
-                    <h4 className="sr-only">Linux</h4>
-                    <span className="font-mono text-sm font-bold text-white">LINUX</span>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center">
-                    <h4 className="sr-only">Go</h4>
-                    <span className="font-mono text-sm font-bold text-white">GOLANG</span>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center gap-1.5">
-                    <h4 className="sr-only">Tailscale + Trivy</h4>
-                    <TechLogo name="Tailscale" className="w-3.5 h-3.5 object-contain" />
-                    <TechLogo name="Trivy" className="w-3.5 h-3.5 object-contain" />
-                    <span className="font-mono text-[11px] font-bold text-white">TAILSCALE + TRIVY</span>
-                  </div>
-                </div>
-                <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center gap-2">
-                  <h4 className="sr-only">GitHub Actions + Argo CD</h4>
-                  <TechLogo name="GitHub Actions" className="w-4 h-4 object-contain" />
-                  <TechLogo name="Argo CD" className="w-4 h-4 object-contain" />
-                  <span className="font-mono text-xs font-bold text-white">ACTIONS + ARGO</span>
-                </div>
-              </div>
-
-              {/* Stack 3 Mobile */}
-              <div
-                ref={(el) => {
-                  mobileStackContainersRef.current[2] = el;
-                }}
-                className="w-full space-y-4 absolute inset-x-0 top-0 opacity-0 pointer-events-none"
-              >
-                <div className="text-xs font-mono font-bold text-neutral-400 border-b border-white/[0.10] pb-2 flex items-center justify-between">
-                  <span>DESIGNER</span>
-                  <span className="text-white">SYSTEMS</span>
-                </div>
-                <div className="r-panel bg-[#f4f4f6] text-black p-6 flex items-center justify-center gap-4 min-h-[140px]">
-                  <h4 className="sr-only">Figma</h4>
-                  <div className="w-12 h-12 [filter:brightness(0)]">
-                    <TechLogo name="Figma" className="w-12 h-12 object-contain" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-2xl font-black tracking-tight text-black">FIGMA</span>
-                  </div>
-                </div>
-                <div className="r-panel bg-[#1E1E1E] border border-white/10 p-5 flex items-center justify-center">
-                  <h3 className="sr-only">Design Systems & Tokens</h3>
-                  <span className="font-mono text-sm font-bold text-white">DESIGN SYSTEMS</span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-3 text-center">
-                    <h4 className="text-xs font-bold text-white">Typography &amp; Art Direction</h4>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-3 text-center">
-                    <h4 className="text-xs font-bold text-white">Motion Design</h4>
-                  </div>
-                  <div className="r-panel bg-[#1E1E1E] border border-white/10 p-3 text-center">
-                    <h4 className="text-xs font-bold text-white">Prototyping</h4>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+        </div>
+      </div>
     </section>
   );
 }

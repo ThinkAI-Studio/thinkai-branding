@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Download } from "lucide-react";
-import { ButtonTextRoll } from "./ButtonTextRoll";
+import { PonytailFlipText } from "./PixelMotion";
+import { PonytailTextLine } from "./PonytailPlaceholder";
+import { SpotlightGroup } from "./SpotlightCard";
 import { WipeButton } from "./WipeButton";
+import { useDialogTrap } from "@/hooks/use-dialog-trap";
 import { TAI_SPRING, TAI_EASE } from "@/lib/motion";
 import { profile, copy } from "@/data/portfolio";
 
@@ -19,78 +22,18 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
   const prefersReduced = useReducedMotion();
   const t = copy[lang].aboutDrawer;
   const panelRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      triggerRef.current = document.activeElement as HTMLElement | null;
-      document.body.style.overflow = "hidden";
+  useDialogTrap(isOpen, panelRef, onClose);
 
-      const timer = setTimeout(() => {
-        if (!panelRef.current) return;
-        const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusable.length > 0) {
-          focusable[0].focus();
-        }
-      }, 50);
-
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          onClose();
-          return;
-        }
-
-        if (e.key === "Tab") {
-          if (!panelRef.current) return;
-          const focusable = (
-            Array.from(
-              panelRef.current.querySelectorAll(
-                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-              )
-            ) as HTMLElement[]
-          ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
-
-          if (focusable.length === 0) return;
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-      };
-
-      window.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.body.style.overflow = "unset";
-        window.removeEventListener("keydown", handleKeyDown);
-        clearTimeout(timer);
-        if (triggerRef.current) {
-          triggerRef.current.focus();
-        }
-      };
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [isOpen, onClose]);
-
-  // Motion variants for each staggered element inside the drawer
   const getRevealProps = (delaySec: number) => ({
-    initial: prefersReduced ? { opacity: 0 } : { opacity: 0, y: 22 },
+    initial: prefersReduced ? { opacity: 0 } : { opacity: 0, y: 16 },
     animate: prefersReduced
       ? { opacity: 1 }
       : {
           opacity: 1,
           y: 0,
           transition: {
-            duration: 0.7,
+            duration: 0.45,
             delay: delaySec,
             ease: TAI_EASE.luxury,
           },
@@ -101,17 +44,16 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[999] flex justify-end">
-          {/* Ambient Backdrop Blur with Clean Luxury Fade */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35, ease: TAI_EASE.luxury }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-md cursor-pointer"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md cursor-pointer"
           />
 
-          {/* Right Sliding Panel with Authentic Studio Paper Feel & Native Scroll */}
+          {/* Right Sliding Panel synced to Deep OLED Obsidian (#090b10) */}
           <motion.div
             ref={panelRef}
             role="dialog"
@@ -126,41 +68,38 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
             data-lenis-prevent-touch="true"
             onWheel={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[640px] h-screen max-h-screen bg-[#f4f4f5] text-[#0a0a0c] z-10 overflow-y-auto overscroll-contain px-8 sm:px-14 py-12 shadow-2xl"
-            style={{
-              fontFamily:
-                '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-              letterSpacing: "-0.018em",
-            }}
+            className="relative w-full max-w-[640px] h-screen max-h-screen bg-[#090b10] text-[#ededed] border-l border-white/[0.08] z-10 overflow-y-auto overscroll-contain px-8 sm:px-14 py-12 shadow-[0_0_80px_rgba(0,0,0,0.95)]"
           >
-            <div className="min-h-full flex flex-col justify-between space-y-12">
-              <div className="space-y-10">
-                {/* Header: Bullet label + Close Button */}
-                <motion.div {...getRevealProps(0.18)} className="flex items-center justify-between pb-2">
-                  <div className="flex items-center gap-2.5 text-sm font-extrabold text-[#0a0a0c]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#52525b]" />
-                    <span>{t.headerLabel}</span>
-                  </div>
+            <div className="min-h-full flex flex-col justify-between space-y-10">
+              <div className="space-y-8">
+                {/* Header */}
+                <motion.div {...getRevealProps(0.06)} className="space-y-3 pb-3 border-b border-white/[0.08]">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5 text-sm font-extrabold text-[#ededed]">
+                      <span className="w-2 h-2 rounded-full bg-[#38bdf8]" />
+                      <span>{t.headerLabel}</span>
+                    </div>
 
-                  <button
-                    onClick={onClose}
-                    className="group flex items-center justify-center gap-2 px-3.5 py-1.5 r-btn bg-[#0a0a0c] text-white text-xs font-mono font-bold hover:bg-neutral-800 transition-colors cursor-pointer shadow-sm select-none"
-                    style={{ backgroundColor: "#0a0a0c", color: "#ffffff", "--btn-h": "28px" } as React.CSSProperties}
-                  >
-                    <ButtonTextRoll
-                      text={t.close}
-                      className="font-mono text-xs font-bold leading-none"
-                    />
-                    <span className="text-[10px] text-neutral-400 font-mono">ESC</span>
-                  </button>
+                    <button
+                      onClick={onClose}
+                      className="group flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.07] text-white text-xs font-mono font-bold hover:bg-white/[0.14] border border-white/[0.1] transition-colors cursor-pointer select-none"
+                    >
+                      <PonytailFlipText
+                        text={t.close}
+                        className="font-mono text-xs font-bold leading-none"
+                      />
+                      <span className="text-[10px] text-neutral-400 font-mono">ESC</span>
+                    </button>
+                  </div>
+                  <PonytailTextLine pattern="$ > { SYSTEMS · VERON GROUP · SPEC } | ~ #" />
                 </motion.div>
 
                 {/* Founder Identity Header */}
-                <motion.div {...getRevealProps(0.24)} className="flex items-center gap-6">
-                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 r-panel overflow-hidden border-2 border-black/10 shadow-md bg-white shrink-0 group">
+                <motion.div {...getRevealProps(0.10)} className="flex items-center gap-6">
+                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-white/[0.14] shadow-xl bg-[#050609] shrink-0 group">
                     <Image
                       src="/images/binhminh-sketch.jpg"
-                      alt="Nguyen Binh Minh - DevOps & Systems Engineer"
+                      alt="Nguyen Binh Minh - Systems Engineer"
                       fill
                       sizes="(max-width: 640px) 96px, 112px"
                       className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
@@ -168,14 +107,14 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                     />
                   </div>
                   <div className="space-y-1">
-                    <div className="text-xl font-extrabold text-[#0a0a0c] tracking-tight">
+                    <div className="text-xl font-extrabold text-white tracking-tight">
                       {t.founderName}
                     </div>
-                    <div className="text-xs font-mono text-neutral-700 font-bold">
+                    <div className="text-xs font-mono text-[#7dd3fc] font-bold">
                       {t.founderRole}
                     </div>
-                    <div className="text-[11px] font-mono text-neutral-600 flex items-center gap-1.5 pt-0.5 font-medium">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+                    <div className="text-[11px] font-mono text-neutral-400 flex items-center gap-1.5 pt-0.5 font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
                       <span>{t.founderStatus}</span>
                     </div>
                     <div className="pt-2">
@@ -183,40 +122,64 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                         as="a"
                         href="/NguyenBinhMinh-DevOpsEngineer-2026.pdf"
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         download="NguyenBinhMinh-DevOpsEngineer-2026.pdf"
-                        wipeColor="#0a0a0c"
-                        textColor="#0a0a0c"
-                        hoverTextColor="#ffffff"
-                        borderColor="rgba(0, 0, 0, 0.2)"
-                        hoverBorderColor="#0a0a0c"
-                        className="inline-flex items-center gap-1.5 px-3 py-1 r-btn bg-black/[0.05] border border-black/15 text-xs font-mono font-bold cursor-pointer text-[#0a0a0c] shadow-sm select-none"
-                        style={{ "--btn-h": "28px" } as React.CSSProperties}
+                        wipeColor="#ffffff"
+                        textColor="#ededed"
+                        hoverTextColor="#05070a"
+                        borderColor="rgba(255, 255, 255, 0.2)"
+                        hoverBorderColor="#ffffff"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#050609] text-xs font-mono font-bold cursor-pointer select-none"
                       >
                         <Download className="w-3.5 h-3.5" />
-                        <span>{t.downloadCv}</span>
+                        <PonytailFlipText text={t.downloadCv} />
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </WipeButton>
                     </div>
                   </div>
                 </motion.div>
 
-                {/* Editorial Bio with Balanced Personal & Studio Philosophy */}
-                <div className="space-y-6 text-[#0a0a0c] text-lg sm:text-[19.5px] leading-[1.48] font-bold tracking-tight">
+                {/* Current Role & Experience (Veron Group) */}
+                <SpotlightGroup>
+                  <motion.div
+                    {...getRevealProps(0.14)}
+                    data-spotlight-card=""
+                    className="tai-spotlight-card tai-micro-bevel rounded-xl bg-[#050609] border border-white/[0.08] p-5 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                      <span className="inline-flex items-center gap-2 uppercase tracking-wider text-[#7dd3fc] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
+                        <span>{t.experienceLabel} · {t.experienceRole}</span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.1] text-neutral-300">
+                        {t.experiencePeriod}
+                      </span>
+                    </div>
+                    <div className="text-sm font-bold text-white tracking-tight">
+                      {t.experienceOrg}
+                    </div>
+                    <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                      {t.experienceSummary}
+                    </p>
+                  </motion.div>
+                </SpotlightGroup>
+
+                {/* Editorial Bio */}
+                <div className="space-y-5 text-neutral-200 text-base sm:text-[18px] leading-[1.52] font-medium tracking-tight">
                   {t.bioParagraphs.map((para, idx) => (
-                    <motion.p key={idx} {...getRevealProps(0.3 + idx * 0.06)}>
+                    <motion.p key={idx} {...getRevealProps(0.16 + idx * 0.04)}>
                       {para}
                     </motion.p>
                   ))}
                 </div>
 
                 {/* Section 1: Flagship Products */}
-                <motion.div {...getRevealProps(0.48)} className="border-t-2 border-black/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
-                  <div className="col-span-4 flex items-center gap-2.5 text-base font-extrabold text-[#0a0a0c]">
-                    <span className="w-2 h-2 rounded-full bg-[#52525b]" />
+                <motion.div {...getRevealProps(0.24)} className="border-t border-white/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
+                  <div className="col-span-4 flex items-center gap-2.5 text-sm font-mono uppercase tracking-wider text-neutral-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
                     <span>{t.productsLabel}</span>
                   </div>
-                  <div className="col-span-8 space-y-1.5 text-base font-bold text-[#0a0a0c] tracking-tight">
+                  <div className="col-span-8 space-y-1.5 text-base font-semibold text-white tracking-tight">
                     {t.productsList.map((prod, idx) => (
                       <div key={idx}>{prod}</div>
                     ))}
@@ -224,12 +187,12 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                 </motion.div>
 
                 {/* Section 2: Core Stack */}
-                <motion.div {...getRevealProps(0.54)} className="border-t-2 border-black/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
-                  <div className="col-span-4 flex items-center gap-2.5 text-base font-extrabold text-[#0a0a0c]">
-                    <span className="w-2 h-2 rounded-full bg-[#52525b]" />
+                <motion.div {...getRevealProps(0.28)} className="border-t border-white/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
+                  <div className="col-span-4 flex items-center gap-2.5 text-sm font-mono uppercase tracking-wider text-neutral-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
                     <span>{t.stackLabel}</span>
                   </div>
-                  <div className="col-span-8 space-y-1.5 text-base font-bold text-[#0a0a0c] tracking-tight">
+                  <div className="col-span-8 space-y-1.5 text-base font-semibold text-white tracking-tight">
                     {t.stackList.map((stk, idx) => (
                       <div key={idx}>{stk}</div>
                     ))}
@@ -237,21 +200,21 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                 </motion.div>
 
                 {/* Section 3: Education & Recognition */}
-                <motion.div {...getRevealProps(0.6)} className="border-t-2 border-black/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
-                  <div className="col-span-4 flex items-center gap-2.5 text-base font-extrabold text-[#0a0a0c]">
-                    <span className="w-2 h-2 rounded-full bg-[#52525b]" />
+                <motion.div {...getRevealProps(0.31)} className="border-t border-white/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
+                  <div className="col-span-4 flex items-center gap-2.5 text-sm font-mono uppercase tracking-wider text-neutral-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
                     <span>{t.educationLabel}</span>
                   </div>
-                  <div className="col-span-8 space-y-2 text-base font-bold text-[#0a0a0c] tracking-tight">
+                  <div className="col-span-8 space-y-2 text-base font-semibold text-white tracking-tight">
                     <div>
                       <div>{t.degree}</div>
-                      <div className="text-xs font-mono text-neutral-600 font-medium">
+                      <div className="text-xs font-mono text-neutral-400 font-medium">
                         {t.schoolMeta}
                       </div>
                     </div>
                     <div className="pt-1">
-                      <div className="text-sm font-extrabold text-black">{t.awardTitle}</div>
-                      <div className="text-xs font-mono text-neutral-600 font-medium">
+                      <div className="text-sm font-bold text-[#7dd3fc]">{t.awardTitle}</div>
+                      <div className="text-xs font-mono text-neutral-400 font-medium">
                         {t.awardMeta}
                       </div>
                     </div>
@@ -259,12 +222,12 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                 </motion.div>
 
                 {/* Section 4: Principles */}
-                <motion.div {...getRevealProps(0.66)} className="border-t-2 border-black/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
-                  <div className="col-span-4 flex items-center gap-2.5 text-base font-extrabold text-[#0a0a0c]">
-                    <span className="w-2 h-2 rounded-full bg-[#52525b]" />
+                <motion.div {...getRevealProps(0.34)} className="border-t border-white/[0.08] pt-7 grid grid-cols-12 gap-6 items-baseline">
+                  <div className="col-span-4 flex items-center gap-2.5 text-sm font-mono uppercase tracking-wider text-neutral-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
                     <span>{t.principlesLabel}</span>
                   </div>
-                  <div className="col-span-8 space-y-1.5 text-base font-bold text-[#0a0a0c] tracking-tight">
+                  <div className="col-span-8 space-y-1.5 text-base font-semibold text-white tracking-tight">
                     {t.principlesList.map((prin, idx) => (
                       <div key={idx}>{prin}</div>
                     ))}
@@ -272,66 +235,62 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                 </motion.div>
               </div>
 
-              {/* Footer Direct Contact Links with Forward Wipe & High Contrast */}
+              {/* Footer Direct Contact Links */}
               <motion.div
-                {...getRevealProps(0.72)}
-                className="border-t-2 border-black/[0.08] pt-8 mt-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono font-bold"
+                {...getRevealProps(0.36)}
+                className="border-t border-white/[0.08] pt-8 mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono font-bold"
               >
                 <a
                   href={`mailto:${profile.email}`}
-                  className="text-[#0a0a0c] font-extrabold hover:underline underline-offset-4"
-                  style={{ color: "#0a0a0c" }}
+                  className="text-white font-bold hover:text-[#7dd3fc] transition-colors underline-offset-4 hover:underline"
                 >
                   ↳ {profile.email}
                 </a>
-                <div className="flex flex-wrap items-center gap-2 text-[#0a0a0c] font-bold">
+                <div className="flex flex-wrap items-center gap-2 text-white font-bold">
                   <WipeButton
                     as="a"
                     href="/NguyenBinhMinh-DevOpsEngineer-2026.pdf"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     download="NguyenBinhMinh-DevOpsEngineer-2026.pdf"
-                    wipeColor="#0a0a0c"
-                    textColor="#0a0a0c"
-                    hoverTextColor="#ffffff"
-                    borderColor="rgba(0, 0, 0, 0.15)"
-                    hoverBorderColor="#0a0a0c"
-                    className="px-3 py-1.5 r-btn bg-black/[0.05] flex items-center gap-1 text-xs font-mono font-bold cursor-pointer select-none border border-black/15 shadow-sm"
-                    style={{ "--btn-h": "28px" } as React.CSSProperties}
+                    wipeColor="#ffffff"
+                    textColor="#ededed"
+                    hoverTextColor="#05070a"
+                    borderColor="rgba(255, 255, 255, 0.16)"
+                    hoverBorderColor="#ffffff"
+                    className="px-3 py-1.5 rounded-xl bg-[#050609] flex items-center gap-1 text-xs font-mono font-bold cursor-pointer select-none"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>CV (PDF)</span>
+                    <PonytailFlipText text="CV (PDF)" />
                   </WipeButton>
                   <WipeButton
                     as="a"
                     href={profile.github}
                     target="_blank"
-                    rel="noreferrer"
-                    wipeColor="#0a0a0c"
-                    textColor="#0a0a0c"
-                    hoverTextColor="#ffffff"
-                    borderColor="rgba(0, 0, 0, 0.15)"
-                    hoverBorderColor="#0a0a0c"
-                    className="px-3.5 py-1.5 r-btn bg-black/[0.05] flex items-center gap-1 text-xs font-mono font-bold cursor-pointer select-none border border-black/15 shadow-sm"
-                    style={{ "--btn-h": "28px" } as React.CSSProperties}
+                    rel="noopener noreferrer"
+                    wipeColor="#ffffff"
+                    textColor="#ededed"
+                    hoverTextColor="#05070a"
+                    borderColor="rgba(255, 255, 255, 0.16)"
+                    hoverBorderColor="#ffffff"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#050609] flex items-center gap-1 text-xs font-mono font-bold cursor-pointer select-none"
                   >
-                    <span>GitHub</span>
+                    <PonytailFlipText text="GitHub" />
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </WipeButton>
                   <WipeButton
                     as="a"
                     href={profile.linkedin}
                     target="_blank"
-                    rel="noreferrer"
-                    wipeColor="#0a0a0c"
-                    textColor="#0a0a0c"
-                    hoverTextColor="#ffffff"
-                    borderColor="rgba(0, 0, 0, 0.15)"
-                    hoverBorderColor="#0a0a0c"
-                    className="px-3.5 py-1.5 r-btn bg-black/[0.05] flex items-center gap-1 text-xs font-mono font-bold cursor-pointer select-none border border-black/15 shadow-sm"
-                    style={{ "--btn-h": "28px" } as React.CSSProperties}
+                    rel="noopener noreferrer"
+                    wipeColor="#ffffff"
+                    textColor="#ededed"
+                    hoverTextColor="#05070a"
+                    borderColor="rgba(255, 255, 255, 0.16)"
+                    hoverBorderColor="#ffffff"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#050609] flex items-center gap-1 text-xs font-mono font-bold cursor-pointer select-none"
                   >
-                    <span>LinkedIn</span>
+                    <PonytailFlipText text="LinkedIn" />
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </WipeButton>
                 </div>

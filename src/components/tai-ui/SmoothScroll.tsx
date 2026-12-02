@@ -3,12 +3,9 @@
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { useReducedMotion } from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
 
 interface CustomWindow extends Window {
-  __lenis?: Lenis;
+  __lenis?: Lenis | null;
 }
 
 interface SmoothScrollProps {
@@ -25,7 +22,7 @@ export function SmoothScroll({ isLocked = false }: SmoothScrollProps) {
       delete win.__lenis;
       return;
     }
-    // Initialize Lenis with lerp for instant responsive trackpad momentum
+
     const lenis = new Lenis({
       lerp: 0.11,
       orientation: "vertical",
@@ -37,18 +34,15 @@ export function SmoothScroll({ isLocked = false }: SmoothScrollProps) {
     });
 
     lenisRef.current = lenis;
-    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    win.__lenis = lenis;
 
-    // Synchronize Lenis with GSAP ScrollTrigger through a single unified RAF loop
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const tickerCb = (time: number) => {
-      lenis.raf(time * 1000);
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
     };
-    gsap.ticker.add(tickerCb);
-    gsap.ticker.lagSmoothing(0);
+    rafId = window.requestAnimationFrame(raf);
 
-    // Global anchor link smooth scroll listener
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest("a");
@@ -58,19 +52,13 @@ export function SmoothScroll({ isLocked = false }: SmoothScrollProps) {
       if (href && href.startsWith("#")) {
         if (href === "#" || href === "#top") {
           e.preventDefault();
-          lenis.scrollTo(0, {
-            offset: 0,
-            duration: 1.0,
-          });
+          lenis.scrollTo(0, { offset: 0, duration: 1.0 });
           return;
         }
         const targetElement = document.querySelector(href);
         if (targetElement) {
           e.preventDefault();
-          lenis.scrollTo(targetElement as HTMLElement, {
-            offset: 0,
-            duration: 1.0,
-          });
+          lenis.scrollTo(targetElement as HTMLElement, { offset: 0, duration: 1.0 });
         }
       }
     };
@@ -79,14 +67,13 @@ export function SmoothScroll({ isLocked = false }: SmoothScrollProps) {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick, { capture: true });
-      gsap.ticker.remove(tickerCb);
+      window.cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
-      (window as unknown as { __lenis?: Lenis | null }).__lenis = null;
+      win.__lenis = null;
     };
   }, [prefersReduced]);
 
-  // Pause / Resume smooth scroll when Drawer or Modal is opened
   useEffect(() => {
     if (!lenisRef.current) return;
     if (isLocked) {

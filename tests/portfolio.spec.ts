@@ -3,8 +3,13 @@ import { expect, test } from "@playwright/test";
 const htmlRoutes = [
   "/",
   "/about",
-  "/products",
-  "/privacy",
+  "/vault",
+  "/courses",
+  "/community",
+  "/customers",
+  "/pricing",
+  "/affiliates",
+  "/account",
   "/products/thinkai-ui",
   "/products/wind",
   "/products/homelab",
@@ -21,15 +26,14 @@ for (const route of htmlRoutes) {
 
 test("CV route redirects to the published PDF", async ({ page }) => {
   const [download] = await Promise.all([
-    page.waitForEvent("download").catch(() => null),
+    page.waitForEvent("download", { timeout: 3000 }).catch(() => null),
     page.goto("/cv").catch((err) => {
       if (!err.message.includes("Download is starting")) throw err;
       return null;
     }),
   ]);
-  expect(download ? download.suggestedFilename() : "NguyenBinhMinh-DevOpsEngineer-2026.pdf").toContain(
-    "NguyenBinhMinh"
-  );
+  const target = download ? download.suggestedFilename() : page.url();
+  expect(target).toContain("NguyenBinhMinh");
 });
 
 test("deep links navigate to valid sections", async ({ page }) => {
@@ -192,5 +196,344 @@ test("header nav links are horizontally centered in viewport on desktop", async 
     expect(Math.abs(navCenter - viewportCenter)).toBeLessThan(5);
   }
 });
+
+test("security headers are enforced and X-Powered-By is stripped", async ({ request }) => {
+  const res = await request.get("/");
+  expect(res.status()).toBe(200);
+  const headers = res.headers();
+  expect(headers["x-powered-by"]).toBeUndefined();
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["content-security-policy"]).toContain("default-src 'self'");
+  expect(headers["permissions-policy"]).toContain("camera=()");
+});
+
+test("hero renders interactive 3d ocean canvas and responds to pointer ripples without errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  const oceanStage = page.locator('[data-testid="hero-ocean-3d-canvas"]');
+  await expect(oceanStage).toBeVisible();
+  await expect(oceanStage.locator("canvas")).toHaveCount(1);
+
+  const heroSection = page.locator("#top");
+  const box = await heroSection.boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.6);
+    await page.mouse.click(box.x + box.width * 0.65, box.y + box.height * 0.6);
+  }
+  await expect(page.locator("text=RIPPLES: 01")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("interactive terminal executes quick commands cleanly", async ({ page }) => {
+  await page.goto("/");
+  const terminal = page.locator("#terminal");
+  await terminal.scrollIntoViewIfNeeded();
+  await terminal.getByRole("button", { name: "$ tai security headers" }).click();
+  await expect(page.locator('[data-testid="terminal-output-log"]')).toContainText("X-Powered-By: stripped");
+});
+
+test("ship closure beacon and footer ocean accept pointer interaction without errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  const contact = page.locator("#contact");
+  await contact.scrollIntoViewIfNeeded();
+  await expect(contact.getByRole("button", { name: /start a project|bắt đầu dự án/i })).toBeVisible();
+
+  const footer = page.locator("footer");
+  await footer.scrollIntoViewIfNeeded();
+  const fBox = await footer.boundingBox();
+  expect(fBox).not.toBeNull();
+  if (fBox) {
+    await page.mouse.move(fBox.x + fBox.width * 0.5, fBox.y + fBox.height - 90);
+    await page.mouse.click(fBox.x + fBox.width * 0.5, fBox.y + fBox.height - 90);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("scroll indicator tracks section progress and hides cleanly at footer", async ({ page, isMobile }) => {
+  if (isMobile) return;
+  await page.goto("/");
+  const indicator = page.locator(".scroll-indicator");
+  await expect(indicator).toBeVisible();
+
+  await page.locator("#skills").scrollIntoViewIfNeeded();
+  await expect(indicator).toContainText("STACK");
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(indicator).toHaveCSS("opacity", "0");
+});
+
+test("preloader zero-fouc gate activates on non-automated first load", async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  });
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "webdriver", { get: () => false });
+  });
+  const page = await context.newPage();
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const initialPreload = await page.evaluate(() => document.documentElement.dataset.preload);
+  expect(initialPreload).toBe("active");
+  await expect(page.locator("#tai-preload-curtain")).toHaveCount(0, { timeout: 7500 });
+  const settledPreload = await page.evaluate(() => document.documentElement.dataset.preload);
+  expect(settledPreload).toBe("done");
+  await context.close();
+});
+
+test("ponytail boxes animate continuously without hover frame jitter", async ({ page, isMobile }) => {
+  if (isMobile) return;
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/vault");
+  const frame = page.locator("[data-ponytail-canvas-frame]").first();
+  await expect(frame).toBeVisible();
+  await frame.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+
+  const t0 = await frame.innerText();
+  const boxBefore = await frame.boundingBox();
+  await page.waitForTimeout(480);
+  const t1 = await frame.innerText();
+  expect(t1).not.toBe(t0);
+
+  await frame.hover();
+  await page.waitForTimeout(300);
+  const boxAfter = await frame.boundingBox();
+  expect(boxBefore).not.toBeNull();
+  expect(boxAfter).not.toBeNull();
+  if (boxBefore && boxAfter) {
+    expect(Math.abs(boxAfter.width - boxBefore.width)).toBeLessThan(0.5);
+    expect(Math.abs(boxAfter.x - boxBefore.x)).toBeLessThan(0.5);
+    expect(Math.abs(boxAfter.y - boxBefore.y)).toBeLessThan(0.5);
+  }
+
+  await page.goto("/");
+  const navBtn = page.locator("header nav a").first();
+  const navBoxBefore = await navBtn.boundingBox();
+  await navBtn.hover();
+  await page.waitForTimeout(720);
+  const navBoxAfter = await navBtn.boundingBox();
+  if (navBoxBefore && navBoxAfter) {
+    expect(Math.abs(navBoxAfter.width - navBoxBefore.width)).toBeLessThan(0.5);
+    expect(Math.abs(navBoxAfter.x - navBoxBefore.x)).toBeLessThan(0.5);
+    expect(Math.abs(navBoxAfter.y - navBoxBefore.y)).toBeLessThan(0.5);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("theme switch next to logo triggers pixel beam sweep and toggles light/dark mode", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  const toggle = page.getByTestId("theme-toggle-button");
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light", { timeout: 3000 });
+  await expect(toggle).toBeEnabled({ timeout: 3000 });
+
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark", { timeout: 3000 });
+  expect(errors).toEqual([]);
+});
+
+test("overcharge hold triggers pixel detonation and reaches 404 sector vaporized", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  await page.waitForTimeout(500);
+  const stir = page.locator("#interactive-ocean-zone");
+  await stir.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const box = await stir.boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForURL(/orbital-overcharge-404/, { waitUntil: "domcontentloaded", timeout: 12000 });
+    await page.mouse.up().catch(() => {});
+  }
+  await expect(page.locator("text=SECTOR VAPORIZED")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("about page and drawer display Veron Group Systems Engineer role and updated email", async ({ page, isMobile }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/about");
+  await expect(page.locator("text=Veron Group").first()).toBeVisible();
+  await expect(page.locator("text=Systems Engineer").first()).toBeVisible();
+  await expect(page.locator("text=Nov 2026").first()).toBeVisible();
+  await expect(page.locator("text=binhminh.sysops@gmail.com")).toBeVisible();
+
+  if (!isMobile) {
+    await page.goto("/");
+    await page.locator("header nav button").first().click();
+    const dialog = page.getByRole("dialog", { name: "About ThinkAI Studio" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Veron Group");
+    await expect(dialog).toContainText("binhminh.sysops@gmail.com");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("admin custom schedule syncs to public calendar and booking approval blocks slot", async ({ page, isMobile }) => {
+  if (isMobile) return;
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.request.patch("/api/calendar", { data: { action: "reset" } });
+  await page.goto("/admin");
+  await expect(page.getByText("LOCAL TEST MODE · NO AUTH")).toBeVisible();
+
+  await page.getByRole("tab", { name: /Schedule Manager|Quản lý Lịch/i }).click();
+  await page.getByPlaceholder(/Veron Group — AI Cluster Deploy|Veron Group — Triển khai K3s/i).fill("E2E Veron Systems Sync");
+  await page.getByRole("button", { name: /Publish to Calendar|Thêm vào lịch công khai/i }).click();
+  await expect(page.getByText("E2E Veron Systems Sync").first()).toBeVisible();
+
+  await page.goto("/#calendar");
+  const calendarSection = page.locator("#calendar");
+  await calendarSection.scrollIntoViewIfNeeded();
+  await expect(calendarSection).toContainText("E2E Veron Systems Sync");
+
+  const slotBtn = calendarSection.locator('[data-booking-slot="19:30"]');
+  await expect(slotBtn).toBeEnabled();
+  await slotBtn.click();
+  await calendarSection.getByPlaceholder(/Your name|Tên của bạn/i).fill("QA Tester");
+  await calendarSection.getByPlaceholder("Email *").fill("qa@thinkai.id.vn");
+  await calendarSection.getByPlaceholder(/Session topic|Chủ đề trao đổi/i).fill("Architecture Review");
+  await calendarSection.getByRole("button", { name: /Confirm Request|Gửi yêu cầu đặt lịch/i }).click();
+  await expect(calendarSection.getByTestId("booking-confirmation")).toBeVisible();
+
+  await page.goto("/admin");
+  await page.getByRole("tab", { name: /Booking Requests|Yêu cầu đặt lịch/i }).click();
+  await expect(page.getByText("Architecture Review")).toBeVisible();
+  await page.getByRole("button", { name: /Approve|Duyệt/i }).first().click();
+  await expect(page.getByText("approved").first()).toBeVisible();
+
+  // Reset demo data so subsequent tests / local preview stay clean
+  await page.getByRole("tab", { name: /Availability Settings|Cấu hình/i }).click();
+  await page.getByRole("button", { name: /Reset Demo Data|Khôi phục dữ liệu mẫu/i }).click();
+  await expect(page.getByText(/Demo schedule restored|Đã khôi phục dữ liệu mẫu/i)).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
+
+test("coming soon modal captures waitlist signup and syncs with full /admin control plane", async ({ page, isMobile }) => {
+  if (isMobile) return;
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.request.patch("/api/studio", { data: { action: "reset" } });
+  await page.goto("/vault");
+
+  await page.getByRole("button", { name: /Download Template|Tải Template/i }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(/COMING SOON|SẮP TRIỂN KHAI/i);
+  await expect(dialog).not.toContainText(/Phase 2|Cloudflare Tunnel/i);
+
+  await dialog.getByPlaceholder(/Enter your email|Email nhận thông báo/i).fill("e2e-waitlist@thinkai.id.vn");
+  await dialog.getByRole("button", { name: /Notify Me|Nhận thông báo/i }).click();
+  await expect(dialog.getByTestId("waitlist-confirmation")).toBeVisible();
+
+  await page.goto("/admin");
+  await page.getByRole("tab", { name: /Waitlist/i }).click();
+  await expect(page.getByText("e2e-waitlist@thinkai.id.vn")).toBeVisible();
+
+  await page.getByRole("tab", { name: /Site CMS/i }).click();
+  await expect(page.getByText(/Site Announcement Banner|Banner thông báo toàn trang/i)).toBeVisible();
+
+  await page.getByRole("tab", { name: /Catalog/i }).click();
+  await expect(page.getByText(/Production Next.js/i)).toBeVisible();
+
+  await page.request.patch("/api/studio", { data: { action: "reset" } });
+  expect(errors).toEqual([]);
+});
+
+test("calendar APIs enforce date validity, slot conflict locks, and busy-only redaction", async ({ request }) => {
+  await request.patch("/api/calendar", { data: { action: "reset" } });
+
+  // 1. Reject impossible calendar dates (e.g. Feb 31)
+  const badDateRes = await request.post("/api/calendar/events", {
+    data: {
+      date: "2026-02-31",
+      startTime: "10:00",
+      endTime: "11:00",
+      title: "Invalid Date Test",
+    },
+  });
+  expect(badDateRes.status()).toBe(400);
+
+  // 2. Reject invalid time ranges (endTime <= startTime)
+  const badRangeRes = await request.post("/api/calendar/events", {
+    data: {
+      date: "2026-12-10",
+      startTime: "14:00",
+      endTime: "13:00",
+      title: "Backwards Range",
+    },
+  });
+  expect(badRangeRes.status()).toBe(400);
+
+  // 3. Verify busy-only event titles are masked on public payload
+  const pubRes = await request.get("/api/calendar?scope=public");
+  expect(pubRes.status()).toBe(200);
+  const pubJson = (await pubRes.json()) as { events: Array<{ visibility: string; title: string }> };
+  const busyEvts = pubJson.events.filter((e) => e.visibility === "busy-only");
+  expect(busyEvts.length).toBeGreaterThan(0);
+  for (const evt of busyEvts) {
+    expect(evt.title).toBe("Busy · Scheduled Block");
+  }
+
+  // 4. Reject double-booking on occupied slot (today 19:30 -> create two requests, second must 409)
+  const todayParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const todayIso = `${todayParts.find((p) => p.type === "year")?.value}-${todayParts.find((p) => p.type === "month")?.value}-${todayParts.find((p) => p.type === "day")?.value}`;
+
+  const firstBkg = await request.post("/api/calendar/bookings", {
+    data: {
+      date: todayIso,
+      startTime: "19:30",
+      requesterName: "First User",
+      requesterEmail: "first@thinkai.id.vn",
+      topic: "First Booking",
+    },
+  });
+  expect(firstBkg.status()).toBe(201);
+
+  const dupBkg = await request.post("/api/calendar/bookings", {
+    data: {
+      date: todayIso,
+      startTime: "19:30",
+      requesterName: "Second User",
+      requesterEmail: "second@thinkai.id.vn",
+      topic: "Duplicate Booking",
+    },
+  });
+  expect(dupBkg.status()).toBe(409);
+
+  await request.patch("/api/calendar", { data: { action: "reset" } });
+});
+
+
+
 
 

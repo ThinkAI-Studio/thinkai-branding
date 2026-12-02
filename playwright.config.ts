@@ -1,6 +1,13 @@
+import fs from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = process.env.PORT || "3005";
+const localExecutablePath = [
+  process.env.PLAYWRIGHT_EXECUTABLE_PATH,
+  "/usr/bin/google-chrome",
+  "/opt/helium-browser-bin/helium",
+  "/opt/brave-origin-bin/brave",
+].find((p): p is string => Boolean(p && fs.existsSync(p)));
 
 export default defineConfig({
   testDir: "./tests",
@@ -8,7 +15,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${port}`,
     trace: "retain-on-failure",
-    launchOptions: process.env.CI ? undefined : { executablePath: "/usr/bin/google-chrome" },
+    launchOptions: process.env.CI || !localExecutablePath ? undefined : { executablePath: localExecutablePath },
   },
   webServer: {
     command: `npm run start -- -p ${port}`,
