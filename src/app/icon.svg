@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <rect width="512" height="512" rx="96" fill="#000000" />
+  <g fill="#ffffff">
+    <!-- Top Horizontal Bar -->
+    <rect x="144" y="120" width="224" height="44" rx="22" />
+    <!-- Center Vertical Stem -->
+    <rect x="234" y="120" width="44" height="272" rx="22" />
+    <!-- Left Diagonal Leg -->
+    <rect x="0" y="0" width="44" height="210" rx="22" transform="translate(182, 235) rotate(38)" />
+    <!-- Right Diagonal Leg -->
+    <rect x="0" y="0" width="44" height="210" rx="22" transform="translate(330, 208) rotate(-38)" />
+  </g>
+</svg>

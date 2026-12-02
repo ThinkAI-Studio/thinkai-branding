@@ -1,35 +1,1009 @@
 @import "tailwindcss";
 
+@theme {
+  --color-tai-bg: #010103;
+  --color-tai-sheet: #050609;
+  --color-tai-surface: #07090d;
+  --color-tai-surface-raised: #10141d;
+  --color-tai-card: #090b10;
+  --color-tai-card-raised: #10141d;
+  --color-tai-card-inset: #030406;
+  --color-tai-border: rgba(255, 255, 255, 0.075);
+  --color-tai-border-strong: rgba(255, 255, 255, 0.24);
+  --color-tai-green: #4ade80;
+  --color-tai-venice: #2985b8;
+  --font-sans: var(--font-sans-local), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono-local), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-card: 12px;
+  --radius-btn: 12px;
+  --radius-tag: 12px;
+  --radius-input: 12px;
+  --radius-container: 12px;
+  --radius-tuck: 0 0 12px 12px;
+  --radius: 12px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #000000;
-  --subtle: #f3f4f6;
+  --tai-bg: #010103;
+  --tai-sheet: #050609;
+  --tai-surface: #07090d;
+  --tai-surface-raised: #10141d;
+  --tai-card: #090b10;
+  --tai-card-raised: #10141d;
+  --tai-card-inset: #030406;
+  --tai-border: rgba(255, 255, 255, 0.075);
+  --tai-border-strong: rgba(255, 255, 255, 0.24);
+  --tai-accent-green: #4ade80;
+  --tai-accent-venice: #2985b8;
+  --radius-card: 12px;
+  --radius-btn: 12px;
+  --radius-tag: 12px;
+  --radius-input: 12px;
+  --radius-container: 12px;
+  --radius-tuck: 0 0 12px 12px;
+  --radius: 12px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-subtle: var(--subtle);
-  --font-sans: var(--font-sans);
+* {
+  box-sizing: border-box;
 }
 
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  margin: 0;
+  min-width: 0;
+  overflow-x: clip;
+  background-color: var(--tai-bg);
+  color: #ededed;
+  font-family: var(--font-sans-local), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+}
+
+@layer base {
+  button,
+  a {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* Zero-FOUC Pre-Paint Curtain Gate */
+#tai-preload-curtain {
+  display: none;
+}
+html[data-preload="active"] body {
+  overflow: hidden;
+}
+html[data-preload="active"] #tai-preload-curtain {
+  display: flex;
 }
 
 ::selection {
-  background: #000000;
+  background: #ffffff;
+  color: #05070a;
+}
+
+@layer base {
+  .tai-tag-pill,
+  .tai-glass-card,
+  button,
+  input,
+  textarea {
+    border-radius: var(--radius-btn, 12px);
+  }
+
+  .tai-card {
+    border-radius: var(--radius-card, 12px);
+  }
+
+  .tai-container-box {
+    border-radius: var(--radius-container, 12px);
+  }
+
+  .tai-exit-tuck {
+    border-radius: var(--radius-tuck, 0 0 12px 12px);
+  }
+}
+/* Impeccable Visual Signatures */
+.tai-inset-top {
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+.tai-led-glow {
+  filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.45));
+}
+
+.tai-border-hairline {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Authentic Tactile Studio Film Grain Overlay (Continuous 12fps Film Jitter) - ThinkAI Studio */
+.tai-grain-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.tai-grain-overlay::before {
+  content: "";
+  position: fixed;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  opacity: 0.04;
+  background-image: url("/images/textures/grain-tile.png");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  animation: continuousGrain 0.65s steps(8) infinite;
+  pointer-events: none;
+}
+
+@keyframes continuousGrain {
+  0% { background-position: 0 0; }
+  12.5% { background-position: -40px 60px; }
+  25% { background-position: 80px -50px; }
+  37.5% { background-position: -60px -80px; }
+  50% { background-position: 30px 70px; }
+  62.5% { background-position: -90px 20px; }
+  75% { background-position: 50px -40px; }
+  87.5% { background-position: -20px -70px; }
+  100% { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tai-grain-overlay::before {
+    animation: none !important;
+  }
+}
+/* Sharp Square Focus Ring for WCAG AAA Keyboard Accessibility */
+:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85) !important;
+  outline-offset: 2px !important;
+  transition: none !important;
+}
+
+/* Constant 1440px structural container lines */
+.tai-container-lines {
+  --container-max: 1440px;
+  --container-pad: clamp(16px, 3vw, 32px);
+  --line-color: rgba(255, 255, 255, 0.055);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  position: relative;
+  isolation: isolate;
+}
+
+.tai-container-lines::before,
+.tai-container-lines::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 1px;
+  background: var(--line-color);
+  pointer-events: none;
+}
+
+.tai-container-lines::before {
+  left: max(var(--container-pad), calc((100vw - var(--container-max)) / 2));
+}
+
+.tai-container-lines::after {
+  right: max(var(--container-pad), calc((100vw - var(--container-max)) / 2));
+}
+
+.tai-corner-square {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--line-strong);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Micro-bevel top-down specular rim */
+.tai-micro-bevel {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.52),
+    0 14px 32px -14px rgba(0, 0, 0, 0.75);
+}
+
+/* Hallmark Layered Obsidian Glass Stages: translucent obsidian without backdrop-filter so the soft Gaussian beam glows behind sections at 60–120fps */
+.tai-content-stage {
+  background-color: rgba(4, 5, 8, 0.80);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.075),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.72),
+    0 28px 84px rgba(0, 0, 0, 0.88);
+}
+
+.tai-surface-card {
+  background-color: #090b10;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.075),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.65);
+}
+
+/* Neighborhood gradient-border flashlight */
+.tai-spotlight-card {
+  --mouse-x: -9999px;
+  --mouse-y: -9999px;
+  --spotlight-opacity: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+.tai-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    255px circle at var(--mouse-x) var(--mouse-y),
+    rgba(232, 246, 255, 0.9) 0%,
+    rgba(41, 133, 184, 0.5) 38%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--spotlight-opacity);
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tai-spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(255px circle at var(--mouse-x) var(--mouse-y), rgba(41, 133, 184, 0.14), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Ctext x='4' y='14' fill='%23e8f6ff' fill-opacity='0.14' font-family='monospace' font-size='10'%3E%24%20%3E%20%7B%3C/text%3E%3Ctext x='8' y='30' fill='%23e8f6ff' fill-opacity='0.12' font-family='monospace' font-size='10'%3E%7D%20%7C%20~%3C/text%3E%3Ctext x='2' y='44' fill='%2338bdf8' fill-opacity='0.14' font-family='monospace' font-size='10'%3E%5B%20;%20%23%3C/text%3E%3C/svg%3E");
+  background-size: 100% 100%, 48px 48px;
+  opacity: calc(0.28 + var(--spotlight-opacity) * 0.72);
+  animation: tai-ponytail-drift 18s linear infinite;
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (hover: none), (pointer: coarse), (forced-colors: active) {
+  .tai-spotlight-card::before,
+  .tai-spotlight-card::after {
+    display: none;
+  }
+}
+
+/* GPU-composited 5s carousel progress bar */
+@keyframes tai-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.tai-progress-bar {
+  transform-origin: left center;
+  animation: tai-progress-fill 5s linear 1 forwards;
+}
+
+.font-mono,
+.tai-tabular {
+  font-feature-settings: "tnum" 1, "zero" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tai-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tai-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: tai-marquee-scroll 34s linear infinite;
+}
+
+.tai-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes tai-pixel-blink {
+  0%,
+  49% {
+    opacity: 0.95;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.tai-pixel-blink {
+  animation: tai-pixel-blink 1.04s steps(1, end) infinite;
+}
+
+@keyframes tai-ponytail-drift {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 0 0, 48px 48px;
+  }
+}
+
+@keyframes tai-dither-beam {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  100% {
+    transform: translate3d(520%, 0, 0);
+  }
+}
+
+.tai-dither-beam {
+  animation: tai-dither-beam 5.5s linear infinite;
+}
+
+.tai-crt-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(232, 246, 255, 0.035) 0px,
+    rgba(232, 246, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Reduced Motion Backstop */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .tai-progress-bar,
+  .tai-marquee-track,
+  .tai-pixel-blink,
+  .tai-dither-beam,
+  .tai-spotlight-card::after {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   OPTION L1: ARCHIVAL PAPER BLUEPRINT LIGHT MODE
+   Activated only when html[data-theme="light"] is toggled
+   ───────────────────────────────────────────────────────────── */
+html[data-theme="light"] {
+  --tai-bg: #f4f5f7;
+  --tai-sheet: #ffffff;
+  --tai-surface: #ffffff;
+  --tai-surface-raised: #f8fafc;
+  --tai-card: #ffffff;
+  --tai-card-raised: #f8fafc;
+  --tai-card-inset: #eceff4;
+  --tai-border: rgba(15, 23, 42, 0.11);
+  --tai-border-strong: rgba(15, 23, 42, 0.24);
+  --tai-fg: #0b0e14;
+  --tai-fg-muted: #475569;
+  --tai-fg-subtle: #64748b;
+  color-scheme: light;
+}
+
+html[data-theme="light"] body,
+html[data-theme="light"] .tai-studio-root,
+html[data-theme="light"] .tai-studio-root.bg-\[\#010103\],
+html[data-theme="light"] .tai-studio-root.bg-\[\#030305\] {
+  background-color: #f4f5f7 !important;
+  color: #0b0e14 !important;
+}
+
+html[data-theme="light"] ::selection {
+  background: #0b0e14;
   color: #ffffff;
 }
 
-@media print {
-  body > *:not(main) {
-    display: none !important;
+html[data-theme="light"] .tai-grain-overlay::before {
+  display: none;
+}
+
+html[data-theme="light"] img[data-tai-logo="true"] {
+  filter: invert(1);
+}
+
+html[data-theme="light"] [data-tai-header-scrim] {
+  background: linear-gradient(
+    to bottom,
+    rgba(244, 245, 247, 0.94) 0%,
+    rgba(244, 245, 247, 0.78) 55%,
+    rgba(244, 245, 247, 0) 100%
+  ) !important;
+}
+
+html[data-theme="light"] [data-tai-header-scrim] > div {
+  background-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+html[data-theme="light"] .tai-container-lines {
+  --line-color: rgba(15, 23, 42, 0.08);
+  --line-strong: rgba(15, 23, 42, 0.24);
+}
+
+html[data-theme="light"] .tai-content-stage {
+  background-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 20px 60px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .tai-surface-card {
+  background-color: #ffffff !important;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.10),
+    0 12px 32px -12px rgba(15, 23, 42, 0.10);
+}
+
+html[data-theme="light"] .tai-spotlight-card {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.11) !important;
+}
+
+html[data-theme="light"] .tai-spotlight-card::before {
+  background: radial-gradient(
+    255px circle at var(--mouse-x) var(--mouse-y),
+    rgba(220, 38, 38, 0.78) 0%,
+    rgba(15, 23, 42, 0.32) 40%,
+    transparent 70%
+  );
+}
+
+html[data-theme="light"] .tai-spotlight-card::after {
+  background-image:
+    radial-gradient(255px circle at var(--mouse-x) var(--mouse-y), rgba(220, 38, 38, 0.08), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Ctext x='4' y='14' fill='%230f172a' fill-opacity='0.14' font-family='monospace' font-size='10'%3E%24%20%3E%20%7B%3C/text%3E%3Ctext x='8' y='30' fill='%230f172a' fill-opacity='0.11' font-family='monospace' font-size='10'%3E%7D%20%7C%20~%3C/text%3E%3Ctext x='2' y='44' fill='%23dc2626' fill-opacity='0.15' font-family='monospace' font-size='10'%3E%5B%20;%20%23%3C/text%3E%3C/svg%3E");
+}
+
+html[data-theme="light"] [data-ponytail-canvas-frame] {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Scroll Telemetry Indicator in Light Mode */
+html[data-theme="light"] .scroll-indicator {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] .scroll-indicator .bg-white\/\[0\.1\] {
+  background-color: rgba(15, 23, 42, 0.10) !important;
+}
+html[data-theme="light"] .scroll-indicator .bg-white\/\[0\.14\] {
+  background-color: rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="light"] .scroll-indicator .bg-\[\#ededed\] {
+  background-color: #0f172a !important;
+}
+html[data-theme="light"] .scroll-indicator .from-\[\#38bdf8\] {
+  --tw-gradient-from: #dc2626;
+  --tw-gradient-to: #0f172a;
+}
+
+/* Hero 4-Cell Quick-Dock & Telemetry Badges in Light Mode */
+html[data-theme="light"] .tai-studio-root .bg-\[\#050609\]\/95,
+html[data-theme="light"] .tai-studio-root .bg-\[\#050609\]\/90,
+html[data-theme="light"] footer .bg-\[\#050609\]\/90 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] .tai-studio-root .bg-\[\#161a23\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#10131a\] {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+}
+
+/* WipeButton Overrides in Light Mode */
+html[data-theme="light"] [data-tai-wipe-btn="primary"] {
+  background-color: #0f172a !important;
+  border-color: #0f172a !important;
+}
+html[data-theme="light"] [data-tai-wipe-btn="primary"] [data-tai-wipe-fg],
+html[data-theme="light"] [data-tai-wipe-btn="primary"] [data-tai-wipe-fg] * {
+  color: #ffffff !important;
+}
+html[data-theme="light"] [data-tai-wipe-btn="secondary"] {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+html[data-theme="light"] [data-tai-wipe-btn="secondary"] [data-tai-wipe-fg],
+html[data-theme="light"] [data-tai-wipe-btn="secondary"] [data-tai-wipe-fg] * {
+  color: #0f172a !important;
+}
+
+/* Header Active EN/VI Language Pill in Light Mode */
+html[data-theme="light"] header [data-tai-lang-active="true"],
+html[data-theme="light"] header [data-tai-lang-active="true"] span {
+  color: #ffffff !important;
+}
+html[data-theme="light"] header [data-tai-lang-active="true"] > span:first-child {
+  background-color: #0f172a !important;
+}
+
+/* Footer Overcharge Hold Pill in Light Mode (zone itself stays 100% transparent over mountains) */
+html[data-theme="light"] .tai-hold-pill {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.22);
+  color: #0b0e14;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+}
+html[data-theme="light"] .tai-hold-ring-circle {
+  stroke: #dc2626;
+}
+
+/* Dialogs & Drawers in Light Mode (AboutDrawer, ContactModal, ApiPendingModal, Mobile Drawer) */
+html[data-theme="light"] [role="dialog"] {
+  background-color: #ffffff !important;
+  color: #0b0e14 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] [role="dialog"] .bg-\[\#050609\],
+html[data-theme="light"] [role="dialog"] .bg-\[\#090b10\],
+html[data-theme="light"] [role="dialog"] .bg-\[\#101318\] {
+  background-color: #f8fafc !important;
+}
+html[data-theme="light"] [role="dialog"] .bg-\[\#ededed\],
+html[data-theme="light"] [role="dialog"] .bg-white {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+html[data-theme="light"] [role="dialog"] .bg-\[\#ededed\] *,
+html[data-theme="light"] [role="dialog"] .bg-white * {
+  color: #ffffff !important;
+}
+html[data-theme="light"] [role="dialog"] input,
+html[data-theme="light"] [role="dialog"] textarea {
+  background-color: #f8fafc !important;
+  color: #0b0e14 !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+html[data-theme="light"] [role="dialog"] input::placeholder,
+html[data-theme="light"] [role="dialog"] textarea::placeholder {
+  color: #475569 !important;
+}
+
+/* Light Ink Text Hierarchy (WCAG AA/AAA; explicit [data-preserve-dark="true"] overrides win below) */
+html[data-theme="light"] .tai-studio-root .text-white,
+html[data-theme="light"] header .text-white,
+html[data-theme="light"] footer .text-white,
+html[data-theme="light"] [role="dialog"] .text-white,
+html[data-theme="light"] .tai-studio-root .text-\[\#ededed\],
+html[data-theme="light"] .tai-studio-root .text-\[\#eceae4\],
+html[data-theme="light"] .tai-studio-root [class*="text-\[\#e8f6ff\]"],
+html[data-theme="light"] footer [class*="text-\[\#e8f6ff\]"],
+html[data-theme="light"] .tai-studio-root [class*="text-white\/"] {
+  color: #0b0e14 !important;
+}
+
+html[data-theme="light"] .tai-studio-root .text-neutral-200,
+html[data-theme="light"] .tai-studio-root .text-neutral-300,
+html[data-theme="light"] header .text-neutral-200,
+html[data-theme="light"] header .text-neutral-300,
+html[data-theme="light"] footer .text-neutral-300,
+html[data-theme="light"] [role="dialog"] .text-neutral-200,
+html[data-theme="light"] [role="dialog"] .text-neutral-300 {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .tai-studio-root .text-neutral-400,
+html[data-theme="light"] header .text-neutral-400,
+html[data-theme="light"] footer .text-neutral-400,
+html[data-theme="light"] [role="dialog"] .text-neutral-400 {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .tai-studio-root .text-neutral-500,
+html[data-theme="light"] .tai-studio-root .text-neutral-600 {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .tai-studio-root .text-\[\#7dd3fc\],
+html[data-theme="light"] .tai-studio-root .text-\[\#38bdf8\],
+html[data-theme="light"] [role="dialog"] .text-\[\#7dd3fc\],
+html[data-theme="light"] footer [class*="text-\[\#93c5fd\]"] {
+  color: #b91c1c !important;
+}
+
+/* Crisp form inputs, selects & textareas on Light Paper (/admin & Calendar booking) */
+html[data-theme="light"] .tai-studio-root input,
+html[data-theme="light"] .tai-studio-root select,
+html[data-theme="light"] .tai-studio-root textarea {
+  background-color: #ffffff !important;
+  color: #0b0e14 !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+html[data-theme="light"] .tai-studio-root input::placeholder,
+html[data-theme="light"] .tai-studio-root textarea::placeholder {
+  color: #475569 !important;
+}
+
+/* ERP Dashboard Sidebar, Top Header & Dense Data Tables in Light Mode */
+html[data-theme="light"] [data-erp-header] {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] [data-erp-header] .bg-amber-500\/15 {
+  background-color: #fffbeb !important;
+  border-color: rgba(180, 83, 9, 0.35) !important;
+}
+html[data-theme="light"] .tai-studio-root aside {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] .tai-studio-root aside button[aria-selected="false"] {
+  background-color: transparent !important;
+}
+html[data-theme="light"] .tai-studio-root aside button[aria-selected="false"]:hover {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+html[data-theme="light"] .tai-studio-root table thead tr {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] .tai-studio-root table th {
+  color: #334155 !important;
+}
+html[data-theme="light"] .tai-studio-root table tbody tr {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="light"] .tai-studio-root table tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+/* Merged from studio.css: ThinkAI Studio Typography, Pills, Ocean Hold & Lenis */
+.tai-studio-root {
+  background-color: var(--tai-bg);
+  color: var(--tai-fg, #fcfcfc);
+  min-height: 100vh;
+  font-family: var(--font-sans-local), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: -0.015em;
+  overflow-x: clip;
+  position: relative;
+}
+
+.tai-product-pill {
+  background-color: rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tai-product-pill {
+    background-color: rgba(0, 0, 0, 0.8);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
+}
+
+.tai-product-pill-link {
+  background-color: rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tai-product-pill-link {
+    background-color: rgba(0, 0, 0, 0.85);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.tai-heading-xl {
+  font-family: var(--font-display-local), sans-serif;
+  font-size: clamp(2.4rem, 7.5vw, 7rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.028em;
+}
+
+.tai-heading-hero {
+  font-family: var(--font-display-local), sans-serif;
+  font-size: clamp(2.4rem, 6.4vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.026em;
+}
+
+.tai-heading-lg {
+  font-family: var(--font-display-local), sans-serif;
+  font-size: clamp(2rem, 5vw, 4.8rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.024em;
+}
+
+.tai-heading-statement {
+  font-weight: 600;
+  line-height: 1.20;
+  letter-spacing: -0.02em;
+}
+
+.tai-label {
+  font-family: var(--font-mono-local), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-feature-settings: "tnum" 1, "zero" 1;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: var(--tai-fg-muted, #9a9aa6);
+}
+
+.tai-tag-pill {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #d4d4d8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  transition: color 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.tai-tag-pill:hover {
+  color: #05070a !important;
+  background-color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+.tai-ocean-interactive-zone {
+  position: relative;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.tai-ocean-interactive-zone:active {
+  cursor: grabbing;
+}
+
+.tai-hold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #0c0f14;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ededed;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 24px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  transition: transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tai-hold-pill.is-holding {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 255, 255, 0.25);
+  transform: scale(0.97);
+}
+
+.tai-hold-ring {
+  width: 18px;
+  height: 18px;
+  transform: rotate(-90deg);
+}
+
+.tai-hold-ring-circle {
+  transition: stroke-dashoffset 0.05s linear;
+  stroke: #ffffff;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+html[data-theme="light"] .tai-studio-root .bg-\[\#010103\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#030305\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#040507\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#050609\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#090b10\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#0d1016\]\/95,
+html[data-theme="light"] header .bg-\[\#0d1016\]\/90,
+html[data-theme="light"] header .bg-\[\#0d1016\]\/95,
+html[data-theme="light"] .tai-studio-root .bg-\[\#101216\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#101318\] {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="light"] .tai-studio-root .bg-\[\#08090c\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#10141d\] {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+/* DesignCode 5-Week Calendar Board in Light Mode */
+html[data-theme="light"] .tai-cal-toolbar-pill {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .tai-cal-cell {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .tai-cal-cell:hover {
+  border-color: rgba(220, 38, 38, 0.45) !important;
+  background-color: #f8fafc !important;
+}
+
+html[data-theme="light"] .tai-cal-cell[data-selected="true"] {
+  background-color: #fef2f2 !important;
+  border-color: #dc2626 !important;
+  box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.35);
+}
+
+html[data-theme="light"] .tai-cal-event-card {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Keep dark overlay URL pills over product screenshots crisp white-on-dark */
+html[data-theme="light"] .tai-product-pill,
+html[data-theme="light"] .tai-product-pill-link,
+html[data-theme="light"] .tai-product-pill *,
+html[data-theme="light"] .tai-product-pill-link * {
+  color: #f8fafc !important;
+}
+
+/* Active tabs & selected pills (Pricing Annual, Skills ALL 17, Vault tabs) */
+html[data-theme="light"] .tai-studio-root button[aria-selected="true"],
+html[data-theme="light"] .tai-studio-root button[aria-selected="true"] *,
+html[data-theme="light"] .tai-studio-root button.text-black,
+html[data-theme="light"] .tai-studio-root button.text-black * {
+  color: #ffffff !important;
+}
+
+/* WCAG AA/AAA status badge contrast on light paper */
+html[data-theme="light"] .tai-studio-root .text-emerald-400,
+html[data-theme="light"] .tai-studio-root .text-emerald-300,
+html[data-theme="light"] [role="dialog"] .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .tai-studio-root .text-amber-400,
+html[data-theme="light"] .tai-studio-root .text-amber-300,
+html[data-theme="light"] .tai-studio-root .text-\[\#fdba74\] {
+  color: #b45309 !important;
+}
+
+html[data-theme="light"] .tai-studio-root .text-red-400,
+html[data-theme="light"] .tai-studio-root .text-red-300,
+html[data-theme="light"] [role="dialog"] .text-red-400 {
+  color: #b91c1c !important;
+}
+
+html[data-theme="light"] header .bg-\[\#ededed\],
+html[data-theme="light"] .tai-studio-root .bg-\[\#ededed\],
+html[data-theme="light"] .tai-studio-root .bg-white {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme="light"] header .bg-\[\#ededed\] *,
+html[data-theme="light"] .tai-studio-root .bg-\[\#ededed\] *,
+html[data-theme="light"] .tai-studio-root .bg-white * {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .tai-studio-root [class*="border-white/"],
+html[data-theme="light"] header [class*="border-white/"],
+html[data-theme="light"] footer [class*="border-white/"],
+html[data-theme="light"] [role="dialog"] [class*="border-white/"] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] .tai-studio-root [class*="bg-white/\[0.0"] {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Preserve dark terminal console & 3D ThinkAI Monolith inside Light Mode */
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"],
+html[data-theme="light"] [data-preserve-dark="true"] {
+  background-color: #07090e !important;
+  color: #ededed !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-white,
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-\[\#ededed\],
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] [class*="text-\[\#e8f6ff\]"] {
+  color: #e8f6ff !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-neutral-200,
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-neutral-300 {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-neutral-400,
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-neutral-500 {
+  color: #9ca3af !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-\[\#7dd3fc\] {
+  color: #7dd3fc !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-\[\#0a0d12\]\/90,
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-\[\#101318\],
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-black\/45 {
+  background-color: #0e131d !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] [class*="border-white/"] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] [class*="bg-white/\[0.0"] {
+  background-color: rgba(255, 255, 255, 0.07) !important;
 }

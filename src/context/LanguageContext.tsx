@@ -1,55 +1,90 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { Language, dictionaries, Dictionary } from "../i18n/dictionaries";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import type { Language } from "@/data/portfolio";
 
-interface LanguageContextType {
+type LanguageContextValue = {
   language: Language;
-  t: (section: keyof Dictionary, key: string) => string;
   toggleLanguage: () => void;
+  setLanguage: (lang: Language) => void;
+};
+
+const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
+const storageKey = "portfolio-language";
+
+function detectSystemLanguage(): Language {
+  if (typeof navigator === "undefined") return "en";
+  const preferred = [
+    navigator.language,
+    ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+  ];
+  for (const lang of preferred) {
+    if (typeof lang === "string" && lang.toLowerCase().startsWith("vi")) {
+      return "vi";
+    }
+  }
+  return "en";
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+function readLanguage(): Language {
+  if (typeof window === "undefined") return "en";
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved === "vi" || saved === "en") {
+      return saved;
+    }
+  } catch {
+    // LocalStorage might be unavailable in restricted contexts
+  }
+  return detectSystemLanguage();
+}
+
+function subscribeToLanguage(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener("portfolio-language-change", onStoreChange);
+  window.addEventListener("languagechange", onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener("portfolio-language-change", onStoreChange);
+    window.removeEventListener("languagechange", onStoreChange);
+  };
+}
+
+function getServerLanguage(): Language {
+  return "en";
+}
+
+const emptySubscribe = () => () => {};
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
-  const [mounted, setMounted] = useState(false);
-
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const storeLanguage = useSyncExternalStore(subscribeToLanguage, readLanguage, getServerLanguage);
+  const language = mounted ? storeLanguage : "en";
   useEffect(() => {
-    // Load preference from local storage on mount
-    const savedLang = localStorage.getItem("lang") as Language | null;
-    if (savedLang === "en" || savedLang === "vi") {
-      setLanguage(savedLang);
+    if (mounted) {
+      document.documentElement.lang = language;
     }
-    setMounted(true);
-  }, []);
+  }, [language, mounted]);
 
-  const toggleLanguage = () => {
-    const newLang = language === "en" ? "vi" : "en";
-    setLanguage(newLang);
-    localStorage.setItem("lang", newLang);
-    // Update HTML lang attribute for accessibility and SEO
-    document.documentElement.lang = newLang;
+  const setLanguage = (targetLang: Language) => {
+    try {
+      window.localStorage.setItem(storageKey, targetLang);
+    } catch {
+      // LocalStorage might be unavailable in restricted contexts
+    }
+    window.dispatchEvent(new Event("portfolio-language-change"));
   };
-
-  const t = (section: keyof Dictionary, key: string): string => {
-    // Basic nested key access, assumes section exists and key exists within it
-    const dict = dictionaries[language];
-    // @ts-ignore
-    return dict[section]?.[key] || key;
-  };
-
-  if (!mounted) {
-    // Prevent hydration mismatch by rendering default initially
-    return (
-      <LanguageContext.Provider value={{ language: "en", t, toggleLanguage }}>
-        {children}
-      </LanguageContext.Provider>
-    );
-  }
 
   return (
-    <LanguageContext.Provider value={{ language, t, toggleLanguage }}>
+    <LanguageContext.Provider
+      value={{
+        language,
+        toggleLanguage: () => {
+          setLanguage(language === "en" ? "vi" : "en");
+        },
+        setLanguage,
+      }}
+    >
       {children}
     </LanguageContext.Provider>
   );
@@ -57,8 +92,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error("useLanguage must be used within a LanguageProvider");
-  }
+  if (!context) throw new Error("useLanguage must be used within LanguageProvider");
   return context;
 }
