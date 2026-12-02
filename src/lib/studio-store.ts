@@ -1,8 +1,10 @@
 import { promises as fs } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { FAQ_DATA } from "@/data/faqs";
 import { isValidEmail, sanitizeText } from "@/lib/calendar-store";
+import type { TaiRoutePreference } from "@/lib/tai-harness";
 
 export type CatalogModule = "vault" | "courses" | "pricing" | "community" | "affiliates";
 export type CatalogStatus = "coming-soon" | "early-access" | "live";
@@ -71,9 +73,20 @@ export interface AuditLogEntry {
   detail: string;
 }
 
+export interface StudioAssistantConfig {
+  enabled: boolean;
+  assistantName: string;
+  modelAlias: string;
+  preferredRoute: TaiRoutePreference;
+  maxOutputTokens: number;
+  welcomeEn: string;
+  welcomeVi: string;
+}
+
 export interface StudioStoreData {
   announcement: StudioAnnouncement;
   profile: StudioProfileConfig;
+  assistant: StudioAssistantConfig;
   catalog: StudioCatalogItem[];
   faqs: StudioFaqItem[];
   waitlist: WaitlistEntry[];
@@ -83,14 +96,30 @@ export interface StudioStoreData {
 export interface PublicStudioPayload {
   announcement: StudioAnnouncement;
   profile: StudioProfileConfig;
+  assistant: StudioAssistantConfig;
   catalog: StudioCatalogItem[];
   faqs: StudioFaqItem[];
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
+function resolveStudioDataDir(): string {
+  const custom = process.env.THINKAI_DATA_DIR?.trim();
+  if (custom) return custom;
+  if (process.env.VERCEL === "1" || process.env.VERCEL === "true") {
+    return path.join(os.tmpdir(), "thinkai-studio-data");
+  }
+  return path.join(process.cwd(), "data");
+}
+
+const DATA_DIR = resolveStudioDataDir();
 const STUDIO_STORE_PATH = path.join(DATA_DIR, "studio-store.json");
 const MAX_WAITLIST_ENTRIES = 500;
 const MAX_AUDIT_ENTRIES = 100;
+let studioMemoryFallback: StudioStoreData | null = null;
+
+function isReadOnlyFsError(err: unknown): boolean {
+  const code = (err as NodeJS.ErrnoException | undefined)?.code;
+  return code === "EROFS" || code === "EACCES" || code === "EPERM";
+}
 
 // shortcut: In-process writeQueue assumes single-replica Next.js server; migrate to SQLite WAL/Postgres before multi-replica scaling.
 let studioWriteQueue: Promise<unknown> = Promise.resolve();
@@ -143,7 +172,33 @@ export function createStudioSeedData(): StudioStoreData {
       availabilityVi: "Sẵn sàng hợp tác dự án hệ thống & hạ tầng",
       acceptingProjects: true,
     },
+    assistant: {
+      enabled: true,
+      assistantName: "TAI",
+      modelAlias: "tai-v1-small",
+      preferredRoute: "auto",
+      maxOutputTokens: 640,
+      welcomeEn:
+        "Hi! I'm TAI (tai-v1-small). Ask me about ThinkAI Studio architecture, projects, Vault plugins, or live booking slots.",
+      welcomeVi:
+        "Chào bạn! Mình là TAI (tai-v1-small). Bạn có thể hỏi về kiến trúc ThinkAI Studio, dự án, Vault plugin hoặc lịch trống tuần này.",
+    },
     catalog: [
+      {
+        id: "cat_vault_tai_harness",
+        module: "vault",
+        titleEn: "TAI Harness — Portable AI Assistant Plugin",
+        titleVi: "TAI Harness — Plugin Trợ Lý AI Đóng Gói Cho Vault",
+        summaryEn:
+          "Production TypeScript AI harness with dual-adapter routing (Custom Wrapper + Google AI Studio Gemma 4 31B), prompt-injection guardrails, and SRE telemetry.",
+        summaryVi:
+          "Bộ khung AI Harness chuẩn production với dual-adapter routing (Custom Wrapper + Google AI Studio Gemma 4 31B), guardrail chống prompt injection và telemetry SRE.",
+        status: "early-access",
+        badge: "PLUGIN",
+        priceLabel: "Early Access",
+        featured: true,
+        createdAt: nowIso,
+      },
       {
         id: "cat_vault_templates",
         module: "vault",
@@ -241,10 +296,15 @@ export function createStudioSeedData(): StudioStoreData {
 }
 
 async function writeStudioAtomicUnlocked(data: StudioStoreData): Promise<StudioStoreData> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tmpPath = path.join(DATA_DIR, `.studio-store.${crypto.randomUUID()}.tmp`);
-  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), "utf8");
-  await fs.rename(tmpPath, STUDIO_STORE_PATH);
+  studioMemoryFallback = data;
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const tmpPath = path.join(DATA_DIR, `.studio-store.${crypto.randomUUID()}.tmp`);
+    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), "utf8");
+    await fs.rename(tmpPath, STUDIO_STORE_PATH);
+  } catch (err) {
+    if (!isReadOnlyFsError(err)) throw err;
+  }
   return data;
 }
 
@@ -253,19 +313,27 @@ async function readStudioStoreUnlocked(): Promise<StudioStoreData> {
     const raw = await fs.readFile(STUDIO_STORE_PATH, "utf8");
     const parsed = JSON.parse(raw) as Partial<StudioStoreData>;
     const seed = createStudioSeedData();
-    return {
+    const resolved = {
       announcement: { ...seed.announcement, ...(parsed.announcement ?? {}) },
       profile: { ...seed.profile, ...(parsed.profile ?? {}) },
+      assistant: { ...seed.assistant, ...(parsed.assistant ?? {}) },
       catalog: Array.isArray(parsed.catalog) ? parsed.catalog : seed.catalog,
       faqs: Array.isArray(parsed.faqs) ? parsed.faqs : seed.faqs,
       waitlist: Array.isArray(parsed.waitlist) ? parsed.waitlist : seed.waitlist,
       auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : seed.auditLog,
     };
+    studioMemoryFallback = resolved;
+    return resolved;
   } catch (err) {
     const code = (err as NodeJS.ErrnoException | undefined)?.code;
+    if (isReadOnlyFsError(err)) {
+      if (!studioMemoryFallback) studioMemoryFallback = createStudioSeedData();
+      return studioMemoryFallback;
+    }
     if (code !== "ENOENT") {
       throw err;
     }
+    if (studioMemoryFallback) return studioMemoryFallback;
     return writeStudioAtomicUnlocked(createStudioSeedData());
   }
 }
@@ -302,6 +370,7 @@ export async function getPublicStudioPayload(): Promise<PublicStudioPayload> {
   return {
     announcement: store.announcement,
     profile: store.profile,
+    assistant: store.assistant,
     catalog: store.catalog,
     faqs: store.faqs.filter((f) => f.visible),
   };

@@ -1,4 +1,5 @@
 import { promises as fs } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import {
@@ -86,8 +87,23 @@ export interface PublicCalendarPayload {
   }>;
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
+function resolveCalendarDataDir(): string {
+  const custom = process.env.THINKAI_DATA_DIR?.trim();
+  if (custom) return custom;
+  if (process.env.VERCEL === "1" || process.env.VERCEL === "true") {
+    return path.join(os.tmpdir(), "thinkai-studio-data");
+  }
+  return path.join(process.cwd(), "data");
+}
+
+const DATA_DIR = resolveCalendarDataDir();
 const STORE_PATH = path.join(DATA_DIR, "calendar-store.json");
+let calendarMemoryFallback: CalendarStoreData | null = null;
+
+function isReadOnlyFsError(err: unknown): boolean {
+  const code = (err as NodeJS.ErrnoException | undefined)?.code;
+  return code === "EROFS" || code === "EACCES" || code === "EPERM";
+}
 
 // shortcut: In-process writeQueue assumes single-replica Next.js server; migrate to SQLite WAL/Postgres before multi-replica scaling.
 let writeQueue: Promise<unknown> = Promise.resolve();
@@ -206,10 +222,15 @@ export function sanitizeText(value: unknown, maxLen = 200): string {
 }
 
 async function writeAtomicUnlocked(data: CalendarStoreData): Promise<CalendarStoreData> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tmpPath = path.join(DATA_DIR, `.calendar-store.${crypto.randomUUID()}.tmp`);
-  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), "utf8");
-  await fs.rename(tmpPath, STORE_PATH);
+  calendarMemoryFallback = data;
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const tmpPath = path.join(DATA_DIR, `.calendar-store.${crypto.randomUUID()}.tmp`);
+    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), "utf8");
+    await fs.rename(tmpPath, STORE_PATH);
+  } catch (err) {
+    if (!isReadOnlyFsError(err)) throw err;
+  }
   return data;
 }
 
@@ -218,16 +239,23 @@ async function readCalendarStoreUnlocked(): Promise<CalendarStoreData> {
     const raw = await fs.readFile(STORE_PATH, "utf8");
     const parsed = JSON.parse(raw) as Partial<CalendarStoreData>;
     const seed = createSeedData();
-    return {
+    const resolved = {
       settings: { ...seed.settings, ...(parsed.settings ?? {}) },
       events: Array.isArray(parsed.events) ? parsed.events : seed.events,
       bookings: Array.isArray(parsed.bookings) ? parsed.bookings : seed.bookings,
     };
+    calendarMemoryFallback = resolved;
+    return resolved;
   } catch (err) {
     const code = (err as NodeJS.ErrnoException | undefined)?.code;
+    if (isReadOnlyFsError(err)) {
+      if (!calendarMemoryFallback) calendarMemoryFallback = createSeedData();
+      return calendarMemoryFallback;
+    }
     if (code !== "ENOENT") {
       throw err;
     }
+    if (calendarMemoryFallback) return calendarMemoryFallback;
     return writeAtomicUnlocked(createSeedData());
   }
 }

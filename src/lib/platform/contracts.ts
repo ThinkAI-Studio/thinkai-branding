@@ -15,6 +15,7 @@ export const PLATFORM_ENDPOINTS = {
   affiliates: "/v1/affiliates",
   account: "/v1/account",
   auth: "/v1/auth/session",
+  assistant: "/v1/assistant/chat",
 } as const;
 
 export type PlatformModuleKey = keyof typeof PLATFORM_ENDPOINTS;
@@ -53,4 +54,14 @@ export interface PricingPlanDTO {
   annualUsd: number;
   lifetimeUsd: number | null;
   recommended?: boolean;
+}
+
+export interface AssistantChatResponseDTO {
+  ok: boolean;
+  assistantName: string;
+  model: string;
+  provider: "custom-wrapper" | "google-ai-studio" | "local-knowledge";
+  answer: string;
+  actions: Array<{ label: string; href: string }>;
+  latencyMs: number;
 }
