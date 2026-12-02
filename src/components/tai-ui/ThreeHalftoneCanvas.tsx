@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
-import gsap from "gsap";
 import { useReducedMotion } from "motion/react";
 
 interface ThreeHalftoneCanvasProps {
@@ -202,17 +201,23 @@ export function ThreeHalftoneCanvas({
           vec3 peakCol = vec3(0.14, 0.42, 0.68);
           vec3 foamCol = vec3(0.58, 0.86, 0.99);
 
-          float lift = pow(clamp(intensity, 0.0, 1.0), 2.15);
+          float lift = pow(clamp(intensity, 0.0, 1.0), 2.1);
           vec3 col = mix(baseCol, peakCol, lift);
-          col = mix(col, foamCol, clamp(rippleGlow * 0.38 + mouseWake * u_mouse_vel * 0.22, 0.0, 0.55));
 
-          float pitch = 4.4 * u_pixel_scale;
+          // Coastal Shoreline Surf & Foam Wash where the plunging waterfall meets the Footer beach
+          float shoreWave = 0.28 + sin(p.x * 2.4 + u_time * 0.65) * 0.04 + sin(p.x * 5.2 - u_time * 0.9) * 0.02;
+          float shoreDist = abs(st.y - shoreWave);
+          float shoreFoam = exp(-(shoreDist * shoreDist) / 0.0022) * (0.45 + 0.55 * caustics);
+          col = mix(col, foamCol, clamp(shoreFoam * 0.48 + rippleGlow * 0.42 + mouseWake * u_mouse_vel * 0.24, 0.0, 0.65));
+
+          float pitch = 5.0 * u_pixel_scale;
           vec2 rotCoord = rotate2D(gl_FragCoord.xy, 0.785398);
           vec2 cell = fract(rotCoord / pitch) - 0.5;
           float dist = length(cell);
-          float mask = 1.0 - smoothstep(0.23 - 0.11, 0.23 + 0.11, dist);
-          vec3 dotCol = vec3(0.010, 0.016, 0.025);
-          col = mix(col, dotCol, mask * 0.32);
+          float dotRadius = mix(0.28, 0.16, clamp(lift + rippleGlow * 0.4, 0.0, 1.0));
+          float mask = 1.0 - step(dotRadius, dist);
+          vec3 dotCol = vec3(0.008, 0.012, 0.020);
+          col = mix(col, dotCol, mask * 0.42);
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -346,24 +351,27 @@ export function ThreeHalftoneCanvas({
       const clock = new THREE.Clock();
       renderer.render(scene, camera);
 
+      let rafId = 0;
       const renderTick = () => {
-        if (document.hidden || prefersReduced || !isIntersecting) return;
-        const delta = clock.getDelta();
-        uniforms.u_time.value += delta;
-        uniforms.u_mouse.value.lerp(uniforms.u_target_mouse.value, 0.12);
-        uniforms.u_hover.value += (uniforms.u_target_hover.value - uniforms.u_hover.value) * 0.10;
-        uniforms.u_mouse_vel.value += (uniforms.u_target_vel.value - uniforms.u_mouse_vel.value) * 0.12;
-        uniforms.u_target_vel.value *= 0.90;
-        uniforms.u_stir.value += (uniforms.u_target_stir.value - uniforms.u_stir.value) * 0.12;
-        renderer.render(scene, camera);
+        if (!document.hidden && !prefersReduced && isIntersecting) {
+          const delta = clock.getDelta();
+          uniforms.u_time.value += delta;
+          uniforms.u_mouse.value.lerp(uniforms.u_target_mouse.value, 0.12);
+          uniforms.u_hover.value += (uniforms.u_target_hover.value - uniforms.u_hover.value) * 0.10;
+          uniforms.u_mouse_vel.value += (uniforms.u_target_vel.value - uniforms.u_mouse_vel.value) * 0.12;
+          uniforms.u_target_vel.value *= 0.90;
+          uniforms.u_stir.value += (uniforms.u_target_stir.value - uniforms.u_stir.value) * 0.12;
+          renderer.render(scene, camera);
+        }
+        rafId = window.requestAnimationFrame(renderTick);
       };
 
       if (!prefersReduced) {
-        gsap.ticker.add(renderTick);
+        rafId = window.requestAnimationFrame(renderTick);
       }
 
       cleanupWebGL = () => {
-        gsap.ticker.remove(renderTick);
+        if (rafId) window.cancelAnimationFrame(rafId);
         ro?.disconnect();
         if (!isCoarse) {
           window.removeEventListener("mousemove", handleMouseMove);

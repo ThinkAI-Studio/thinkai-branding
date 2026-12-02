@@ -20,16 +20,24 @@ function getInitials(name: string): string {
     .join("");
 }
 
-function ReviewCard({ review, language }: { review: (typeof reviews)[number]; language: "en" | "vi" }) {
+function ReviewCard({
+  review,
+  language,
+  indexLabel,
+}: {
+  review: (typeof reviews)[number];
+  language: "en" | "vi";
+  indexLabel: string;
+}) {
   const authorName = review.author[language];
   return (
     <figure
       data-spotlight-card=""
-      className="tai-spotlight-card tai-micro-bevel w-[85vw] max-w-[420px] shrink-0 sm:w-[410px] rounded-xl border border-white/[0.08] bg-[#101216]/90 backdrop-blur-md p-6 flex flex-col justify-between gap-5 transition-transform duration-300 hover:-translate-y-1"
+      className="tai-spotlight-card tai-micro-bevel w-[85vw] max-w-[420px] shrink-0 sm:w-[410px] rounded-xl border border-white/[0.08] bg-[#090b10]/90 backdrop-blur-md p-6 flex flex-col justify-between gap-5 transition-transform duration-300 hover:-translate-y-1"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-lg bg-[#2985b8]/15 border border-[#38bdf8]/30 flex items-center justify-center font-mono text-[11px] font-bold text-[#e8f6ff] shrink-0">
+          <span className="w-8 h-8 rounded-lg bg-[#2985b8]/15 border border-[#38bdf8]/30 flex items-center justify-center font-mono text-[11px] font-bold text-[#e8f6ff] shrink-0 transition-transform duration-200 group-hover:scale-105">
             {getInitials(authorName)}
           </span>
           <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 truncate">
@@ -47,9 +55,8 @@ function ReviewCard({ review, language }: { review: (typeof reviews)[number]; la
 
       <figcaption className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-white">{authorName}</span>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-neutral-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
-          <span>VERIFIED BUILDER</span>
+        <span className="font-mono text-[10px] text-neutral-500 tai-tabular">
+          {indexLabel}
         </span>
       </figcaption>
     </figure>
@@ -65,19 +72,17 @@ export function ReviewMarquee() {
   return (
     <section
       aria-label={isVi ? "Đánh giá" : "Reviews"}
-      className="relative z-20 bg-[#030305] py-16 sm:py-24 border-t border-white/[0.08] overflow-hidden tai-container-lines"
+      className="relative z-20 bg-transparent py-14 sm:py-20 border-t border-white/[0.08] overflow-hidden tai-container-lines"
     >
-      <RevealBlock className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
-              <span>{isVi ? "TÍN HIỆU THỰC TẾ · CUSTOMERS" : "BUILDER SIGNALS · CUSTOMERS"}</span>
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              {isVi ? "Phản hồi từ kỹ sư & người dùng thực tế" : "Trusted by engineers shipping real systems"}
-            </h2>
-          </div>
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
+        <div className="tai-content-stage lg:ml-auto lg:w-[84%] p-6 sm:p-10 lg:p-12 space-y-8">
+          <RevealBlock>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <h2 className="text-2xl sm:text-3xl font-medium text-[#ededed] tracking-[-0.03em]">
+                  {isVi ? "Phản hồi từ kỹ sư & người dùng thực tế" : "Trusted by engineers shipping real systems"}
+                </h2>
+              </div>
 
           <div className="flex items-center gap-2.5">
             <Link
@@ -113,11 +118,11 @@ export function ReviewMarquee() {
       <SpotlightGroup className="relative h-[285px] sm:h-[295px]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-28 z-10 bg-gradient-to-r from-[#030305] to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-28 z-10 bg-gradient-to-r from-[#030305]/95 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-28 z-10 bg-gradient-to-l from-[#030305] to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-28 z-10 bg-gradient-to-l from-[#030305]/95 to-transparent"
         />
 
         {/* Marquee track (motion) */}
@@ -133,7 +138,12 @@ export function ReviewMarquee() {
             )}
           >
             {duplicated.map((review, idx) => (
-              <ReviewCard key={`${review.id}-${idx}`} review={review} language={language} />
+              <ReviewCard
+                key={`${review.id}-${idx}`}
+                review={review}
+                language={language}
+                indexLabel={`0${(idx % reviews.length) + 1} / 0${reviews.length}`}
+              />
             ))}
           </div>
         </div>
@@ -141,12 +151,19 @@ export function ReviewMarquee() {
         {/* Static vertical stack (reduced-motion) */}
         <div className="review-marquee-static absolute inset-0 overflow-y-auto px-6 sm:px-10 lg:px-14 hidden">
           <div className="flex flex-col gap-4 pb-2">
-            {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} language={language} />
+            {reviews.map((review, idx) => (
+              <ReviewCard
+                key={review.id}
+                review={review}
+                language={language}
+                indexLabel={`0${idx + 1} / 0${reviews.length}`}
+              />
             ))}
           </div>
         </div>
       </SpotlightGroup>
+        </div>
+      </div>
 
       <style>{`
         .review-marquee-track {

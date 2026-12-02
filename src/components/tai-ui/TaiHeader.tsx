@@ -5,12 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
-import { WipeButton } from "./WipeButton";
-import { ButtonTextRoll } from "./ButtonTextRoll";
-import { ArrowRoll } from "./ArrowRoll";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { LanguageTransition } from "./LanguageTransition";
+import { PonytailFlipText } from "./PixelMotion";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
+import { useDialogTrap } from "@/hooks/use-dialog-trap";
 import { useLanguage } from "@/context/LanguageContext";
 import { copy } from "@/data/portfolio";
 
@@ -28,12 +27,15 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
   const t = copy[language];
   const [isContactHidden, setIsContactHidden] = useState(false);
   const [isFooterHidden, setIsFooterHidden] = useState(false);
-  const isHeaderHidden = isContactHidden || isFooterHidden;
+  const [isSweepHidden, setIsSweepHidden] = useState(false);
+  const isHeaderHidden = isContactHidden || isFooterHidden || isSweepHidden;
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthPendingOpen, setIsAuthPendingOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const logoButtonRef = useRef<HTMLButtonElement>(null);
   const headerTransition = prefersReduced
     ? { duration: 0 }
     : { duration: 0.35, ease: LUXURY_EASE };
@@ -85,89 +87,46 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
     return () => observer.disconnect();
   }, []);
 
-  // First-class IntersectionObserver on <footer> sentinel / container beside #contact
+  useDialogTrap(isMobileMenuOpen, mobileMenuRef, () => setIsMobileMenuOpen(false));
+
   useEffect(() => {
-    const footerEl = document.querySelector("footer");
-    if (!footerEl) return;
+    const syncTheme = () => {
+      setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    };
+    syncTheme();
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        const dockHeight = window.innerWidth >= 640 ? 96 : 80;
-        const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 20;
-        const footerCrossed = entry.isIntersecting && (Math.round(entry.boundingClientRect.top) <= dockHeight || isAtBottom);
-        setIsFooterHidden((prev) => (prev !== footerCrossed ? footerCrossed : prev));
-      },
-      {
-        threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
-      }
-    );
+    const onThemeChanged = (e: Event) => {
+      const detail = (e as CustomEvent<{ theme?: "light" | "dark" }>).detail;
+      setTheme(detail?.theme === "light" ? "light" : "dark");
+    };
 
-    observer.observe(footerEl);
-    return () => observer.disconnect();
+    const onSweepState = (e: Event) => {
+      const detail = (e as CustomEvent<{ active?: boolean }>).detail;
+      setIsSweepHidden(Boolean(detail?.active));
+    };
+
+    window.addEventListener("thinkai:theme-changed", onThemeChanged);
+    window.addEventListener("thinkai:theme-sweep-state", onSweepState);
+    return () => {
+      window.removeEventListener("thinkai:theme-changed", onThemeChanged);
+      window.removeEventListener("thinkai:theme-sweep-state", onSweepState);
+    };
   }, []);
 
-  // Focus trap, Esc key & return focus for mobile menu drawer
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      mobileMenuTriggerRef.current = document.activeElement as HTMLButtonElement | null;
-      document.body.style.overflow = "hidden";
-
-      const timer = setTimeout(() => {
-        if (!mobileMenuRef.current) return;
-        const focusable = mobileMenuRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusable.length > 0) {
-          focusable[0].focus();
-        }
-      }, 50);
-
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          setIsMobileMenuOpen(false);
-          return;
-        }
-
-        if (e.key === "Tab") {
-          if (!mobileMenuRef.current) return;
-          const focusable = (
-            Array.from(
-              mobileMenuRef.current.querySelectorAll(
-                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-              )
-            ) as HTMLElement[]
-          ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
-
-          if (focusable.length === 0) return;
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-      };
-
-      window.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.body.style.overflow = "unset";
-        window.removeEventListener("keydown", handleKeyDown);
-        clearTimeout(timer);
-        if (mobileMenuTriggerRef.current) {
-          mobileMenuTriggerRef.current.focus();
-        }
-      };
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [isMobileMenuOpen]);
+  const handleThemeToggle = () => {
+    setIsMobileMenuOpen(false);
+    const nextTheme = theme === "light" ? "dark" : "light";
+    const rect = logoButtonRef.current?.getBoundingClientRect();
+    window.dispatchEvent(
+      new CustomEvent("thinkai:theme-sweep-start", {
+        detail: {
+          targetTheme: nextTheme,
+          logoX: rect ? rect.left + rect.width / 2 : 44,
+          logoY: rect ? rect.top + rect.height / 2 : 34,
+        },
+      })
+    );
+  };
 
   const handleNavClick = (anchorId?: string) => {
     setIsMobileMenuOpen(false);
@@ -197,20 +156,21 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
 
   return (
     <>
-      {/* ─── SCROLL-STATE TOP GRADIENT SCRIM ─── */}
+      {/* ─── TOP HEADER SCRIM (Always protects nav above left-logo waterfall) ─── */}
       <motion.div
+        data-tai-header-scrim=""
         aria-hidden="true"
         initial={false}
         animate={{
-          opacity: isScrolled && !isHeaderHidden ? 1 : 0,
+          opacity: isHeaderHidden ? 0 : isScrolled ? 1 : 0.82,
         }}
         transition={headerTransition}
         className="fixed top-0 inset-x-0 h-20 sm:h-24 z-40 pointer-events-none select-none"
         style={{
-          background: "linear-gradient(to bottom, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.88) 55%, rgba(20, 20, 20, 0) 100%)",
+          background: "linear-gradient(to bottom, rgba(3, 3, 5, 0.94) 0%, rgba(3, 3, 5, 0.72) 55%, rgba(3, 3, 5, 0) 100%)",
         }}
       >
-        <div className="absolute inset-x-0 bottom-0 h-px bg-white/[0.10]" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-white/[0.08]" />
       </motion.div>
 
       <motion.header
@@ -230,94 +190,122 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
         }
         className="fixed top-0 inset-x-0 z-50 bg-transparent px-3.5 sm:px-10 lg:px-12 py-3.5 sm:py-6 flex items-center justify-between pointer-events-none select-none"
       >
-        {/* Left: Pure Floating Logo Icon (Authentic Studio Style) */}
-        <button
-          type="button"
-          onClick={handleLogoClick}
-          className={`group cursor-pointer flex items-center justify-center sm:justify-self-start p-1 select-none transition-transform hover:scale-105 active:scale-95 ${
+        {/* Left: Pure Floating Logo Icon + Theme Sweep Switch */}
+        <div
+          className={`flex items-center gap-2 sm:gap-2.5 sm:justify-self-start ${
             isHeaderHidden && !isMobileMenuOpen ? "pointer-events-none" : "pointer-events-auto"
           }`}
-          aria-label="ThinkAI Studio"
         >
-          <div className="relative w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
-            <Image
-              src="/images/thinkai_studio_logo_opt.png"
-              alt="ThinkAI Studio"
-              fill
-              sizes="28px"
-              className="object-contain"
-              priority
-              fetchPriority="high"
-              unoptimized
-            />
-          </div>
-        </button>
+          <button
+            ref={logoButtonRef}
+            type="button"
+            onClick={handleLogoClick}
+            className="group cursor-pointer flex items-center justify-center p-1 select-none transition-transform hover:scale-105 active:scale-95"
+            aria-label="ThinkAI Studio"
+          >
+            <div className="relative w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+              <Image
+                src="/images/thinkai_studio_logo_opt.png"
+                alt="ThinkAI Studio"
+                fill
+                sizes="28px"
+                data-tai-logo="true"
+                className="object-contain"
+                priority
+                fetchPriority="high"
+                unoptimized
+              />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-testid="theme-toggle-button"
+            onClick={handleThemeToggle}
+            disabled={isSweepHidden}
+            aria-label={
+              theme === "light"
+                ? language === "vi" ? "Chuyển sang Dark Mode" : "Switch to Dark Mode"
+                : language === "vi" ? "Chuyển sang Light Mode" : "Switch to Light Mode"
+            }
+            title={
+              theme === "light"
+                ? language === "vi" ? "Chuyển sang Dark Mode" : "Switch to Dark Mode"
+                : language === "vi" ? "Chuyển sang Light Mode" : "Switch to Light Mode"
+            }
+            className="h-8 w-8 inline-flex items-center justify-center rounded-[10px] bg-[#0d1016]/90 hover:bg-[#151a24] border border-white/[0.12] hover:border-[#38bdf8]/55 text-neutral-300 hover:text-white transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
+          >
+            {theme === "light" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+          </button>
+        </div>
 
         {/* Center: Floating Navigation Links */}
         <nav
+          onMouseLeave={() => setHoveredNav(null)}
           className={`hidden lg:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2 items-center gap-1 ${
             isHeaderHidden ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
-          <WipeButton
+          <button
+            type="button"
             onClick={onOpenAbout}
-            wipeColor="#1e2026"
-            textColor="#ffffff"
-            hoverTextColor="#ffffff"
-            borderColor="transparent"
-            hoverBorderColor="transparent"
-            className="group h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight cursor-pointer select-none bg-transparent border-0 active:scale-[0.96] transition-transform duration-150 leading-none shadow-none"
+            onMouseEnter={() => setHoveredNav("about")}
+            className="relative h-9 inline-flex items-center justify-center px-3 rounded-[10px] text-[13px] font-medium tracking-tight text-neutral-300 hover:text-white transition-colors cursor-pointer select-none"
           >
-            <LanguageTransition langKey={language}>
-              {t.nav.about}
-            </LanguageTransition>
-          </WipeButton>
-          <Link
-            href="/vault"
-            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
-          >
-            Vault
-          </Link>
-          <Link
-            href="/courses"
-            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
-          >
-            Courses
-          </Link>
-          <Link
-            href="/customers"
-            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
-          >
-            Customers
-          </Link>
-          <Link
-            href="/community"
-            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
-          >
-            Community
-          </Link>
-          <Link
-            href="/pricing"
-            className="h-8.5 sm:h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs sm:text-[13px] font-semibold tracking-tight text-neutral-300 hover:text-white transition-colors"
-          >
-            Pricing
-          </Link>
+            {hoveredNav === "about" && (
+              <motion.span
+                layoutId="header-nav-hover-pill"
+                transition={sliderTransition}
+                className="absolute inset-0 rounded-[10px] bg-white/[0.08] border border-white/[0.1]"
+              />
+            )}
+            <span className="relative z-10">
+              <LanguageTransition langKey={language}>
+                <PonytailFlipText text={t.nav.about} />
+              </LanguageTransition>
+            </span>
+          </button>
+          {[
+            { href: "/vault", label: "Vault" },
+            { href: "/courses", label: "Courses" },
+            { href: "/customers", label: "Customers" },
+            { href: "/community", label: "Community" },
+            { href: "/pricing", label: "Pricing" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onMouseEnter={() => setHoveredNav(item.href)}
+              className="relative h-9 inline-flex items-center justify-center px-3 rounded-[10px] text-[13px] font-medium tracking-tight text-neutral-300 hover:text-white transition-colors"
+            >
+              {hoveredNav === item.href && (
+                <motion.span
+                  layoutId="header-nav-hover-pill"
+                  transition={sliderTransition}
+                  className="absolute inset-0 rounded-[10px] bg-white/[0.08] border border-white/[0.1]"
+                />
+              )}
+              <span className="relative z-10">
+                <PonytailFlipText text={item.label} />
+              </span>
+            </Link>
+          ))}
         </nav>
 
-        {/* Right: Language Switcher + Start a project Button + Mobile Close / Menu Toggle */}
+        {/* Right: Uniform h-9 rounded-[10px] Controls */}
         <div
-          className={`flex items-center sm:justify-self-end gap-2 sm:gap-3.5 ${
+          className={`flex items-center sm:justify-self-end gap-2 ${
             isHeaderHidden && !isMobileMenuOpen ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
-          {/* Studio Polished Monolithic Segmented Language Switcher (No '/', No Slop) */}
+          {/* Segmented Language Switcher */}
           <div
             data-testid="language-toggle-button"
             role="group"
             aria-label={t.nav.switchLangAria}
             onClick={toggleLanguage}
             title={t.nav.switchLangAria}
-            className="group relative h-8 sm:h-8.5 hidden sm:inline-flex items-center p-[3px] rounded-xl bg-[#141414]/90 backdrop-blur-md border border-white/15 hover:border-white/30 transition-colors cursor-pointer select-none shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_4px_16px_rgba(0,0,0,0.6)] active:scale-[0.97]"
+            className="group relative h-9 hidden sm:inline-flex items-center p-[3px] rounded-[10px] bg-[#0d1016]/95 border border-white/[0.12] hover:border-white/[0.24] transition-colors cursor-pointer select-none active:scale-[0.98]"
           >
             <button
               type="button"
@@ -327,16 +315,17 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 else setLanguage("en");
               }}
               data-lang="en"
+              data-tai-lang-active={language === "en" ? "true" : undefined}
               aria-pressed={language === "en"}
               aria-label="EN - Switch to English"
-              className={`relative z-10 h-full w-8 sm:w-9 flex items-center justify-center font-mono text-[11px] sm:text-xs font-bold tracking-wider rounded-xl transition-colors cursor-pointer ${
-                language === "en" ? "text-black font-extrabold" : "text-neutral-400 hover:text-white"
+              className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                language === "en" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
               }`}
             >
               {language === "en" && (
                 <motion.span
                   layoutId="active-header-lang-slider"
-                  className="absolute inset-0 bg-white shadow-sm rounded-xl"
+                  className="absolute inset-0 bg-[#ededed] rounded-[7px]"
                   transition={sliderTransition}
                 />
               )}
@@ -351,16 +340,17 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 else setLanguage("vi");
               }}
               data-lang="vi"
+              data-tai-lang-active={language === "vi" ? "true" : undefined}
               aria-pressed={language === "vi"}
               aria-label="VI - Chuyển sang Tiếng Việt"
-              className={`relative z-10 h-full w-8 sm:w-9 flex items-center justify-center font-mono text-[11px] sm:text-xs font-bold tracking-wider rounded-xl transition-colors cursor-pointer ${
-                language === "vi" ? "text-black font-extrabold" : "text-neutral-400 hover:text-white"
+              className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                language === "vi" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
               }`}
             >
               {language === "vi" && (
                 <motion.span
                   layoutId="active-header-lang-slider"
-                  className="absolute inset-0 bg-white shadow-sm rounded-xl"
+                  className="absolute inset-0 bg-[#ededed] rounded-[7px]"
                   transition={sliderTransition}
                 />
               )}
@@ -371,26 +361,19 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           <button
             type="button"
             onClick={() => setIsAuthPendingOpen(true)}
-            className="hidden sm:inline-flex items-center justify-center h-8.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-200 hover:text-white transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 rounded-[10px] bg-[#0d1016]/95 hover:bg-[#151a24] border border-white/[0.12] hover:border-white/[0.24] text-[13px] font-medium text-neutral-200 hover:text-white transition-[border-color,background-color,color] cursor-pointer active:scale-[0.98]"
           >
-            {language === "vi" ? "Đăng nhập" : "Sign in"}
+            <PonytailFlipText text={language === "vi" ? "Đăng nhập" : "Sign in"} />
           </button>
 
-          <WipeButton
+          <button
+            type="button"
             onClick={onOpenContact}
-            wipeColor="#05070a"
-            textColor="#05070a"
-            hoverTextColor="#ffffff"
-            borderColor="#ffffff"
-            hoverBorderColor="rgba(255, 255, 255, 0.4)"
-            className="group h-8.5 sm:h-9.5 inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 rounded-xl text-xs sm:text-[13.5px] font-bold cursor-pointer shadow-lg select-none bg-white border border-white active:scale-[0.94] transition-transform duration-150 leading-none shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[10px] bg-[#ededed] hover:bg-white border border-white text-[#030305] text-[13px] font-semibold tracking-tight transition-[transform,background-color] cursor-pointer active:scale-[0.98] shrink-0 select-none"
           >
-            <ButtonTextRoll
-              text={t.hero.primary}
-              className="font-bold text-xs sm:text-[13.5px] tracking-tight leading-none"
-            />
-            <ArrowRoll size="sm" />
-          </WipeButton>
+            <PonytailFlipText text={t.hero.primary} />
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
 
           {/* Mobile Menu / Close Text Button */}
           <button
@@ -429,7 +412,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             aria-modal="true"
             aria-label="Mobile Navigation"
             data-testid="mobile-nav-drawer"
-            className="fixed top-0 inset-x-0 z-40 bg-[#141414]/98 backdrop-blur-3xl pt-24 pb-4 px-6 border-b border-white/[0.10] shadow-[0_30px_80px_rgba(0,0,0,0.95)] sm:hidden flex flex-col justify-between"
+            className="fixed top-0 inset-x-0 z-40 bg-[#090b10]/98 backdrop-blur-3xl pt-24 pb-4 px-6 border-b border-white/[0.08] shadow-[0_30px_80px_rgba(0,0,0,0.95)] sm:hidden flex flex-col justify-between"
           >
             {/* Big Bold Vertical Links - Stable direct rendering without stuck variant trap */}
             <div className="flex flex-col gap-3 text-3xl font-bold tracking-tight text-white pt-1">
@@ -461,7 +444,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                       setIsMobileMenuOpen(false);
                       item.action();
                     }}
-                    className="text-left text-white hover:text-neutral-300 active:scale-[0.98] transition-all cursor-pointer font-bold select-none"
+                    className="text-left text-white hover:text-neutral-300 active:scale-[0.98] transition-[transform,opacity,border-color,background-color,color] cursor-pointer font-bold select-none"
                   >
                     {item.label}
                   </button>
@@ -528,7 +511,8 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
               <a
                 href="https://hostdeck.thinkai.id.vn"
                 target="_blank"
-                className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-between gap-3 group hover:bg-white/[0.08] transition-all"
+                rel="noopener noreferrer"
+                className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-between gap-3 group hover:bg-white/[0.08] transition-[transform,opacity,border-color,background-color,color]"
               >
                 <div className="flex items-center gap-3 overflow-hidden">
                   <div className="relative w-12 h-10 rounded-xl overflow-hidden border border-white/10 shrink-0 bg-[#161619]">
@@ -545,7 +529,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                       {language === "vi" ? "HostDeck đang hoạt động — Bare-Metal CLI" : "HostDeck is live — Bare-Metal CLI"}
                     </div>
                     <div className="text-[10px] font-mono text-neutral-400">
-                      {language === "vi" ? "THÁNG 8, 2026" : "AUGUST 2026"}
+                      LIVE · BARE-METAL CLI
                     </div>
                   </div>
                 </div>

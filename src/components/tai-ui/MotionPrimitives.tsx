@@ -10,6 +10,7 @@ interface RevealBlockProps {
   className?: string;
   delay?: number;
   y?: number;
+  amount?: number;
 }
 
 export function RevealBlock({
@@ -17,6 +18,7 @@ export function RevealBlock({
   className = "",
   delay = 0,
   y = 20,
+  amount = 0.12,
 }: RevealBlockProps) {
   const prefersReduced = useReducedMotion();
 
@@ -28,7 +30,7 @@ export function RevealBlock({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount }}
       transition={{ duration: 0.55, delay, ease: STUDIO_EASE }}
       className={className}
     >
@@ -40,9 +42,11 @@ export function RevealBlock({
 export function StaggerContainer({
   children,
   className = "",
+  staggerDelay = 0.07,
 }: {
   children: React.ReactNode;
   className?: string;
+  staggerDelay?: number;
 }) {
   const prefersReduced = useReducedMotion();
 
@@ -59,7 +63,7 @@ export function StaggerContainer({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.08,
+            staggerChildren: staggerDelay,
           },
         },
       }}
@@ -93,8 +97,7 @@ export function StaggerCard({
           transition: { duration: 0.48, ease: STUDIO_EASE },
         },
       }}
-      whileHover={{ y: -3, transition: { duration: 0.2, ease: STUDIO_EASE } }}
-      whileTap={{ scale: 0.99 }}
+      whileTap={{ scale: 0.995 }}
       className={className}
     >
       {children}

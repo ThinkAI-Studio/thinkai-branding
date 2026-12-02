@@ -6,7 +6,7 @@ import { projects, copy } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 import { TaiHeader } from "@/components/tai-ui/TaiHeader";
 import { HeroSection } from "@/components/tai-ui/HeroSection";
-import { EcosystemTicker } from "@/components/platform/EcosystemTicker";
+import { UnifiedOceanWaterfallCanvas } from "@/components/tai-ui/UnifiedOceanWaterfallCanvas";
 import {
   HomeCoursesPreview,
   HomeVaultPreview,
@@ -24,12 +24,14 @@ import { AboutDrawer } from "@/components/tai-ui/AboutDrawer";
 import { ContactModal } from "@/components/tai-ui/ContactModal";
 import { SmoothScroll } from "@/components/tai-ui/SmoothScroll";
 import { LanguageTransition } from "@/components/tai-ui/LanguageTransition";
+import { PonytailFlipText } from "@/components/tai-ui/PixelMotion";
 import { PagePreloader } from "@/components/tai-ui/PagePreloader";
 import { StudioFooter } from "@/components/tai-ui/StudioFooter";
 import { ReviewMarquee } from "@/components/tai-ui/ReviewMarquee";
 import { StickyMobileCTA } from "@/components/tai-ui/StickyMobileCTA";
 import { FaqSection } from "@/components/tai-ui/FaqSection";
-import "./studio.css";
+import { ScheduleCalendarSection } from "@/components/tai-ui/ScheduleCalendarSection";
+import { SiteAnnouncementBar } from "@/components/tai-ui/SiteAnnouncementBar";
 
 export default function PortfolioPage() {
   const { language } = useLanguage();
@@ -42,7 +44,8 @@ export default function PortfolioPage() {
   }, []);
 
   return (
-    <div className="tai-studio-root selection:bg-white selection:text-black relative min-h-screen">
+    <div className="tai-studio-root bg-[#010103] selection:bg-white selection:text-black relative min-h-screen">
+      <UnifiedOceanWaterfallCanvas variant="home" />
       <PagePreloader />
       <a
         href="#main-content"
@@ -58,116 +61,105 @@ export default function PortfolioPage() {
         onOpenContact={() => setIsContactOpen(true)}
       />
 
-      <main id="main-content" tabIndex={-1} className="outline-none">
-      {/* ─── 02. HERO SECTION (Interactive 3D Ocean + Asymmetric Holodex) ─── */}
+      <SiteAnnouncementBar />
+
+      <main id="main-content" tabIndex={-1} className="relative z-10 outline-none">
+      {/* ─── 02. HERO SECTION (Orbital CALIPSO + Asymmetric Quick-Dock) ─── */}
       <HeroSection onOpenContact={() => setIsContactOpen(true)} />
 
-      {/* ─── 03. ECOSYSTEM TICKER (Verified Stack Strip) ─── */}
-      <EcosystemTicker />
-
-      {/* ─── 04. COURSES & VAULT PREVIEWS (Skeleton-First Platform) ─── */}
-      <HomeCoursesPreview />
-      <HomeVaultPreview />
-
-      {/* ─── 05. THINKAI INTERACTIVE TERMINAL ─── */}
-      <ThinkAiTerminalPreview />
-
-      {/* ─── 06. PRODUCT SHOWCASE (Progressive Disclosure Split Grid) ─── */}
-      <section id="products" className="relative z-20 bg-[#030305] py-24 sm:py-32 border-t border-white/[0.08] tai-container-lines">
+      {/* ─── 03. PRODUCT SHOWCASE (Compact 2×2 Editorial Grid) ─── */}
+      <section id="products" className="relative z-20 bg-transparent py-12 sm:py-16 border-t border-white/[0.08] tai-container-lines">
         <span id="work" className="sr-only" />
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-            {/* Left 2 Cols: Sticky Section Label */}
-            <div className="lg:col-span-2 lg:sticky lg:top-24">
+          <div className="tai-content-stage lg:ml-auto lg:w-[84%] p-6 sm:p-10 space-y-6">
+            {/* Compact Header Bar */}
+            <RevealBlock className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5 border-b border-white/[0.08]">
               <div className="text-sm sm:text-base font-bold text-neutral-200">
                 <LanguageTransition langKey={language} as="span">
                   {t.work.sectionLabel}
                 </LanguageTransition>
               </div>
-              <LanguageTransition langKey={language} as="span" className="block text-xs text-[#A3A3A3] mt-1">
+              <LanguageTransition langKey={language} as="span" className="font-mono text-xs text-neutral-400">
                 {t.work.systemsLive}
               </LanguageTransition>
-            </div>
+            </RevealBlock>
 
-            {/* Right 10 Cols: Asymmetric Split Grid Collection */}
-            <SpotlightGroup className="lg:col-span-10 divide-y divide-dotted divide-white/20">
+            {/* 2×2 Compact Editorial Grid */}
+            <SpotlightGroup className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {projects.map((project, index) => {
                 const indexStr = String(index + 1).padStart(2, "0");
                 const totalStr = String(projects.length).padStart(2, "0");
                 return (
-                  <RevealBlock key={project.id} className="py-14 sm:py-16 first:pt-0 last:pb-0">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                      {/* Column 1 (Span 7): Media Preview */}
-                      <div className="lg:col-span-7">
-                        <ParallaxProductCover
-                          image={project.preview.image}
-                          title={project.content[language].title}
-                          liveUrl={project.liveUrl}
-                          mark={project.mark}
-                          status={project.isArchived ? t.work.statusArchived : t.work.statusLive}
-                          isArchived={project.isArchived}
-                          priority={index === 0}
-                        />
-                      </div>
+                  <RevealBlock
+                    key={project.id}
+                    delay={(index % 2) * 0.08}
+                    className="tai-spotlight-card tai-surface-card rounded-2xl border border-white/[0.08] bg-[#090b10] overflow-hidden flex flex-col"
+                  >
+                    <ParallaxProductCover
+                      image={project.preview.image}
+                      title={project.content[language].title}
+                      liveUrl={project.liveUrl}
+                      mark={project.mark}
+                      status={project.isArchived ? t.work.statusArchived : t.work.statusLive}
+                      isArchived={project.isArchived}
+                      priority={index === 0}
+                    />
 
-                      {/* Column 2 (Span 5): Editorial SoraLabs Studio Style */}
-                      <div className="lg:col-span-5 space-y-6">
-                        {/* Micro-tag & Verified Metric */}
+                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                      <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium tai-tabular">
-                            {indexStr} / {totalStr} · {project.mark}
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-white/[0.07] text-white border border-white/[0.12] font-mono text-[11px] tai-tabular">
+                            {indexStr}/{totalStr} · {project.mark}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#2985b8]/10 border border-[#38bdf8]/25 font-mono text-[11px] text-[#7dd3fc] tai-tabular">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#2985b8]/10 border border-[#38bdf8]/25 font-mono text-[11px] text-[#7dd3fc] tai-tabular">
                             <span className="font-bold text-white">{project.metric.value}</span>
                             <span>{project.metric.label[language]}</span>
                           </span>
                           {project.isArchived && (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-medium font-mono">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[11px] font-mono">
                               {project.statusLabel ? project.statusLabel[language] : (language === "vi" ? "Đã lưu trữ" : "Archived")}
                             </span>
                           )}
                         </div>
 
-                        {/* Title & Category Eyebrow */}
-                        <LanguageTransition langKey={language} className="space-y-2">
-                          <h3 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+                        <LanguageTransition langKey={language} className="space-y-1">
+                          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                             {project.content[language].title}
                           </h3>
-                          <p className="text-xs sm:text-sm text-neutral-400 font-medium">
+                          <p className="text-xs text-neutral-400 font-medium">
                             {project.content[language].category}
                           </p>
                         </LanguageTransition>
 
-                        {/* Punchy 2-line Value Proposition Summary */}
-                        <LanguageTransition langKey={language} as="p" className="text-neutral-200 text-sm sm:text-base leading-relaxed">
+                        <LanguageTransition langKey={language} as="p" className="text-neutral-300 text-xs sm:text-sm leading-relaxed line-clamp-2">
                           {project.content[language].summary}
                         </LanguageTransition>
+                      </div>
 
-                        {/* Tech Chips */}
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {project.stack.slice(0, 5).map((item) => (
+                      <div className="space-y-3 pt-1">
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.stack.slice(0, 3).map((item) => (
                             <span
                               key={item}
-                              className="px-2.5 py-1 rounded-xl text-xs bg-[#141418] text-neutral-200 border border-white/15 hover:border-white/30 transition-colors"
+                              className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-[#08090c] text-neutral-300 border border-white/[0.08]"
                             >
                               {item}
                             </span>
                           ))}
                         </div>
 
-                        {/* Action Row */}
-                        <div className="flex flex-wrap items-center gap-4 pt-2">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.06]">
                           <WipeButton
                             as="a"
                             href={`/products/${project.id}`}
                             wipeColor="#ffffff"
                             textColor="#ffffff"
                             hoverTextColor="#05070a"
-                            borderColor="rgba(255, 255, 255, 0.25)"
+                            borderColor="rgba(255, 255, 255, 0.2)"
                             hoverBorderColor="#ffffff"
-                            className="px-5 py-2.5 rounded-xl bg-white/10 text-xs font-semibold shadow-md"
+                            className="px-4 py-2 rounded-[10px] bg-white/[0.07] text-xs font-semibold"
                           >
-                            <span>{t.work.exploreCaseStudy}</span>
+                            <PonytailFlipText text={t.work.exploreCaseStudy} />
                             <ArrowUpRight className="w-3.5 h-3.5" />
                           </WipeButton>
 
@@ -176,10 +168,10 @@ export default function PortfolioPage() {
                               href={project.liveUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white transition-colors px-2 py-1"
+                              className="group/live inline-flex items-center gap-1 text-xs font-mono text-neutral-400 hover:text-white transition-colors"
                             >
                               <span>{project.isArchived ? t.work.viewArchive : t.work.visitLive}</span>
-                              <ArrowUpRight className="w-3.5 h-3.5" />
+                              <ArrowUpRight className="w-3.5 h-3.5 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5 transition-transform" />
                             </a>
                           )}
                         </div>
@@ -193,22 +185,28 @@ export default function PortfolioPage() {
         </div>
       </section>
 
-      {/* ─── 05. REVIEWS MARQUEE (below Products, above Tech Skills) ─── */}
-      <ReviewMarquee />
+      {/* ─── 05. VAULT & CLI WORKBENCH (Left -> Right Cantilevered) ─── */}
+      <HomeVaultPreview />
+      <ThinkAiTerminalPreview />
 
-      {/* ─── 08. SKILLS SECTION (12 Individual Skill Cards with Scroll Stagger) ─── */}
+      {/* ─── 06. SKILLS SECTION (Terrace C: Left-Cantilevered) ─── */}
       <SkillsGrid />
 
-      {/* ─── 09. MEMBERSHIP PRICING SKELETON ─── */}
+      {/* ─── 07. COURSES & MEMBERSHIP INDEX (Right -> Left Cantilevered) ─── */}
+      <HomeCoursesPreview />
       <HomePricingSection />
 
-      {/* ─── 09.5. FREQUENTLY ASKED QUESTIONS ─── */}
+      {/* ─── 08. REVIEWS & FAQ (Right -> Left Cantilevered) ─── */}
+      <ReviewMarquee />
       <FaqSection />
 
-      {/* ─── 10. CALL TO ACTION CLOSURE (Ocean Horizon Beacon) ─── */}
+      {/* ─── 09. LIVE SCHEDULE & BOOKING CALENDAR ─── */}
+      <ScheduleCalendarSection />
+
+      {/* ─── 10. CALL TO ACTION CLOSURE (Terrace E: Right-Cantilevered + 3D Monolith) ─── */}
       <ShipClosureSection onOpenContact={() => setIsContactOpen(true)} />
 
-      {/* ─── 08. STUDIO FOOTER (4-Layer Engraved + Venice Ocean WebGL Band + OceanStirZone) ─── */}
+      {/* ─── 08. STUDIO FOOTER (Monochrome Topographic Specimen + Strike Zone) ─── */}
       <StudioFooter
         onOpenAbout={() => setIsAboutOpen(true)}
         onOpenContact={() => setIsContactOpen(true)}

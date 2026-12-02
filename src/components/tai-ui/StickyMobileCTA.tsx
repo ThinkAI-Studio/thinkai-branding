@@ -52,7 +52,7 @@ export function StickyMobileCTA({ isContactOpen, onOpenContact }: StickyMobileCT
     <div
       aria-hidden={!visible}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 md:hidden pointer-events-none transition-all duration-300",
+        "fixed inset-x-0 bottom-0 z-40 md:hidden pointer-events-none transition-[transform,opacity,border-color,background-color,color] duration-300",
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
       )}
       style={{ paddingBottom: "max(0px, env(safe-area-inset-bottom))" }}

@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
-import { ThemeProvider } from "@/context/ThemeContext";
+import { ThemeSweepOverlay } from "@/components/tai-ui/ThemeSweepOverlay";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 
 const geistSans = Geist({
@@ -81,11 +81,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-theme="dark"
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var r=document.documentElement;var saved=localStorage.getItem("thinkai_theme");r.dataset.theme=saved==="light"?"light":"dark";var seen=sessionStorage.getItem("thinkai_preloader_seen")==="true";var red=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var bot=Boolean(navigator.webdriver)||/Chrome-Lighthouse|PTST|Headless/i.test(navigator.userAgent);var home=window.location.pathname==="/";r.dataset.preload=(home&&!seen&&!red&&!bot)?"active":"done";}catch(e){document.documentElement.dataset.preload="done";}})();`,
+          }}
+        />
+      </head>
       <body>
         <div className="tai-grain-overlay" aria-hidden="true" />
-        <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
-        </ThemeProvider>
+        <LanguageProvider>
+          <ThemeSweepOverlay />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

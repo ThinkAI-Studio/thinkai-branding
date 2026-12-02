@@ -6,8 +6,8 @@ import Link from "next/link";
 import { Github, Linkedin, Mail, Twitter } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { profile, copy } from "@/data/portfolio";
-import { ThreeHalftoneCanvas } from "@/components/tai-ui/ThreeHalftoneCanvas";
 import { OceanStirZone } from "@/components/tai-ui/OceanStirZone";
+import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import {
   OpenAiIcon,
   GeminiIcon,
@@ -22,11 +22,10 @@ interface StudioFooterProps {
 }
 
 /**
- * 4-Layer DesignCode-inspired FooterEngravedTerrain architecture:
- * Layer 1: Deep Obsidian #030304 base + 1px architectural hairline
- * Layer 2: 4-column Platform Sitemap (above rising ocean band)
- * Layer 3: Lazy-loaded ThreeHalftoneCanvas ("footer-band") with top-down obsidian fade mask
- * Layer 4: Embedded OceanStirZone ("Hold to stir currents") + subtle matte micro-grain
+ * Unified Ground-Zero Footer Stage:
+ * Single continuous <footer> over the burning mountain terrain & orbital strike canvas,
+ * using a top-down dark-sky atmospheric scrim so the 4-column sitemap floats legibly
+ * above the mountain ridge fire without hard container splits.
  */
 export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) {
   const { language } = useLanguage();
@@ -42,10 +41,10 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
   ];
 
   return (
-    <footer className="relative z-20 w-full bg-[#030304] text-[#eceae4] border-t border-white/[0.08] overflow-hidden select-none tai-container-lines">
-      {/* Upper Content Grid (z-20 above rising WebGL ocean band) */}
-      <div className="relative z-20 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-16 sm:pt-20 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+    <footer className="relative z-20 w-full bg-transparent text-[#eceae4] border-t border-white/[0.08] overflow-hidden select-none tai-container-lines cursor-crosshair">
+      {/* Unified open-sky sitemap directly above the 3D DesignCode alpine massif (zero seam) */}
+      <div className="relative z-20 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-16 sm:pt-20 pb-4">
+        <RevealBlock className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
           {/* Brand Column (Span 4) */}
           <div className="lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3">
@@ -55,6 +54,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   alt="ThinkAI Studio"
                   fill
                   sizes="32px"
+                  data-tai-logo="true"
                   className="object-contain"
                 />
               </div>
@@ -77,7 +77,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub"
-                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#38bdf8]/60 hover:bg-white/[0.08] hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-[transform,border-color,background-color,color] duration-200"
                 >
                   <Github className="w-3.5 h-3.5" />
                 </a>
@@ -86,14 +86,14 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
-                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#38bdf8]/60 hover:bg-white/[0.08] hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-[transform,border-color,background-color,color] duration-200"
                 >
                   <Linkedin className="w-3.5 h-3.5" />
                 </a>
                 <a
                   href={`mailto:${profile.email}`}
                   aria-label="Email"
-                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#38bdf8]/60 hover:bg-white/[0.08] hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-[transform,border-color,background-color,color] duration-200"
                 >
                   <Mail className="w-3.5 h-3.5" />
                 </a>
@@ -102,7 +102,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   target="_blank"
                   rel="noreferrer"
                   aria-label="X"
-                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#38bdf8]/60 hover:bg-white/[0.08] hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-[transform,border-color,background-color,color] duration-200"
                 >
                   <Twitter className="w-3.5 h-3.5" />
                 </a>
@@ -124,7 +124,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                         window.open(platform.url, "_blank", "noopener,noreferrer");
                       }}
                       aria-label={`Ask ${platform.name} about ThinkAI`}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#2985b8] transition-colors cursor-pointer"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] text-neutral-300 hover:text-white hover:border-[#38bdf8]/60 hover:bg-white/[0.08] hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-[transform,border-color,background-color,color] duration-200 cursor-pointer"
                     >
                       <IconComponent className="w-3.5 h-3.5" />
                     </button>
@@ -269,31 +269,11 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
               </ul>
             </div>
           </div>
-        </div>
+        </RevealBlock>
       </div>
 
-      {/* Bottom Rising Venice Ocean WebGL Band (DesignCode FooterEngravedTerrain Style) */}
-      <div className="relative w-full h-[280px] sm:h-[340px] flex flex-col justify-end overflow-hidden cursor-crosshair">
-        <div className="pointer-events-none relative z-30 flex justify-center pb-2">
-          <span className="px-3 py-1 rounded-full bg-[#030305]/70 border border-white/[0.08] backdrop-blur-md font-mono text-[10px] uppercase tracking-[0.16em] text-[#7dd3fc]/90">
-            {isVi ? "DI CHUỘT HOẶC BẤM ĐỂ TẠO SÓNG BIỂN" : "MOVE OR CLICK OCEAN · HOLD TO STIR"}
-          </span>
-        </div>
-        {/* Top-down obsidian mask so ocean caustics emerge smoothly from #030304 */}
-        <div
-          className="absolute inset-0 z-10"
-          style={{
-            WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 32%, #000 100%)",
-            maskImage: "linear-gradient(180deg, transparent 0%, #000 32%, #000 100%)",
-          }}
-        >
-          <ThreeHalftoneCanvas mode="footer-band" />
-        </div>
-
-        {/* Interactive Stir Bar Floating Over Ocean */}
-        <div className="relative z-30">
-          <OceanStirZone />
-        </div>
+      <div className="relative z-30">
+        <OceanStirZone />
       </div>
     </footer>
   );

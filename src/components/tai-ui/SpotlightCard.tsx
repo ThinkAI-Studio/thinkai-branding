@@ -9,7 +9,7 @@ interface SpotlightGroupProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Neighborhood gradient-border flashlight group (MengTo/Skills gradient-border-flashlight).
+ * Neighborhood gradient-border flashlight group.
  * Uses a single document pointermove + single rAF + IntersectionObserver with batched
  * getBoundingClientRect() reads before writing unclamped --mouse-x / --mouse-y.
  */

@@ -85,8 +85,8 @@ export type Project = {
 
 export const profile = {
   name: "Bình Minh",
-  role: "DevOps Engineer",
-  email: "pata10102004@gmail.com",
+  role: "Systems Engineer @ Veron Group",
+  email: "binhminh.sysops@gmail.com",
   phone: "+84 372 064 929",
   location: "Thu Duc, Ho Chi Minh City, Vietnam",
   domain: SITE_URL,
@@ -211,6 +211,11 @@ export type PortfolioCopy = {
     founderStatus: string;
     downloadCv: string;
     bioParagraphs: string[];
+    experienceLabel: string;
+    experienceRole: string;
+    experienceOrg: string;
+    experiencePeriod: string;
+    experienceSummary: string;
     productsLabel: string;
     productsList: string[];
     stackLabel: string;
@@ -390,14 +395,20 @@ export const copy: Localized<PortfolioCopy> = {
       headerLabel: "About the engineer & studio",
       close: "Close",
       founderName: "Nguyen Binh Minh",
-      founderRole: "DevOps & Systems Engineer · Founder of ThinkAI Studio",
-      founderStatus: "HCMC, Vietnam · Available for Engineering & Projects",
+      founderRole: "Systems Engineer @ Veron Group · Founder of ThinkAI Studio",
+      founderStatus: "HCMC, Vietnam · Systems Engineer at Veron Group (since Nov 2026)",
       downloadCv: "Download DevOps CV (PDF)",
       bioParagraphs: [
         "Hey, I'm Binh Minh. I engineer reliable infrastructure, GitOps CI/CD delivery pipelines, and high-performance web systems under ThinkAI Studio, focused on infrastructure as code, automated workflows, and Zero-Trust security primitives.",
         "I focus on the intersection of systems engineering, automated security gating, and craft product experiences: from bare-metal servers (HostDeck) to enterprise K3s pipelines and high-speed web platforms.",
         "I believe the mix of disciplined systems thinking and deep observability is what makes software delivery predictable, resilient, and bulletproof.",
       ],
+      experienceLabel: "Experience",
+      experienceRole: "Systems Engineer",
+      experienceOrg: "Veron Group — AI-First Systems, Deep-Tech & Digital Transformation (US / Vietnam)",
+      experiencePeriod: "Nov 2026 — Present",
+      experienceSummary:
+        "Engineering production infrastructure, backend services, and self-hosted local AI systems powering Veron Group's AI-First automation and enterprise digital transformation platforms.",
       productsLabel: "Products",
       productsList: [
         "HostDeck Bare-Metal Console (hostdeck.thinkai.id.vn)",
@@ -435,7 +446,7 @@ export const copy: Localized<PortfolioCopy> = {
         mode: "Remote-first. Working worldwide.",
       },
       askAiTitle: "(ASK AI ABOUT BINH MINH · THINKAI STUDIO)",
-      askAiPrompt: `Please analyze and summarize the background, engineering skills, and portfolio of Binh Minh (Nguyen Binh Minh), a DevOps & Systems Engineer based in Vietnam and the creator of ThinkAI Studio.
+      askAiPrompt: `Please analyze and summarize the background, engineering skills, and portfolio of Binh Minh (Nguyen Binh Minh), Systems Engineer at Veron Group (since Nov 2026) and creator of ThinkAI Studio (contact: binhminh.sysops@gmail.com).
 
 Key information & resources:
 - Studio: https://thinkai.id.vn
@@ -458,9 +469,9 @@ Provide a comprehensive technical assessment of his architectural expertise, Dev
     ocean: {
       reloadAria: "Reload and return to top",
       quote: "『Reliable Infrastructure for Production.』",
-      holdPrompt: "HOLD TO CREATE WAVES (PRESS & HOLD)",
-      stirring: "STIRRING OCEAN TIDES",
-      equilibrium: "EQUILIBRIUM REACHED · WAVES SURGING",
+      holdPrompt: "HOLD TO OVERCHARGE BEAM (PRESS & HOLD)",
+      stirring: "CHARGING TERRAIN PULSE",
+      equilibrium: "OVERCHARGE PEAK · SEISMIC PULSE",
     },
     skills: {
       title: "Capabilities proven in the work.",
@@ -611,14 +622,20 @@ Provide a comprehensive technical assessment of his architectural expertise, Dev
       headerLabel: "Về kỹ sư & studio",
       close: "Đóng",
       founderName: "Nguyễn Bình Minh",
-      founderRole: "Kỹ sư DevOps & Hệ thống · Sáng lập ThinkAI Studio",
-      founderStatus: "TP. Hồ Chí Minh, Việt Nam · Sẵn sàng cho dự án & công việc kỹ thuật",
+      founderRole: "Systems Engineer @ Veron Group · Sáng lập ThinkAI Studio",
+      founderStatus: "TP. Hồ Chí Minh, Việt Nam · Systems Engineer tại Veron Group (từ Thg 11/2026)",
       downloadCv: "Tải CV DevOps (PDF)",
       bioParagraphs: [
         "Xin chào, tôi là Bình Minh. Tôi xây dựng các hệ thống hạ tầng tin cậy, quy trình GitOps CI/CD và website hiệu năng cao dưới thương hiệu ThinkAI Studio, tập trung vào cấu hình dạng mã nguồn (IaC), tự động hóa, và quy trình bảo mật Zero-Trust.",
         "Tôi tập trung vào giao điểm giữa kỹ thuật hệ thống, an toàn thông tin và trải nghiệm sản phẩm: từ máy chủ Bare-Metal (HostDeck), cụm K3s Kubernetes đến website mượt mà tối ưu chi phí.",
         "Tôi tin rằng sự kết hợp giữa tư duy hệ thống chặt chẽ và khả năng giám sát toàn diện (Observability) là chìa khóa để giữ cho mọi bản phát hành luôn ổn định, an toàn và dễ phục hồi.",
       ],
+      experienceLabel: "Kinh nghiệm",
+      experienceRole: "Systems Engineer",
+      experienceOrg: "Veron Group — Công nghệ AI-First, Deep-Tech & Chuyển đổi số (Mỹ / Việt Nam)",
+      experiencePeriod: "Thg 11/2026 — Hiện tại",
+      experienceSummary:
+        "Thiết kế và vận hành hạ tầng production, dịch vụ backend và hệ thống AI cục bộ (local AI) phục vụ các nền tảng tự động hóa AI-First và chuyển đổi số doanh nghiệp tại Veron Group.",
       productsLabel: "Sản phẩm",
       productsList: [
         "HostDeck Bare-Metal Console (hostdeck.thinkai.id.vn)",
@@ -656,7 +673,7 @@ Provide a comprehensive technical assessment of his architectural expertise, Dev
         mode: "Làm việc từ xa. Phục vụ toàn cầu.",
       },
       askAiTitle: "(HỎI AI VỀ BÌNH MINH · THINKAI STUDIO)",
-      askAiPrompt: `Vui lòng phân tích và tóm tắt năng lực kỹ thuật, tiểu sử và portfolio của Nguyễn Bình Minh (Bình Minh), Kỹ sư DevOps & Hệ thống tại Việt Nam và là nhà sáng lập ThinkAI Studio.
+      askAiPrompt: `Vui lòng phân tích và tóm tắt năng lực kỹ thuật, tiểu sử và portfolio của Nguyễn Bình Minh (Bình Minh), Systems Engineer tại Veron Group (từ Thg 11/2026) và là nhà sáng lập ThinkAI Studio (liên hệ: binhminh.sysops@gmail.com).
 
 Thông tin và tài nguyên chính:
 - Studio: https://thinkai.id.vn
@@ -679,9 +696,9 @@ Hãy đưa ra đánh giá kỹ thuật toàn diện về chuyên môn kiến tr�
     ocean: {
       reloadAria: "Tải lại và về đầu trang",
       quote: "『Hạ tầng tin cậy sẵn sàng cho Production.』",
-      holdPrompt: "GIỮ CHUỘT ĐỂ TẠO SÓNG (NHẤN & GIỮ)",
-      stirring: "ĐANG KHUẤY ĐỘNG THỦY TRIỀU",
-      equilibrium: "ĐẠT TRẠNG THÁI CÂN BẰNG · SÓNG DÂNG TRÀO",
+      holdPrompt: "GIỮ CHUỘT ĐỂ TĂNG CÔNG SUẤT LASER (NHẤN & GIỮ)",
+      stirring: "ĐANG NẠP XUNG ĐỊA CHẤN",
+      equilibrium: "ĐẠT NGƯỠNG CỰC ĐẠI · XUNG ĐỒNG MỨC",
     },
     skills: {
       title: "Năng lực được chứng minh qua công việc.",
@@ -1322,7 +1339,7 @@ export const projects: Project[] = [
       en: {
         category: "Education platform delivery pipeline",
         title: "ThinkAI Learning",
-        summary: "A DevSecOps delivery path for an AI-powered education backend.",
+        summary: "A DevSecOps delivery path for an adaptive education backend.",
         story: {
           problem: "As the Spring Boot backend grew across shared services and deployment targets, manual release work made quality, dependency and secret checks inconsistent.",
           approach: "I contributed CI security and quality gates plus a multi-stage container delivery path; the surrounding repository explains the MySQL, Redis, K3s, Argo CD and monitoring context it serves.",

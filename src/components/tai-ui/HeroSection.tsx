@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Waves, Layers, Terminal, CreditCard, Sparkles } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { MaskedTextReveal } from "@/components/tai-ui/MaskedTextReveal";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { LanguageTransition } from "@/components/tai-ui/LanguageTransition";
-import { HeroOcean3DCanvas } from "@/components/tai-ui/HeroOcean3DCanvas";
+import { PixelCaret, PonytailFlipText } from "@/components/tai-ui/PixelMotion";
 import { WipeButton } from "@/components/tai-ui/WipeButton";
 import { useLanguage } from "@/context/LanguageContext";
 import { copy } from "@/data/portfolio";
@@ -15,64 +14,34 @@ interface HeroSectionProps {
   onOpenContact?: () => void;
 }
 
-const HERO_HOLODEX_ITEMS = [
+const STUDIO_DOCK_ITEMS = [
   {
-    code: "01",
-    tag: "VAULT",
+    num: "01",
     href: "/vault",
-    icon: Layers,
-    en: {
-      title: "Templates & AI Agent Skills",
-      desc: "Production Next.js starter kits, Figma tokens, and portable SKILL.md agent playbooks.",
-    },
-    vi: {
-      title: "Templates & AI Agent Skills",
-      desc: "Starter kit Next.js, Figma tokens và bộ SKILL.md điều phối agent thực chiến.",
-    },
+    en: { title: "Vault", sub: "Templates & SKILL.md" },
+    vi: { title: "Vault", sub: "Templates & SKILL.md" },
   },
   {
-    code: "02",
-    tag: "COURSES",
-    href: "/courses",
-    icon: Sparkles,
-    en: {
-      title: "Systems & Spatial Web Tracks",
-      desc: "Hands-on engineering modules spanning Go, PostgreSQL, K3s, and Three.js shaders.",
-    },
-    vi: {
-      title: "Lộ trình Systems & Spatial Web",
-      desc: "Học phần kỹ thuật thực chiến từ Go, PostgreSQL, K3s đến Three.js shaders.",
-    },
+    num: "02",
+    href: "#courses-preview",
+    en: { title: "Courses", sub: "Systems & Next.js" },
+    vi: { title: "Courses", sub: "Systems & Next.js" },
   },
   {
-    code: "03",
-    tag: "TERMINAL",
+    num: "03",
     href: "#terminal",
-    icon: Terminal,
-    en: {
-      title: "ThinkAI Command Mode",
-      desc: "Inspect architectures, security posture, and live Vault endpoints from the CLI.",
-    },
-    vi: {
-      title: "ThinkAI Command Mode",
-      desc: "Kiểm tra kiến trúc, security posture và endpoint Vault trực tiếp qua CLI.",
-    },
+    en: { title: "CLI", sub: "/v1/diagnostics" },
+    vi: { title: "CLI", sub: "/v1/diagnostics" },
   },
   {
-    code: "04",
-    tag: "PRICING",
-    href: "#pricing-preview",
-    icon: CreditCard,
-    en: {
-      title: "Transparent Membership Tiers",
-      desc: "Monthly, annual, and lifetime platform access backed by Go billing webhooks.",
-    },
-    vi: {
-      title: "Gói Thành Viên Minh Bạch",
-      desc: "Truy cập nền tảng theo tháng, năm hoặc trọn đời kết nối Go billing webhooks.",
-    },
+    num: "04",
+    href: "#skills",
+    en: { title: "Stack", sub: "17 verified tools" },
+    vi: { title: "Stack", sub: "17 công cụ thực chiến" },
   },
-];
+] as const;
+
+const STUDIO_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function HeroSection({ onOpenContact }: HeroSectionProps) {
   const { language } = useLanguage();
@@ -80,199 +49,209 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
   const t = copy[language];
   const prefersReduced = useReducedMotion();
 
-  const [activeCard, setActiveCard] = useState(0);
   const [rippleCount, setRippleCount] = useState(0);
+  const [isOceanPaused, setIsOceanPaused] = useState(false);
+  const [beamState, setBeamState] = useState<"standby" | "charging" | "fired">("standby");
+  const [isRevealed, setIsRevealed] = useState(() => {
+    if (typeof document === "undefined") return true;
+    return document.documentElement.dataset.preload !== "active";
+  });
 
-  const handleNextCard = () => {
-    setActiveCard((prev) => (prev + 1) % HERO_HOLODEX_ITEMS.length);
-  };
+  useEffect(() => {
+    if (prefersReduced) return;
+    const onHandoff = () => setIsRevealed(true);
+    const onBeamState = (e: Event) => {
+      const ce = e as CustomEvent<"standby" | "charging" | "fired">;
+      if (ce.detail) setBeamState(ce.detail);
+    };
+    window.addEventListener("thinkai:intro-handoff", onHandoff);
+    window.addEventListener("thinkai:intro-complete", onHandoff);
+    window.addEventListener("thinkai:beam-state", onBeamState);
+
+    const onHeroRipple = (e: Event) => {
+      const ce = e as CustomEvent<number>;
+      if (typeof ce.detail === "number") {
+        setRippleCount(ce.detail);
+      }
+    };
+    window.addEventListener("thinkai:hero-ripple", onHeroRipple);
+    return () => {
+      window.removeEventListener("thinkai:intro-handoff", onHandoff);
+      window.removeEventListener("thinkai:intro-complete", onHandoff);
+      window.removeEventListener("thinkai:beam-state", onBeamState);
+      window.removeEventListener("thinkai:hero-ripple", onHeroRipple);
+    };
+  }, [prefersReduced]);
+
+  const enterAnim = (delay: number, y = 16) =>
+    prefersReduced
+      ? {}
+      : {
+          initial: { opacity: 0, y },
+          animate: isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y },
+          transition: { duration: 0.56, delay, ease: STUDIO_EASE },
+        };
 
   return (
     <section
       id="top"
-      className="hero-three relative z-10 min-h-[100svh] flex items-center bg-[#030305] overflow-hidden px-6 pt-28 pb-20 sm:pt-32 sm:pb-24 tai-container-lines cursor-crosshair"
+      className="hero-three relative z-10 min-h-[100svh] flex items-center bg-transparent overflow-hidden px-6 pt-28 pb-16 sm:pt-32 sm:pb-20 tai-container-lines cursor-crosshair"
     >
-      <HeroOcean3DCanvas onRipple={setRippleCount} />
-
       <div className="max-w-[1440px] w-full mx-auto sm:px-4 lg:px-8 relative z-20 pointer-events-none">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column (Span 7): Asymmetric DesignCode-Style Copy + CTAs */}
-          <div className="lg:col-span-7 space-y-6 pointer-events-auto text-left">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Link
-                href="/vault"
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.12] backdrop-blur-md transition-colors"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Canyon (Span 4 on desktop): Open window over CALIPSO 3D orbital satellite */}
+          <div className="hidden lg:block lg:col-span-4" aria-hidden="true" />
+
+          {/* Right Cantilevered Hero Editorial Terrace + ThinkAI Quick-Dock (Span 8) */}
+          <div className="lg:col-span-8 space-y-5 pointer-events-auto">
+            <div className="tai-content-stage p-7 sm:p-10 lg:p-12 space-y-6 text-left">
+              <motion.span
+                {...enterAnim(0.0, 10)}
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#7dd3fc]"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse" />
-                <span className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#e8f6ff] uppercase">
-                  {isVi ? "MỚI · THINKAI V2 OCEAN PLATFORM" : "NEW · THINKAI V2 OCEAN PLATFORM"}
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#38bdf8]" />
-              </Link>
-            </div>
+                {isVi ? "STUDIO KỸ THUẬT HỆ THỐNG & AI" : "SYSTEMS & AI ENGINEERING STUDIO"}
+              </motion.span>
 
-            <LanguageTransition langKey={language}>
-              <MaskedTextReveal
-                as="h1"
-                text={t.hero.headline}
-                className="tai-heading-hero text-[#f8fafc] tracking-[-0.03em] text-left"
-              />
-            </LanguageTransition>
-
-            <LanguageTransition
-              langKey={language}
-              as="p"
-              className="max-w-xl text-sm sm:text-base text-neutral-300 leading-relaxed"
-            >
-              {t.hero.statement}
-            </LanguageTransition>
-
-            {/* Primary + Secondary CTAs */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              <WipeButton
-                as="a"
-                href="/vault"
-                wipeColor="#ffffff"
-                textColor="#05070a"
-                hoverTextColor="#05070a"
-                borderColor="#ffffff"
-                hoverBorderColor="#e8f6ff"
-                className="px-5 py-3 rounded-xl bg-white text-xs sm:text-[13px] font-bold shadow-lg"
-              >
-                <span>{isVi ? "Khám phá Vault" : "Explore Vault"}</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </WipeButton>
-
-              <WipeButton
-                onClick={onOpenContact}
-                wipeColor="#162230"
-                textColor="#ffffff"
-                hoverTextColor="#e8f6ff"
-                borderColor="rgba(255, 255, 255, 0.2)"
-                hoverBorderColor="rgba(56, 189, 248, 0.6)"
-                className="px-5 py-3 rounded-xl bg-[#08090c]/80 backdrop-blur-md text-xs sm:text-[13px] font-semibold"
-              >
-                <span>{t.hero.primary}</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </WipeButton>
-            </div>
-
-            {/* Interactive 3D Ocean Telemetry Pill */}
-            <div className="pt-2 flex flex-wrap items-center gap-3 font-mono text-[11px] text-neutral-400">
-              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#08090c]/75 border border-white/[0.08] backdrop-blur-md">
-                <Waves className="w-3.5 h-3.5 text-[#38bdf8]" />
-                <span>
-                  {isVi
-                    ? "BIỂN 3D WEBGL · RÊ CHUỘT HOẶC CLICK ĐỂ TẠO SÓNG"
-                    : "3D WEBGL OCEAN · MOVE OR CLICK ANYWHERE TO RIPPLE"}
-                </span>
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#08090c]/75 border border-white/[0.08] text-[#e8f6ff] tai-tabular">
-                RIPPLES: {String(rippleCount).padStart(2, "0")}
-              </span>
-            </div>
-          </div>
-
-          {/* Right Column (Span 5): Compact 3D Perspective Holodex Stack */}
-          <div className="lg:col-span-5 pointer-events-auto">
-            <div className="max-w-md lg:ml-auto rounded-xl bg-[#08090c]/80 backdrop-blur-xl border border-white/[0.1] p-4 sm:p-5 tai-micro-bevel group space-y-4">
-              {/* Top Holodex Telemetry Bar + GPU Progress Track */}
-              <div className="relative flex items-center justify-between pb-3 border-b border-white/[0.08]">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7dd3fc] font-bold">
-                  {isVi ? "KIẾN TRÚC NỀN TẢNG" : "PLATFORM ARCHITECTURE"}
-                </span>
-                <span className="font-mono text-[10px] text-neutral-400 tai-tabular">
-                  {String(activeCard + 1).padStart(2, "0")} / {String(HERO_HOLODEX_ITEMS.length).padStart(2, "0")}
-                </span>
-                <div className="absolute bottom-0 left-0 h-[2px] w-full bg-white/[0.08] overflow-hidden">
-                  {!prefersReduced && (
-                    <div
-                      key={activeCard}
-                      onAnimationEnd={handleNextCard}
-                      className="h-full w-full bg-[#38bdf8] tai-progress-bar group-hover:[animation-play-state:paused]"
-                    />
+              <LanguageTransition langKey={language}>
+                <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-medium leading-[1.02] tracking-[-0.045em] text-[#ededed]">
+                  {isVi ? (
+                    <>
+                      <motion.span {...enterAnim(0.06, 20)} className="block">Hạ tầng web &amp;</motion.span>
+                      <motion.span {...enterAnim(0.13, 20)} className="block text-[#7dd3fc]">AI cục bộ chuẩn sản xuất</motion.span>
+                      <motion.span {...enterAnim(0.20, 20)} className="block">toàn quyền sở hữu.</motion.span>
+                    </>
+                  ) : (
+                    <>
+                      <motion.span {...enterAnim(0.06, 20)} className="block">Infrastructure-grade</motion.span>
+                      <motion.span {...enterAnim(0.13, 20)} className="block text-[#7dd3fc]">web &amp; local AI</motion.span>
+                      <motion.span {...enterAnim(0.20, 20)} className="block">built to own.</motion.span>
+                    </>
                   )}
-                </div>
-              </div>
+                </h1>
+              </LanguageTransition>
 
-              {/* Holodex 3D Perspective Stack */}
-              <div
-                className="space-y-2"
-                style={{ perspective: prefersReduced ? "none" : "1650px" }}
-                role="tablist"
-                aria-label="Platform Highlights"
-              >
-                {HERO_HOLODEX_ITEMS.map((item, idx) => {
-                  const isActive = idx === activeCard;
-                  const dist = Math.abs(idx - activeCard);
-                  const Icon = item.icon;
-                  const copyItem = isVi ? item.vi : item.en;
+              <motion.div {...enterAnim(0.26, 14)}>
+                <LanguageTransition
+                  langKey={language}
+                  as="p"
+                  className="max-w-xl text-sm sm:text-base text-neutral-300 leading-relaxed"
+                >
+                  {t.hero.statement}
+                </LanguageTransition>
+              </motion.div>
 
-                  return (
-                    <div
-                      key={item.code}
-                      style={
-                        prefersReduced
-                          ? undefined
-                          : {
-                              transform: isActive
-                                ? "translate3d(6px, 0, 0) scale(1)"
-                                : `translate3d(0, 0, ${-dist * 45}px) scale(${Math.max(0.95, 1 - dist * 0.025)})`,
-                              transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
-                            }
-                      }
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setActiveCard(idx)}
-                        className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${
-                          isActive
-                            ? "bg-[#101216] border-[#38bdf8]/45 text-white"
-                            : "bg-white/[0.02] border-white/[0.06] text-neutral-400 hover:text-white hover:border-white/[0.15]"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-[#38bdf8]" : "text-neutral-500"}`} />
-                            <span className="text-xs sm:text-[13px] font-bold truncate">
-                              {copyItem.title}
-                            </span>
-                          </div>
-                          <span className="font-mono text-[10px] text-neutral-500 shrink-0 tai-tabular">
-                            {item.code}
-                          </span>
-                        </div>
+              {/* Primary + Secondary CTAs */}
+              <motion.div {...enterAnim(0.32, 14)} className="flex flex-wrap items-center gap-3.5 pt-1">
+                <WipeButton
+                  onClick={onOpenContact}
+                  wipeColor="#ffffff"
+                  textColor="#05070a"
+                  hoverTextColor="#05070a"
+                  borderColor="#ffffff"
+                  hoverBorderColor="#e8f6ff"
+                  className="px-5 py-3 rounded-xl bg-[#ededed] text-xs sm:text-[13px] font-bold shadow-lg"
+                >
+                  <PonytailFlipText text={t.hero.primary} />
+                  <ArrowUpRight className="w-4 h-4" />
+                </WipeButton>
 
-                        <AnimatePresence initial={false}>
-                          {isActive && (
-                            <motion.div
-                              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={prefersReduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
-                              transition={{ duration: 0.22 }}
-                              className="overflow-hidden"
-                            >
-                              <p className="mt-2 text-xs text-neutral-300 leading-relaxed">
-                                {copyItem.desc}
-                              </p>
-                              <Link
-                                href={item.href}
-                                className="mt-2.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#7dd3fc] hover:text-white transition-colors"
-                              >
-                                <span>{isVi ? `Mở ${item.tag}` : `Open ${item.tag}`}</span>
-                                <ArrowUpRight className="w-3 h-3" />
-                              </Link>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+                <WipeButton
+                  as="a"
+                  href="/vault"
+                  wipeColor="#162230"
+                  textColor="#ededed"
+                  hoverTextColor="#e8f6ff"
+                  borderColor="rgba(255, 255, 255, 0.2)"
+                  hoverBorderColor="rgba(56, 189, 248, 0.6)"
+                  className="px-5 py-3 rounded-xl bg-[#090b10] text-xs sm:text-[13px] font-semibold"
+                >
+                  <PonytailFlipText text={isVi ? "Khám phá Vault" : "Explore Vault"} />
+                  <ArrowUpRight className="w-4 h-4" />
+                </WipeButton>
+              </motion.div>
+
+              {/* Interactive Orbital Beam Telemetry + Pause Toggle */}
+              <motion.div {...enterAnim(0.38, 12)} className="pt-1 flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-neutral-400">
+                <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#090b10] border border-white/[0.08]">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      beamState === "charging"
+                        ? "bg-[#f97316] shadow-[0_0_8px_rgba(249,115,22,0.9)]"
+                        : beamState === "fired"
+                          ? "bg-[#38bdf8] shadow-[0_0_6px_rgba(56,189,248,0.85)]"
+                          : "bg-neutral-500"
+                    }`}
+                  />
+                  <span>
+                    {beamState === "charging"
+                      ? isVi
+                        ? "ĐANG NẠP BEAM VỆ TINH..."
+                        : "CHARGING APERTURE · IGNITING..."
+                      : beamState === "fired"
+                        ? isVi
+                          ? "TIA LASER ĐÃ KHAI HỎA · CLICK ĐỂ XUNG KÍCH"
+                          : "BEAM ACTIVE · MOVE OR CLICK TO STRIKE"
+                        : isVi
+                          ? "VỆ TINH STANDBY · CUỘN ĐỂ KHAI HỎA LASER"
+                          : "ORBITAL STANDBY · SCROLL TO IGNITE BEAM"}
+                  </span>
+                  <PixelCaret className="h-3 w-1.5" />
+                </span>
+
+                <span className="px-2.5 py-1 rounded-lg bg-[#090b10] border border-white/[0.08] text-[#e8f6ff] tai-tabular">
+                  RIPPLES: {String(rippleCount).padStart(2, "0")}
+                </span>
+
+                {!prefersReduced && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsOceanPaused((prev) => {
+                        const next = !prev;
+                        window.dispatchEvent(new CustomEvent("thinkai:motion-pause", { detail: next }));
+                        return next;
+                      });
+                    }}
+                    aria-pressed={isOceanPaused}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#090b10] hover:bg-[#131823] border border-white/[0.1] hover:border-[#38bdf8]/45 text-neutral-300 hover:text-white transition-colors cursor-pointer active:scale-95"
+                  >
+                    {isOceanPaused ? <Play className="w-3 h-3 text-[#4ade80]" /> : <Pause className="w-3 h-3 text-[#38bdf8]" />}
+                    <span>{isOceanPaused ? (isVi ? "Tiếp tục" : "Resume motion") : (isVi ? "Tạm dừng" : "Pause motion")}</span>
+                  </button>
+                )}
+              </motion.div>
             </div>
+
+            {/* ThinkAI 4-Cell Studio Quick-Dock */}
+            <motion.div
+              {...enterAnim(0.42, 16)}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-xl bg-[#050609]/95 border border-white/[0.08] tai-micro-bevel"
+            >
+              {STUDIO_DOCK_ITEMS.map((item, idx) => {
+                const label = isVi ? item.vi : item.en;
+                return (
+                  <Link
+                    key={item.num}
+                    href={item.href}
+                    className={`group rounded-lg p-3.5 transition-[border-color,background-color] border ${
+                      idx === 0
+                        ? "bg-[#161a23] border-[#38bdf8]/35 hover:border-[#38bdf8]/65"
+                        : "bg-[#10131a] border-white/[0.06] hover:border-[#38bdf8]/40 hover:bg-[#141821]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-mono text-[10px]">
+                      <span className={idx === 0 ? "text-[#7dd3fc]" : "text-neutral-500"}>{item.num}</span>
+                      <ArrowUpRight className="w-3 h-3 text-neutral-500 group-hover:text-[#7dd3fc] transition-colors" />
+                    </div>
+                    <div className="mt-1.5 text-sm font-semibold text-[#ededed]">
+                      <PonytailFlipText text={label.title} />
+                    </div>
+                    <div className="mt-0.5 font-mono text-[10px] text-neutral-400 truncate">{label.sub}</div>
+                  </Link>
+                );
+              })}
+            </motion.div>
           </div>
         </div>
       </div>
