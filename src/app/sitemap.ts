@@ -10,6 +10,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
+  const publicRoutes = ["/vault", "/courses", "/pricing", "/customers", "/community", "/affiliates"].map(
+    (route) => ({
+      url: `${SITE_URL}${route}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })
+  );
+
   return [
     {
       url: SITE_URL,
@@ -23,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    ...publicRoutes,
     ...productEntries,
   ];
 }

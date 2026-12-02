@@ -31,6 +31,10 @@ skills-lock.json
 # AI Agent Caches & Metadata (Except .github)
 .agents/
 .claude/
+.codex
+.codex/
+.cursor/
+.gemini/
 .hallmark/
 .omc/
 .omp/
@@ -43,9 +47,29 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# local runtime data
+/data/
+
+# local docs
+/docs/
+
+# local design drafts (Pen.dev)
+/design/
+*.pen
+
+# editor, scratch & backup files
+.vscode/
+.idea/
+*.bak
+*.tmp
+*.swp
+*~
+*.log
 
 # typescript
 *.tsbuildinfo
