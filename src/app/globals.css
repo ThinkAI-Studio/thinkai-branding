@@ -1007,3 +1007,144 @@ html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] [class*="b
 html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] [class*="bg-white/\[0.0"] {
   background-color: rgba(255, 255, 255, 0.07) !important;
 }
+
+/* TAI AI Assistant Floating Widget — High-Contrast Light Mode (WCAG AA/AAA, no blur over WebGL) */
+html[data-theme="light"] [data-tai-assistant-fab="true"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.35) !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24) !important;
+}
+
+html[data-theme="light"] [data-tai-assistant-fab="true"] [data-tai-orb-ring="true"] {
+  border-color: rgba(220, 38, 38, 0.65) !important;
+}
+
+html[data-theme="light"] [data-tai-assistant-fab="true"] [data-tai-orb-glyph="top"] {
+  color: #fca5a5 !important;
+}
+
+html[data-theme="light"] [data-tai-assistant-fab="true"] [data-tai-orb-glyph="bottom"] {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.2) !important;
+}
+
+html[data-theme="light"] [data-tai-assistant-header="true"],
+html[data-theme="light"] [data-tai-assistant="true"] form {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] .text-white,
+html[data-theme="light"] [data-tai-assistant="true"] .text-neutral-100,
+html[data-theme="light"] [data-tai-assistant="true"] .text-neutral-200 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] .text-neutral-400,
+html[data-theme="light"] [data-tai-assistant="true"] .text-neutral-500 {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] .text-sky-300,
+html[data-theme="light"] [data-tai-assistant="true"] .text-sky-200 {
+  color: #b91c1c !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] .bg-\[\#111622\] {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] [data-tai-role="user"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] [data-tai-thinking="true"] {
+  background-color: #fef2f2 !important;
+  border-color: rgba(185, 28, 28, 0.25) !important;
+  color: #991b1b !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] [data-tai-thinking="true"] .bg-sky-400 {
+  background-color: #dc2626 !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] textarea {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] button[type="submit"] {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+/* Claude-style Reasoning Shimmer & Thought Summary Disclosure */
+@keyframes tai-text-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.tai-shimmer-text {
+  background: linear-gradient(90deg, #94a3b8 0%, #e0f2fe 45%, #38bdf8 55%, #94a3b8 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tai-text-shimmer 1.8s linear infinite;
+}
+
+html[data-theme="light"] .tai-shimmer-text {
+  background: linear-gradient(90deg, #475569 0%, #dc2626 50%, #475569 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tai-shimmer-text {
+    animation: none !important;
+    background: none !important;
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] [data-tai-thought-summary="true"] {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] [data-tai-thought-summary="true"]:hover {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] [data-tai-assistant="true"] [data-tai-thought-body="true"],
+html[data-theme="light"] [data-tai-assistant="true"] [data-tai-thinking-detail="true"] {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #334155 !important;
+}
+
+/* About Drawer & /about Alpine Mountain Scrim in Light Mode */
+html[data-theme="light"] [data-about-mountain-scrim="true"] {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 100%
+  ) !important;
+}

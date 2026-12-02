@@ -4,6 +4,7 @@ import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeSweepOverlay } from "@/components/tai-ui/ThemeSweepOverlay";
+import { TaiAssistantWidget } from "@/components/tai-ui/TaiAssistantWidget";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 
 const geistSans = Geist({
@@ -93,6 +94,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <LanguageProvider>
           <ThemeSweepOverlay />
           {children}
+          <TaiAssistantWidget />
         </LanguageProvider>
       </body>
     </html>

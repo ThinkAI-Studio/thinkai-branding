@@ -10,6 +10,7 @@ import { RevealBlock, StaggerContainer, StaggerCard } from "@/components/tai-ui/
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
 import { PonytailFlipText } from "@/components/tai-ui/PixelMotion";
 import { PonytailTextLine } from "@/components/tai-ui/PonytailPlaceholder";
+import { AlpineMountainBanner } from "@/components/tai-ui/AlpineMountainBanner";
 
 export default function AboutPage() {
   const { language, toggleLanguage } = useLanguage();
@@ -94,6 +95,19 @@ export default function AboutPage() {
 
       {/* ─── MAIN CONTENT ─── */}
       <main className="max-w-6xl mx-auto px-4 sm:px-8 py-12 sm:py-20 space-y-12 sm:space-y-16">
+        <div className="relative h-[150px] sm:h-[180px] rounded-xl overflow-hidden border border-white/[0.08] bg-[#06080d]">
+          <AlpineMountainBanner className="absolute inset-0 z-0" />
+          <div
+            data-about-mountain-scrim="true"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#06080d]/80 via-transparent to-transparent"
+          />
+          <div className="relative z-10 h-full px-5 py-4 flex items-start justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+            <span>THINKAI STUDIO · SYSTEMS & INFRASTRUCTURE</span>
+            <span className="hidden sm:inline text-[#38bdf8]">ALPINE HORIZON</span>
+          </div>
+        </div>
+
         <SpotlightGroup className="space-y-12 sm:space-y-16">
           {/* Founder Hero Card */}
           <RevealBlock>
