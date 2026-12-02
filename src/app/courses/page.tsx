@@ -4,16 +4,23 @@ import React, { useState } from "react";
 import { PlatformPageShell, SkeletonCourseList } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function CoursesPage() {
+  const { language } = useLanguage();
+  const isVi = language === "vi";
   const [track, setTrack] = useState<"all" | "systems" | "ui">("all");
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <PlatformPageShell
-      eyebrow="Curriculum"
-      title="Systems & Interface Engineering Courses"
-      subtitle="Structured video tracks covering Go + PostgreSQL production backends, Rootless Kubernetes, and high-craft frontend systems."
+      eyebrow={isVi ? "Lộ trình học" : "Curriculum"}
+      title={isVi ? "Khóa học Kỹ thuật Hệ thống & Giao diện" : "Systems & Interface Engineering Courses"}
+      subtitle={
+        isVi
+          ? "Chuỗi bài học thực chiến về Go + PostgreSQL backend, Rootless Kubernetes và kiến trúc giao diện hiệu năng cao."
+          : "Structured video tracks covering Go + PostgreSQL production backends, Rootless Kubernetes, and high-craft frontend systems."
+      }
       endpointPath={PLATFORM_ENDPOINTS.courses}
     >
       <div className="flex flex-wrap items-center gap-2 mb-8">

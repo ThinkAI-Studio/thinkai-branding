@@ -3,17 +3,25 @@
 import React, { useState } from "react";
 import { PlatformPageShell, SkeletonCardGrid } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
+import { PonytailMetricSlot } from "@/components/tai-ui/PonytailPlaceholder";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function AffiliatesPage() {
+  const { language } = useLanguage();
+  const isVi = language === "vi";
   const [referrals, setReferrals] = useState(20);
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <PlatformPageShell
-      eyebrow="Partner Program"
-      title="Affiliates & Creator Revenue Share"
-      subtitle="Refer engineers and studios to ThinkAI Platform. Commission ledger and payout automation connect to Go API in Phase 2."
+      eyebrow={isVi ? "Chương trình đối tác" : "Partner Program"}
+      title={isVi ? "Đối tác & Chia sẻ doanh thu" : "Affiliates & Creator Revenue Share"}
+      subtitle={
+        isVi
+          ? "Giới thiệu kỹ sư và studio đến ThinkAI Platform với sổ cái hoa hồng minh bạch."
+          : "Refer engineers and studios to ThinkAI Platform with transparent commission tracking."
+      }
       endpointPath={PLATFORM_ENDPOINTS.affiliates}
     >
       <div
@@ -24,7 +32,7 @@ export default function AffiliatesPage() {
           <div>
             <h2 className="text-lg font-bold text-white">Partner Referral Estimator</h2>
             <p className="text-xs font-mono text-neutral-400">
-              Projected referrals: {referrals} members / month (final commission rates hydrate from Go API)
+              Projected referrals: {referrals} members / month (partner ledger launching soon)
             </p>
           </div>
           <button
@@ -47,10 +55,14 @@ export default function AffiliatesPage() {
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-          {["Monthly Referrals", "Estimated Payout", "Payout Ledger"].map((label) => (
-            <div key={label} className="p-4 rounded-xl bg-[#08090c] border border-white/[0.06] space-y-2">
-              <div className="font-mono text-[11px] text-neutral-500 uppercase">{label}</div>
-              <div className="h-6 w-28 rounded tai-shimmer" />
+          {[
+            { label: "Monthly Referrals", val: `${referrals}` },
+            { label: "Estimated Payout", val: "$--.--" },
+            { label: "Payout Ledger", val: "00 TX" },
+          ].map((item) => (
+            <div key={item.label} className="p-4 rounded-xl bg-[#040507] border border-white/[0.06] space-y-2">
+              <div className="font-mono text-[11px] text-neutral-500 uppercase">{item.label}</div>
+              <PonytailMetricSlot placeholder={item.val} label="[LEDGER]" />
             </div>
           ))}
         </div>

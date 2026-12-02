@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Terminal, CornerDownLeft } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
+import { PixelBitmapWord, PixelCaret, PixelDecodeText } from "@/components/tai-ui/PixelMotion";
 import { useLanguage } from "@/context/LanguageContext";
 
 const QUICK_COMMANDS = [
@@ -22,24 +23,24 @@ function evaluateLocalCommand(rawCmd: string, isVi: boolean): string[] {
   const cmd = rawCmd.trim().toLowerCase();
   if (cmd === "tai infra status") {
     return [
-      "[phase-1] frontend: Next.js 16 + Three.js 3D Ocean active",
-      "[phase-2] api.thinkai.id.vn: Go 1.24 + PostgreSQL 17 (Cloudflare Tunnel pending)",
-      "[guard] webgl context mutual-exclusion: HERO <-> FOOTER OK",
+      "[studio] frontend: Next.js 16 + CALIPSO 3D + Monochrome Specimen active",
+      "[upcoming] platform-sync: Automated Vault & Course delivery (Coming Soon)",
+      "[guard] webgl single-context + strict CSP 'self': OK",
     ];
   }
   if (cmd === "tai vault --list") {
     return [
       "MODULE /vault -> Design Templates & SKILL.md Playbooks",
       isVi
-        ? "Trang thai: Skeleton UI da san sang, cho noi GET /v1/vault o Phase 2."
-        : "Status: Skeleton UI ready, awaiting GET /v1/vault in Phase 2.",
+        ? "Trang thai: Giao dien da san sang, tinh nang tai xuong sap trien khai."
+        : "Status: Showcase ready, direct downloads coming soon.",
     ];
   }
   if (cmd === "tai skill inspect") {
     return [
       "SKILL SPEC -> Portable SKILL.md + verification gates",
       "Targets: Codex / Claude / Antigravity / CI agents",
-      "Signed R2 bundle endpoint: /v1/vault?kind=skill (pending)",
+      "Bundle distribution: /vault (Coming Soon)",
     ];
   }
   if (cmd === "tai security headers") {
@@ -67,7 +68,7 @@ function evaluateLocalCommand(rawCmd: string, isVi: boolean): string[] {
 }
 
 /**
- * DesignCode-inspired interactive AI/Engineering Terminal section for ThinkAI Studio.
+ * ThinkAI CRT Hardware Terminal with Pixel Bitmap Header & Live Diagnostics.
  * Pure local React state with Tab autocomplete and zero unsafe eval/HTML injection.
  */
 export function ThinkAiTerminalPreview() {
@@ -76,12 +77,14 @@ export function ThinkAiTerminalPreview() {
   const prefersReduced = useReducedMotion();
 
   const [input, setInput] = useState("");
+  const [scanlinesOn, setScanlinesOn] = useState(true);
+  const [phosphorMode, setPhosphorMode] = useState<"ocean" | "emerald">("ocean");
   const [logs, setLogs] = useState<LogEntry[]>([
     {
       cmd: "tai infra status",
       lines: [
-        "ThinkAI Terminal online (Phase 1 Local Preview).",
-        "Ask about architecture, inspect Vault contracts, or press TAB to autocomplete.",
+        "ThinkAI CRT terminal online (Phase 1 Local Preview).",
+        "Inspect Vault contracts, security headers, or press TAB to autocomplete.",
       ],
     },
   ]);
@@ -107,21 +110,27 @@ export function ThinkAiTerminalPreview() {
     }
   };
 
+  const cmdTint = phosphorMode === "emerald" ? "text-[#6ee7b7]" : "text-[#7dd3fc]";
+  const screenGlow =
+    phosphorMode === "emerald"
+      ? "radial-gradient(85% 75% at 50% 25%, rgba(16, 185, 129, 0.14), rgba(5, 10, 14, 0.96) 72%)"
+      : "radial-gradient(85% 75% at 50% 25%, rgba(41, 133, 184, 0.18), rgba(5, 10, 18, 0.96) 72%)";
+
   return (
     <section
       id="terminal"
-      className="relative z-20 bg-[#030305] py-20 sm:py-28 border-t border-white/[0.08] tai-container-lines"
+      className="relative z-20 bg-transparent py-16 sm:py-24 border-t border-white/[0.08] tai-container-lines"
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
-        <RevealBlock className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <RevealBlock className="tai-content-stage lg:ml-auto lg:w-[84%] p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Copy & Quick Command Chips */}
           <div className="lg:col-span-5 space-y-5">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
               <Terminal className="w-3.5 h-3.5" />
-              <span>{isVi ? "CHẾ ĐỘ LỆNH KỸ THUẬT" : "AI COMMAND MODE"}</span>
+              <PixelDecodeText text={isVi ? "CHẾ ĐỘ LỆNH KỸ THUẬT" : "AI COMMAND MODE"} />
             </span>
 
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#ededed] leading-tight">
               {isVi
                 ? "Kiểm tra hệ thống trực tiếp. Không đoán mò."
                 : "Inspect skills. Audit systems. Ship without guesswork."}
@@ -129,52 +138,92 @@ export function ThinkAiTerminalPreview() {
 
             <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
               {isVi
-                ? "Chạy nhanh các lệnh kiểm tra hợp đồng API, security headers và cấu trúc Vault ngay trên trình duyệt."
-                : "Run quick diagnostic commands to inspect Vault contracts, security headers, and Phase 2 API readiness."}
+                ? "Chạy nhanh các lệnh kiểm tra hợp đồng API, security headers và cấu trúc Vault trên màn hình CRT tương tác."
+                : "Run quick diagnostic commands to inspect Vault contracts, security headers, and studio readiness inside the CRT console."}
             </p>
 
             <div className="flex flex-wrap gap-2 pt-1">
               {QUICK_COMMANDS.map((cmd) => (
-                <button
+                <motion.button
                   key={cmd}
                   type="button"
+                  whileHover={prefersReduced ? undefined : { y: -2 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.95 }}
                   onClick={() => runCommand(cmd)}
                   className="px-3 py-1.5 rounded-lg bg-[#101216] hover:bg-white/[0.08] border border-white/[0.1] hover:border-[#38bdf8]/45 font-mono text-[11px] text-neutral-200 cursor-pointer transition-colors"
                 >
                   $ {cmd}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
 
-          {/* Right Interactive Obsidian Terminal */}
+          {/* Right Minimalist CLI/TUI Engineering Workbench */}
           <div className="lg:col-span-7">
-            <div className="rounded-xl bg-[#08090c] border border-white/[0.1] tai-micro-bevel overflow-hidden">
-              {/* Terminal Top Bar */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] bg-[#101216]">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-300">
-                  <span className="w-2 h-2 rounded-full bg-[#4ade80]" />
-                  <span className="font-bold tracking-wider">THINKAI TERMINAL</span>
+            <div
+              data-preserve-dark="true"
+              className="relative rounded-xl tai-surface-card overflow-hidden flex flex-col justify-between"
+              style={{ background: screenGlow }}
+            >
+              {scanlinesOn && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 tai-crt-scanlines opacity-65"
+                />
+              )}
+
+              {/* Top Session Bar & Compact Mechanical Toggles */}
+              <div className="relative z-10 px-4 py-3.5 border-b border-white/[0.08] bg-[#0a0d12]/90 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-neutral-400">
+                  <span className="inline-flex items-center gap-2 text-[#ededed]">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        phosphorMode === "emerald" ? "bg-[#4ade80]" : "bg-[#38bdf8]"
+                      }`}
+                    />
+                    <span>thinkai@edge · /v1/diagnostics</span>
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setScanlinesOn((v) => !v)}
+                      aria-pressed={scanlinesOn}
+                      className={`px-2.5 py-1 rounded-md border font-mono text-[10px] font-semibold cursor-pointer transition-colors ${
+                        scanlinesOn
+                          ? "bg-white/[0.08] border-[#38bdf8]/45 text-[#e8f6ff]"
+                          : "bg-[#101318] border-white/[0.08] text-neutral-400 hover:text-white"
+                      }`}
+                    >
+                      Scanlines {scanlinesOn ? "ON" : "OFF"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPhosphorMode((m) => (m === "ocean" ? "emerald" : "ocean"))}
+                      className="px-2.5 py-1 rounded-md bg-[#101318] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.2] font-mono text-[10px] font-semibold text-neutral-200 cursor-pointer transition-colors"
+                    >
+                      {phosphorMode === "ocean" ? "Ion" : "Emerald"}
+                    </button>
+                  </div>
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">
-                  READY · PHASE 1 LOCAL
-                </span>
+
+                <PixelBitmapWord word="THINKAI" tone={phosphorMode} />
               </div>
 
-              {/* Log Output */}
+              {/* Scrollable Log Output */}
               <div
                 data-testid="terminal-output-log"
-                className="p-4 sm:p-5 space-y-4 font-mono text-xs min-h-[210px] max-h-[260px] overflow-y-auto"
+                className="relative z-10 p-4 sm:p-5 space-y-3.5 font-mono text-xs min-h-[190px] max-h-[240px] overflow-y-auto"
               >
                 {logs.map((entry, idx) => (
                   <motion.div
                     key={`${entry.cmd}-${idx}`}
                     initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-1.5"
+                    transition={{ duration: 0.22 }}
+                    className="space-y-1"
                   >
-                    <div className="text-[#7dd3fc]">
+                    <div className={cmdTint}>
                       <span className="text-neutral-500 mr-2">$</span>
                       <span>{entry.cmd}</span>
                     </div>
@@ -193,9 +242,9 @@ export function ThinkAiTerminalPreview() {
                   e.preventDefault();
                   runCommand(input);
                 }}
-                className="flex items-center gap-2 px-4 py-3 border-t border-white/[0.08] bg-[#030305]"
+                className="relative z-10 flex items-center gap-2 px-4 py-3 border-t border-white/[0.08] bg-[#06080b]"
               >
-                <span className="font-mono text-xs text-[#38bdf8] select-none">&gt;</span>
+                <span className={`font-mono text-xs select-none ${cmdTint}`}>&gt;</span>
                 <input
                   type="text"
                   value={input}
@@ -203,11 +252,12 @@ export function ThinkAiTerminalPreview() {
                   onKeyDown={handleKeyDown}
                   aria-label="ThinkAI Terminal Input"
                   placeholder={isVi ? "Nhấn TAB để điền gợi ý..." : "Press TAB to autocomplete..."}
-                  className="flex-1 bg-transparent text-xs font-mono text-white placeholder:text-neutral-500 focus:outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-xs font-mono text-[#ededed] placeholder:text-neutral-500 focus:outline-none"
                 />
+                <PixelCaret className="h-3.5 w-1.5 hidden sm:inline-block" />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-black hover:bg-neutral-200 font-mono text-[11px] font-bold cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-black hover:bg-neutral-200 font-mono text-[11px] font-bold cursor-pointer transition-colors active:scale-95 shrink-0"
                 >
                   <span>{isVi ? "Chạy" : "Send"}</span>
                   <CornerDownLeft className="w-3 h-3" />

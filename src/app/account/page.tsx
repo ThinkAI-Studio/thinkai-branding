@@ -4,17 +4,25 @@ import React, { useState } from "react";
 import { KeyRound, User, Bookmark, CreditCard } from "lucide-react";
 import { PlatformPageShell } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
+import { PonytailCanvasFrame, PonytailTextLine } from "@/components/tai-ui/PonytailPlaceholder";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function AccountPage() {
+  const { language } = useLanguage();
+  const isVi = language === "vi";
   const [section, setSection] = useState<"profile" | "plan" | "saved" | "tokens">("profile");
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <PlatformPageShell
-      eyebrow="Member Workspace"
-      title="Studio Account & CLI Tokens"
-      subtitle="Manage active entitlements, saved Vault templates, and scoped CLI tokens. Protected by __Host-session cookies & Go RBAC in Phase 2."
+      eyebrow={isVi ? "Không gian thành viên" : "Member Workspace"}
+      title={isVi ? "Tài khoản Studio & CLI Tokens" : "Studio Account & CLI Tokens"}
+      subtitle={
+        isVi
+          ? "Quản lý gói thành viên, mục Vault đã lưu và CLI tokens có giới hạn quyền."
+          : "Manage active entitlements, saved Vault templates, and scoped CLI tokens."
+      }
       endpointPath={PLATFORM_ENDPOINTS.account}
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -64,14 +72,18 @@ export default function AccountPage() {
               onClick={() => setModalOpen(true)}
               className="px-4 py-2 rounded-xl bg-white text-black hover:bg-neutral-200 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer self-start"
             >
-              Sign in with Go Auth
+              {isVi ? "Đăng ký truy cập sớm" : "Request Early Access"}
             </button>
           </div>
 
           <div className="space-y-4">
-            <div className="h-12 w-full rounded-lg tai-shimmer border border-white/[0.06]" />
-            <div className="h-12 w-full rounded-lg tai-shimmer border border-white/[0.06]" />
-            <div className="h-24 w-full rounded-lg tai-shimmer border border-white/[0.06]" />
+            <div className="p-3.5 rounded-lg bg-[#040507] border border-white/[0.08]">
+              <PonytailTextLine pattern=":: + / SESSION-IDENTITY · [AUTH REQUIRED]" />
+            </div>
+            <div className="p-3.5 rounded-lg bg-[#040507] border border-white/[0.08]">
+              <PonytailTextLine pattern=". : + / ENTITLEMENT-LEDGER · [STANDBY]" />
+            </div>
+            <PonytailCanvasFrame code="CLI-KEY" label="SCOPED TOKEN VAULT" heightClass="h-24" rows={3} />
           </div>
         </div>
       </div>

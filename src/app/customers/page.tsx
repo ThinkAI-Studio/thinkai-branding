@@ -6,15 +6,22 @@ import { ArrowUpRight } from "lucide-react";
 import { PlatformPageShell, SkeletonCardGrid } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function CustomersPage() {
+  const { language } = useLanguage();
+  const isVi = language === "vi";
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <PlatformPageShell
-      eyebrow="Production Proof"
-      title="Customers & Telemetry Case Studies"
-      subtitle="Verified deployments and engineering teams running ThinkAI Studio architectures. External customer stories will hydrate from Go API in Phase 2."
+      eyebrow={isVi ? "Minh chứng sản xuất" : "Production Proof"}
+      title={isVi ? "Khách hàng & Hồ sơ triển khai" : "Customers & Telemetry Case Studies"}
+      subtitle={
+        isVi
+          ? "Các hệ thống và đội ngũ kỹ sư đang vận hành kiến trúc ThinkAI Studio ngoài thực tế."
+          : "Verified deployments and engineering teams running ThinkAI Studio architectures."
+      }
       endpointPath={PLATFORM_ENDPOINTS.customers}
     >
       <div className="mb-8 p-5 rounded-xl bg-[#101216] border border-white/[0.08] tai-micro-bevel flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -23,7 +30,9 @@ export default function CustomersPage() {
             Published Case Studies Available Now
           </div>
           <p className="text-sm text-neutral-300">
-            Explore our existing live production architectures while external customer telemetry loads in Phase 2.
+            {isVi
+              ? "Khám phá các kiến trúc production đang vận hành trong khi hồ sơ telemetry khách hàng mới đang được hoàn thiện."
+              : "Explore our existing live production architectures while external customer telemetry case studies launch soon."}
           </p>
         </div>
         <Link

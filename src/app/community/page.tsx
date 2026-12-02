@@ -4,15 +4,22 @@ import React, { useState } from "react";
 import { PlatformPageShell, SkeletonCardGrid, SkeletonCourseList } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function CommunityPage() {
+  const { language } = useLanguage();
+  const isVi = language === "vi";
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <PlatformPageShell
-      eyebrow="Builders Network"
-      title="Community & Live Engineering Sessions"
-      subtitle="Weekly architecture reviews, livestream builds, and member showcases. Live threads and RSVP sync with Go API in Phase 2."
+      eyebrow={isVi ? "Cộng đồng kỹ sư" : "Builders Network"}
+      title={isVi ? "Cộng đồng & Phiên kỹ thuật trực tiếp" : "Community & Live Engineering Sessions"}
+      subtitle={
+        isVi
+          ? "Review kiến trúc hàng tuần, livestream xây dựng hệ thống và chia sẻ dự án từ thành viên."
+          : "Weekly architecture reviews, livestream builds, and member showcases."
+      }
       endpointPath={PLATFORM_ENDPOINTS.community}
     >
       <div className="space-y-12">

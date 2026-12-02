@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { PlatformPageShell } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
+import { PonytailMetricSlot, PonytailTextLine } from "@/components/tai-ui/PonytailPlaceholder";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";
+import { useLanguage } from "@/context/LanguageContext";
 
 type BillingCycle = "monthly" | "annual" | "lifetime";
 
@@ -30,15 +32,21 @@ const PLANS = [
 ] as const;
 
 export default function PricingPage() {
+  const { language } = useLanguage();
+  const isVi = language === "vi";
   const [cycle, setCycle] = useState<BillingCycle>("annual");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<string>("Studio Pro");
 
   return (
     <PlatformPageShell
-      eyebrow="Membership Plans"
-      title="Simple, Transparent Platform Access"
-      subtitle="Outcome-focused access to Vault templates, AI Agent Skills, and production systems courses. Checkout connects to PayOS / Polar via Go API in Phase 2."
+      eyebrow={isVi ? "Gói thành viên" : "Membership Plans"}
+      title={isVi ? "Bảng giá minh bạch, sẵn sàng mở rộng" : "Simple, Transparent Platform Access"}
+      subtitle={
+        isVi
+          ? "Truy cập trọn bộ Vault templates, AI Agent Skills và các khóa học hệ thống. Thanh toán qua PayOS / Polar."
+          : "Outcome-focused access to Vault templates, AI Agent Skills, and production systems courses. Checkout connects to PayOS / Polar."
+      }
       endpointPath={PLATFORM_ENDPOINTS.pricing}
     >
       {/* Billing Cycle Toggle (pricing-page skill) */}
@@ -94,20 +102,20 @@ export default function PricingPage() {
 
               <p className="text-sm text-neutral-400">{plan.tagline}</p>
 
-              {/* Price Skeleton Slot */}
+              {/* Price Slot */}
               <div className="py-4 border-y border-white/[0.06] space-y-2">
-                <div className="h-9 w-36 rounded-lg tai-shimmer" />
-                <div className="font-mono text-[11px] text-neutral-500 uppercase">
-                  Billing cycle: {cycle} · Pending Go API pricing table
-                </div>
+                <PonytailMetricSlot
+                  placeholder={plan.id === "free" ? "$00.00" : "$--.--"}
+                  label={`${cycle.toUpperCase()} · STUDIO TIER`}
+                />
               </div>
 
-              {/* Feature Quota Skeletons */}
-              <div className="space-y-3">
+              {/* Feature Quotas */}
+              <div className="space-y-2.5">
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <div key={idx} className="flex items-center gap-3">
-                    <span className="w-2 h-2 rounded-full bg-[#2985b8]/60 shrink-0" />
-                    <div className="h-3 flex-1 rounded tai-shimmer" />
+                    <span className="font-mono text-[10px] text-[#38bdf8]">+</span>
+                    <PonytailTextLine pattern={`. : + / ENTITLEMENT-0${idx + 1} · = - . :`} />
                   </div>
                 ))}
               </div>
