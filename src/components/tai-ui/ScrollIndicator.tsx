@@ -15,7 +15,6 @@ const SECTIONS: SectionItem[] = [
   { id: "terminal", label: "CLI" },
   { id: "skills", label: "STACK" },
   { id: "courses-preview", label: "COURSES" },
-  { id: "pricing-preview", label: "PRICING" },
   { id: "faq", label: "FAQ" },
   { id: "calendar", label: "CALENDAR" },
   { id: "contact", label: "CONTACT" },

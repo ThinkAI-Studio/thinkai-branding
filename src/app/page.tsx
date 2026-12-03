@@ -12,7 +12,6 @@ import { UnifiedOceanWaterfallCanvas } from "@/components/tai-ui/UnifiedOceanWat
 import {
   HomeCoursesPreview,
   HomeVaultPreview,
-  HomePricingSection,
 } from "@/components/platform/HomePlatformPreviews";
 import { ThinkAiTerminalPreview } from "@/components/platform/ThinkAiTerminalPreview";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
@@ -285,9 +284,8 @@ export default function PortfolioPage() {
       {/* ─── 06. SKILLS SECTION (Terrace C: Left-Cantilevered) ─── */}
       <SkillsGrid />
 
-      {/* ─── 07. COURSES & MEMBERSHIP INDEX (Right -> Left Cantilevered) ─── */}
+      {/* ─── 07. COURSES INDEX (Right -> Left Cantilevered) ─── */}
       <HomeCoursesPreview />
-      <HomePricingSection />
 
       {/* ─── 08. REVIEWS & FAQ (Right -> Left Cantilevered) ─── */}
       <ReviewMarquee />

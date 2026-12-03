@@ -104,10 +104,10 @@ export function extractSuggestedActions(
       href: "/courses",
     });
   }
-  if (/(price|pricing|cost|pro|giá|chi phí|gói pro)/i.test(combined)) {
+  if (/(price|pricing|cost|pro|giá|chi phí|gói pro|free|miễn phí|open.?source|mit)/i.test(combined)) {
     chips.push({
-      label: lang === "vi" ? "Xem Bảng Giá" : "View Pricing",
-      href: "/pricing",
+      label: lang === "vi" ? "Kho Vault Miễn Phí (MIT)" : "Free Open-Source Vault (MIT)",
+      href: "/vault",
     });
   }
 

@@ -743,6 +743,71 @@ test("TAI Assistant API validates negative payloads and blocks prompt injection"
   expect(injJson.stage).toBe("guardrail");
 });
 
+test("vault renders free MIT REA-verified specimens with live search, prompt copy modal, and live preview", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  // 1. Homepage has no paid pricing section or /pricing header nav link
+  await page.goto("/");
+  await expect(page.locator("#pricing-preview")).toHaveCount(0);
+  await expect(page.locator('header a[href="/pricing"]')).toHaveCount(0);
+
+  // 2. Legacy /pricing route renders Free & Open-Source (MIT) statement without billing toggles
+  await page.goto("/pricing");
+  await expect(page.getByText("SPDX: MIT")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Monthly|Annual/i })).toHaveCount(0);
+
+  // 3. /vault displays all 3 live MIT REA-verified specimens and supports live filtering
+  await page.goto("/vault");
+  const radarCard = page.locator('[data-vault-specimen="thinkai-orbital-radar"]');
+  const contoursCard = page.locator('[data-vault-specimen="thinkai-topographic-contours"]');
+  const bentoCard = page.locator('[data-vault-specimen="thinkai-bento-telemetry"]');
+
+  await expect(radarCard).toBeVisible();
+  await expect(contoursCard).toBeVisible();
+  await expect(bentoCard).toBeVisible();
+  await expect(radarCard).toContainText("FREE · MIT");
+
+  const searchInput = page.getByTestId("vault-search-input");
+  await searchInput.fill("Radar");
+  await expect(radarCard).toBeVisible();
+  await expect(contoursCard).toHaveCount(0);
+  await expect(bentoCard).toHaveCount(0);
+
+  await searchInput.fill("");
+  await expect(contoursCard).toBeVisible();
+  await expect(bentoCard).toBeVisible();
+
+  // 4. Open Prompt Modal, verify REA Runtime & MIT attribution, and test Light Mode contrast
+  await page.locator('[data-vault-open-prompt="thinkai-orbital-radar"]').click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Designpixil");
+  await expect(dialog).toContainText("REA RUNTIME");
+  await expect(dialog.getByTestId("vault-master-prompt-text")).toContainText("ThinkAI Orbital Radar");
+  await expect(dialog.getByTestId("vault-copy-prompt")).toBeVisible();
+  await expect(dialog.getByTestId("vault-download-md")).toBeVisible();
+
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = "light";
+  });
+  const lightModalBg = await dialog.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(lightModalBg).toBe("rgb(255, 255, 255)");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  // 5. Standalone live specimen sandbox routes render cleanly without horizontal overflow
+  for (const slug of ["thinkai-orbital-radar", "thinkai-bento-telemetry"]) {
+    await page.goto(`/vault/preview/${slug}`);
+    await expect(page.locator(`[data-vault-specimen-view="${slug}"]`)).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
+  }
+
+  expect(errors).toEqual([]);
+});
+
 
 
 

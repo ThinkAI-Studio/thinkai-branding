@@ -152,8 +152,8 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pricing" className="hover:text-white transition-colors">
-                    Pricing
+                  <Link href="/vault" className="hover:text-white transition-colors">
+                    MIT Open-Source
                   </Link>
                 </li>
                 <li>

@@ -1,54 +1,134 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Search, Layers, Terminal } from "lucide-react";
-import { PlatformPageShell, SkeletonCardGrid } from "@/components/platform/PlatformSkeleton";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  ExternalLink,
+  Layers,
+  Search,
+  Sparkles,
+  Terminal,
+} from "lucide-react";
+import { PlatformPageShell } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
+import { VaultPromptModal } from "@/components/vault/VaultPromptModal";
+import {
+  PonytailCanvasFrame,
+  PonytailTextLine,
+} from "@/components/tai-ui/PonytailPlaceholder";
+import { useDocumentTheme } from "@/components/vault/specimens/webgl2-engine";
+import { VAULT_SPECIMENS, type VaultSpecimen } from "@/data/vault-specimens";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";
 import { useLanguage } from "@/context/LanguageContext";
+
+type VaultTab = "all" | "templates" | "skills";
+
+const UPCOMING_VAULT_BUNDLES = [
+  {
+    code: "MOD-01",
+    kind: "templates" as const,
+    labelEn: "NEXT.JS CONTROL PLANE",
+    labelVi: "NEXT.JS CONTROL PLANE",
+    titleEn: "Go + Rust Gateway Starter Kit",
+    titleVi: "Go + Rust Gateway Starter Kit",
+  },
+  {
+    code: "SKL-01",
+    kind: "skills" as const,
+    labelEn: "SKILL.MD BUNDLE",
+    labelVi: "GÓI SKILL.MD",
+    titleEn: "Rootless Podman & TLS Hardening Skill",
+    titleVi: "Skill Hardening Podman & TLS",
+  },
+] as const;
 
 export default function VaultPage() {
   const { language } = useLanguage();
   const isVi = language === "vi";
-  const [tab, setTab] = useState<"templates" | "skills">("templates");
+  const siteTheme = useDocumentTheme();
+
+  const [tab, setTab] = useState<VaultTab>("all");
   const [query, setQuery] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedSpecimen, setSelectedSpecimen] = useState<VaultSpecimen | null>(null);
+  const [pendingModalOpen, setPendingModalOpen] = useState(false);
 
   useEffect(() => {
-    const paramTab = new URLSearchParams(window.location.search).get("tab");
-    if (paramTab === "skills" || paramTab === "templates") {
+    const params = new URLSearchParams(window.location.search);
+    const paramTab = params.get("tab");
+    if (paramTab === "skills" || paramTab === "templates" || paramTab === "all") {
       queueMicrotask(() => setTab(paramTab));
     }
+    const slug = params.get("specimen");
+    if (slug) {
+      const match = VAULT_SPECIMENS.find((item) => item.slug === slug);
+      if (match) {
+        queueMicrotask(() => setSelectedSpecimen(match));
+      }
+    }
   }, []);
+
+  const filteredSpecimens = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return VAULT_SPECIMENS.filter((item) => {
+      if (tab === "skills") return false;
+      if (tab === "templates" && item.category !== "backgrounds" && item.category !== "templates") {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        item.titleEn,
+        item.titleVi,
+        item.summaryEn,
+        item.summaryVi,
+        item.provenance.sourceName,
+        ...item.stack,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [tab, query]);
 
   return (
     <PlatformPageShell
       eyebrow="ThinkAI Vault"
-      title={isVi ? "Design Templates & AI Agent Skills" : "Design Templates & AI Agent Skills"}
+      statusBadge={isVi ? "100% MIỄN PHÍ · MÃ NGUỒN MỞ (MIT)" : "100% FREE · OPEN-SOURCE (MIT)"}
+      title={isVi ? "Kho UI & Master Prompt Chuẩn Sản Xuất" : "Open-Source UI & Master Prompt Vault"}
       subtitle={
         isVi
-          ? "Kho Next.js templates, Figma kits và gói SKILL.md chuẩn sản xuất. Tính năng tải xuống trực tiếp sắp triển khai."
-          : "Production-grade Next.js templates, Figma kits, and portable SKILL.md agent playbooks. Direct downloads launching soon."
+          ? "Các UI từ nguồn MIT được chuẩn hóa theo rule ThinkAI v2, kiểm chứng runtime bằng REA và đúc kết thành Master Prompt 6 tầng để copy dùng ngay."
+          : "MIT-licensed UI components transformed under ThinkAI v2 rules, runtime-verified with REA, and distilled into 6-layer reproducible Master Prompts."
       }
       endpointPath={PLATFORM_ENDPOINTS.vault}
     >
       {/* Controls Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div className="inline-flex p-1 rounded-xl bg-[#050609] border border-white/[0.08] tai-micro-bevel self-start">
+        <div className="inline-flex flex-wrap p-1 rounded-xl bg-[#050609] border border-white/[0.08] tai-micro-bevel self-start gap-1">
+          <button
+            type="button"
+            onClick={() => setTab("all")}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-mono text-xs font-semibold transition-colors cursor-pointer ${
+              tab === "all" ? "bg-white text-black" : "text-neutral-400 hover:text-white"
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{isVi ? "Tất cả (MIT)" : "All Specimens"}</span>
+          </button>
           <button
             type="button"
             onClick={() => setTab("templates")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-mono text-xs font-semibold transition-colors cursor-pointer ${
               tab === "templates" ? "bg-white text-black" : "text-neutral-400 hover:text-white"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Design Templates</span>
+            <span>{isVi ? "Backgrounds & UI" : "Backgrounds & UI"}</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("skills")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-mono text-xs font-semibold transition-colors cursor-pointer ${
               tab === "skills" ? "bg-white text-black" : "text-neutral-400 hover:text-white"
             }`}
           >
@@ -61,12 +141,11 @@ export default function VaultPage() {
           <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
+            data-testid="vault-search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
-              tab === "templates"
-                ? isVi ? "Lọc templates..." : "Filter templates..."
-                : isVi ? "Lọc agent skills..." : "Filter agent skills..."
+              isVi ? "Tìm shader, bento, MIT prompt..." : "Filter shaders, bento, MIT prompts..."
             }
             aria-label={isVi ? "Lọc danh mục Vault" : "Filter vault items"}
             className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#050609] border border-white/[0.1] text-xs font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#38bdf8]"
@@ -74,36 +153,184 @@ export default function VaultPage() {
         </div>
       </div>
 
-      {query.trim().length > 0 && (
-        <div className="mb-6 px-3.5 py-2 rounded-lg bg-[#050609] border border-[#38bdf8]/30 font-mono text-[11px] text-[#7dd3fc] flex items-center justify-between gap-2">
+      {/* Live REA-Verified Specimen Cards */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-neutral-400">
           <span>
-            :: {isVi ? "TỪ KHÓA LỌC" : "FILTER QUEUED"}: &ldquo;{query.trim()}&rdquo; ({tab.toUpperCase()}) ·{" "}
-            {isVi ? "SẮP TRIỂN KHAI TÌM KIẾM TRỰC TIẾP" : "LIVE VAULT SEARCH COMING SOON"}
+            {isVi
+              ? `HIỂN THỊ ${filteredSpecimens.length}/${VAULT_SPECIMENS.length} SPECIMENS ĐÃ KIỂM CHỨNG REA`
+              : `SHOWING ${filteredSpecimens.length}/${VAULT_SPECIMENS.length} REA-VERIFIED MIT SPECIMENS`}
           </span>
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="text-neutral-400 hover:text-white cursor-pointer"
-          >
-            {isVi ? "Xóa" : "Clear"}
-          </button>
+          {query.trim() && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="text-[#7dd3fc] hover:text-white cursor-pointer"
+            >
+              {isVi ? "Xóa bộ lọc" : "Clear filter"}
+            </button>
+          )}
         </div>
-      )}
 
-      <SkeletonCardGrid
-        count={6}
-        actionLabel={
-          tab === "templates"
-            ? isVi ? "Tải Template" : "Download Template"
-            : isVi ? "Cài Skill" : "Install Skill"
-        }
-        onAction={() => setModalOpen(true)}
+        {filteredSpecimens.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredSpecimens.map((specimen) => (
+              <article
+                key={specimen.slug}
+                data-vault-specimen={specimen.slug}
+                data-spotlight-card=""
+                className="tai-spotlight-card tai-surface-card tai-micro-bevel rounded-2xl bg-[#090b10] border border-white/[0.1] overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  {/* Dark/Light Live Screenshot Thumbnail */}
+                  <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/[0.08] bg-[#050609]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={
+                        siteTheme === "light"
+                          ? specimen.previewImages.light
+                          : specimen.previewImages.dark
+                      }
+                      alt={isVi ? specimen.titleVi : specimen.titleEn}
+                      className="w-full h-full object-cover block"
+                    />
+                  </div>
+
+                  <div className="p-5 space-y-3">
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold">
+                        FREE · MIT
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#2985b8]/15 border border-[#38bdf8]/30 text-[#7dd3fc]">
+                        {specimen.provenance.sourceName}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-neutral-300">
+                        <CheckCircle2 className="w-3 h-3 text-[#4ade80]" />
+                        <span>REA {specimen.reaEvidence.consoleErrors} err</span>
+                      </span>
+                    </div>
+
+                    <h2 className="text-lg font-bold tracking-tight text-white">
+                      {isVi ? specimen.titleVi : specimen.titleEn}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed line-clamp-2">
+                      {isVi ? specimen.summaryVi : specimen.summaryEn}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {specimen.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-2 py-0.5 rounded-md bg-[#050609] border border-white/[0.08] font-mono text-[10px] text-neutral-300"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="px-5 py-3.5 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    data-vault-open-prompt={specimen.slug}
+                    onClick={() => setSelectedSpecimen(specimen)}
+                    className="px-3.5 py-2 rounded-lg bg-[#ededed] hover:bg-white text-[#05070a] font-mono text-[11px] font-bold cursor-pointer transition-colors"
+                  >
+                    {isVi ? "Prompt & Spec" : "Prompt & Spec"}
+                  </button>
+
+                  <Link
+                    href={specimen.previewPath}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 hover:text-white transition-colors"
+                  >
+                    <span>Live</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-xl bg-[#090b10] border border-dashed border-white/[0.14] p-6 text-center space-y-2 font-mono text-xs text-neutral-400">
+            <p>
+              {tab === "skills"
+                ? isVi
+                  ? "Các gói AI Agent SKILL.md đang được đóng gói và sẽ phát hành miễn phí (MIT) bên dưới."
+                  : "Original AI Agent SKILL.md packs are currently queued in the pipeline below."
+                : isVi
+                  ? "Không tìm thấy specimen phù hợp với từ khóa."
+                  : "No Vault specimens matched your current filter."}
+            </p>
+            {query.trim() && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="px-3 py-1.5 rounded-lg bg-white/[0.08] text-white cursor-pointer"
+              >
+                {isVi ? "Xóa bộ lọc" : "Reset filter"}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Next in Pipeline (Ponytail Waiting Slots -> Waitlist) */}
+      <div className="pt-8 mt-8 border-t border-white/[0.08] space-y-4">
+        <div className="flex items-center justify-between font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+          <span>{isVi ? "SẮP PHÁT HÀNH MIỄN PHÍ (MIT)" : "NEXT IN PIPELINE · FREE MIT"}</span>
+          <span>WAITLIST OPEN</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {UPCOMING_VAULT_BUNDLES.map((item) => (
+            <div
+              key={item.code}
+              data-spotlight-card=""
+              className="tai-spotlight-card tai-micro-bevel rounded-xl bg-[#101216] border border-white/[0.08] p-5 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <PonytailCanvasFrame
+                  code={item.code}
+                  label={isVi ? item.labelVi : item.labelEn}
+                  heightClass="h-28"
+                  rows={4}
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-semibold text-white">
+                    {isVi ? item.titleVi : item.titleEn}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">[COMING SOON]</span>
+                </div>
+                <PonytailTextLine pattern=":: + / MIT · REA PIPELINE" />
+              </div>
+
+              <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                <span className="font-mono text-[10px] text-neutral-500">OPEN-SOURCE EDITION</span>
+                <button
+                  type="button"
+                  onClick={() => setPendingModalOpen(true)}
+                  className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 transition-colors cursor-pointer active:scale-95"
+                >
+                  {item.kind === "templates"
+                    ? isVi ? "Tải Template" : "Download Template"
+                    : isVi ? "Cài Skill" : "Install Skill"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <VaultPromptModal
+        specimen={selectedSpecimen}
+        onClose={() => setSelectedSpecimen(null)}
       />
 
       <ApiPendingModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        featureName={tab === "templates" ? "Vault Template Download" : "AI Agent Skill Bundle"}
+        isOpen={pendingModalOpen}
+        onClose={() => setPendingModalOpen(false)}
+        featureName="ThinkAI Open-Source Vault Bundle"
         endpointPath={PLATFORM_ENDPOINTS.vault}
       />
     </PlatformPageShell>

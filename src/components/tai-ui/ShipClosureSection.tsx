@@ -274,9 +274,9 @@ export function ShipClosureSection({ onOpenContact }: ShipClosureSectionProps) {
                 </WipeButton>
 
                 {[
-                  { href: "/vault", label: "Vault" },
+                  { href: "/vault", label: "Vault (MIT)" },
                   { href: "/courses", label: "Courses" },
-                  { href: "/pricing", label: "Pricing" },
+                  { href: "/community", label: "Community" },
                 ].map((sw) => (
                   <Link
                     key={sw.href}
