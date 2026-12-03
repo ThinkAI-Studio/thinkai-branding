@@ -1,4 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+const E2E_ADMIN_TOKEN = process.env.ADMIN_API_TOKEN || "e2e-test-admin-token";
+const ADMIN_AUTH_HEADERS = { Authorization: `Bearer ${E2E_ADMIN_TOKEN}` };
+
+async function loginAdmin(page: Page) {
+  const res = await page.request.post("/api/admin/session", {
+    data: { token: E2E_ADMIN_TOKEN },
+  });
+  expect(res.ok()).toBe(true);
+}
 
 const htmlRoutes = [
   "/",
@@ -270,7 +280,7 @@ test("scroll indicator tracks section progress and hides cleanly at footer", asy
   await expect(indicator).toHaveCSS("opacity", "0");
 });
 
-test("preloader zero-fouc gate activates on non-automated first load", async ({ browser }) => {
+test("preloader zero-fouc gate activates on non-automated first load, resists backdrop clicks, and reveals hero", async ({ browser }) => {
   const context = await browser.newContext({
     userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   });
@@ -281,9 +291,34 @@ test("preloader zero-fouc gate activates on non-automated first load", async ({ 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const initialPreload = await page.evaluate(() => document.documentElement.dataset.preload);
   expect(initialPreload).toBe("active");
-  await expect(page.locator("#tai-preload-curtain")).toHaveCount(0, { timeout: 7500 });
+
+  // Clicking the preloader curtain background must NOT skip it prematurely
+  const curtain = page.locator("#tai-preload-curtain");
+  await expect(curtain).toBeVisible();
+  await curtain.click({ position: { x: 24, y: 24 } });
+  await expect(curtain).toBeVisible();
+
+  await expect(curtain).toHaveCount(0, { timeout: 7500 });
   const settledPreload = await page.evaluate(() => document.documentElement.dataset.preload);
   expect(settledPreload).toBe("done");
+
+  const heroHeading = page.locator("section#top h1").first();
+  await expect(heroHeading).toBeVisible();
+  await expect
+    .poll(() => heroHeading.evaluate((el) => getComputedStyle(el).opacity))
+    .toBe("1");
+
+  // Full F5 reload replays preloader; explicit SKIP button dismisses it and reveals Hero cleanly
+  await page.reload({ waitUntil: "domcontentloaded" });
+  expect(await page.evaluate(() => document.documentElement.dataset.preload)).toBe("active");
+  const skipBtn = page.locator('[data-preloader-skip="true"]');
+  await expect(skipBtn).toBeVisible();
+  await skipBtn.click({ force: true });
+  await expect(curtain).toHaveCount(0, { timeout: 5000 });
+  await expect
+    .poll(() => heroHeading.evaluate((el) => getComputedStyle(el).opacity))
+    .toBe("1");
+
   await context.close();
 });
 
@@ -390,14 +425,16 @@ test("about page and drawer display Veron Group Systems Engineer role and update
   expect(errors).toEqual([]);
 });
 
+test.describe.serial("shared studio and calendar store flows", () => {
 test("admin custom schedule syncs to public calendar and booking approval blocks slot", async ({ page, isMobile }) => {
   if (isMobile) return;
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
+  await loginAdmin(page);
   await page.request.patch("/api/calendar", { data: { action: "reset" } });
   await page.goto("/admin");
-  await expect(page.getByText("LOCAL TEST MODE · NO AUTH")).toBeVisible();
+  await expect(page.getByText("PASSKEY AUTH · ACTIVE")).toBeVisible();
 
   await page.getByRole("tab", { name: /Schedule Manager|Quản lý Lịch/i }).click();
   await page.getByPlaceholder(/Veron Group — AI Cluster Deploy|Veron Group — Triển khai K3s/i).fill("E2E Veron Systems Sync");
@@ -407,6 +444,7 @@ test("admin custom schedule syncs to public calendar and booking approval blocks
   await page.goto("/#calendar");
   const calendarSection = page.locator("#calendar");
   await calendarSection.scrollIntoViewIfNeeded();
+  await expect(calendarSection.locator('a[href="/admin"]')).toHaveCount(0);
   await expect(calendarSection).toContainText("E2E Veron Systems Sync");
 
   const slotBtn = calendarSection.locator('[data-booking-slot="19:30"]');
@@ -437,6 +475,7 @@ test("coming soon modal captures waitlist signup and syncs with full /admin cont
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
+  await loginAdmin(page);
   await page.request.patch("/api/studio", { data: { action: "reset" } });
   await page.goto("/vault");
 
@@ -465,10 +504,14 @@ test("coming soon modal captures waitlist signup and syncs with full /admin cont
 });
 
 test("calendar APIs enforce date validity, slot conflict locks, and busy-only redaction", async ({ request }) => {
-  await request.patch("/api/calendar", { data: { action: "reset" } });
+  await request.patch("/api/calendar", {
+    headers: ADMIN_AUTH_HEADERS,
+    data: { action: "reset" },
+  });
 
   // 1. Reject impossible calendar dates (e.g. Feb 31)
   const badDateRes = await request.post("/api/calendar/events", {
+    headers: ADMIN_AUTH_HEADERS,
     data: {
       date: "2026-02-31",
       startTime: "10:00",
@@ -480,6 +523,7 @@ test("calendar APIs enforce date validity, slot conflict locks, and busy-only re
 
   // 2. Reject invalid time ranges (endTime <= startTime)
   const badRangeRes = await request.post("/api/calendar/events", {
+    headers: ADMIN_AUTH_HEADERS,
     data: {
       date: "2026-12-10",
       startTime: "14:00",
@@ -530,7 +574,80 @@ test("calendar APIs enforce date validity, slot conflict locks, and busy-only re
   });
   expect(dupBkg.status()).toBe(409);
 
-  await request.patch("/api/calendar", { data: { action: "reset" } });
+  await request.patch("/api/calendar", {
+    headers: ADMIN_AUTH_HEADERS,
+    data: { action: "reset" },
+  });
+});
+
+test("admin routes and APIs are locked behind passkey login and logout revokes access", async ({ page, request, isMobile }) => {
+  if (isMobile) return;
+
+  // 1. Unauthenticated /admin redirects to /admin/login
+  await page.goto("/admin", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/admin\/login/);
+
+  // 2. Unauthenticated admin API endpoints fail closed with 401
+  const [studioGet, calGet, astGet, waitlistPatch, studioPatch] = await Promise.all([
+    request.get("/api/studio?scope=admin"),
+    request.get("/api/calendar?scope=admin"),
+    request.get("/api/assistant/status?scope=admin"),
+    request.patch("/api/waitlist", { data: { id: "wl_test", status: "contacted" } }),
+    request.patch("/api/studio", { data: { action: "reset" } }),
+  ]);
+  expect(studioGet.status()).toBe(401);
+  expect(calGet.status()).toBe(401);
+  expect(astGet.status()).toBe(401);
+  expect(waitlistPatch.status()).toBe(401);
+  expect(studioPatch.status()).toBe(401);
+
+  // 3. Invalid passkey stays on /admin/login and shows error
+  await page.getByTestId("admin-passkey-input").fill("wrong-passkey");
+  await page.getByTestId("admin-login-submit").click();
+  await expect(page.getByTestId("admin-login-error")).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/login/);
+
+  // 4. Valid passkey logs into /admin
+  await page.getByTestId("admin-passkey-input").fill(E2E_ADMIN_TOKEN);
+  await page.getByTestId("admin-login-submit").click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByText("PASSKEY AUTH · ACTIVE")).toBeVisible();
+
+  // 5. Logout revokes cookie session
+  await page.getByTestId("admin-logout-btn").click();
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await page.goto("/admin", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/admin\/login/);
+});
+
+test("#products displays Coming Soon pipeline cards wired to waitlist modal", async ({ page, isMobile }) => {
+  if (isMobile) return;
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  const comingSoon = page.locator('[data-products-coming-soon="true"]');
+  await comingSoon.scrollIntoViewIfNeeded();
+  await expect(comingSoon).toBeVisible();
+  await expect(comingSoon).toContainText("TAI Platform & Gateway");
+  await expect(comingSoon).toContainText("ThinkAI Agent Kits");
+
+  await page.locator('[data-coming-soon-cta="tai-platform-gateway"]').click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("TAI Platform & Gateway");
+  await expect(dialog).toContainText(/COMING SOON|SẮP TRIỂN KHAI/i);
+
+  await dialog.getByPlaceholder(/Enter your email|Email nhận thông báo/i).fill("e2e-products@thinkai.id.vn");
+  await dialog.getByRole("button", { name: /Notify Me|Nhận thông báo/i }).click();
+  await expect(dialog.getByTestId("waitlist-confirmation")).toBeVisible();
+
+  await page.request.patch("/api/studio", {
+    headers: ADMIN_AUTH_HEADERS,
+    data: { action: "reset" },
+  });
+  expect(errors).toEqual([]);
+});
 });
 
 test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /admin hiding", async ({ page }) => {
@@ -588,6 +705,7 @@ test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /adm
   await expect(dialog).toBeHidden();
 
   // Hidden on /admin and TAI Harness tab available in Admin ERP
+  await loginAdmin(page);
   await page.goto("/admin", { waitUntil: "domcontentloaded" });
   await expect(page.locator('[data-tai-assistant-fab="true"]')).toHaveCount(0);
 

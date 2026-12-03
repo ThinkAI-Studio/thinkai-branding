@@ -1515,3 +1515,61 @@ export const projects: Project[] = [
     },
   },
 ];
+
+export type UpcomingProduct = {
+  id: string;
+  mark: string;
+  eta: string;
+  stack: string[];
+  featureKey: string;
+  content: Localized<{
+    title: string;
+    category: string;
+    summary: string;
+  }>;
+};
+
+export const upcomingProducts: UpcomingProduct[] = [
+  {
+    id: "tai-platform-gateway",
+    mark: "PLATFORM",
+    eta: "Q2 2026",
+    stack: ["Go 1.24", "Rust Axum", "PostgreSQL 17"],
+    featureKey: "TAI Platform & Gateway",
+    content: {
+      en: {
+        title: "TAI Platform & Gateway",
+        category: "Backend API · Inference Proxy · Audit Telemetry",
+        summary:
+          "Unified Go control plane and Rust streaming LLM gateway with advisory locks, RBAC sessions, and Prometheus observability.",
+      },
+      vi: {
+        title: "TAI Platform & Gateway",
+        category: "Backend API · Inference Proxy · Audit Telemetry",
+        summary:
+          "Control plane Go và LLM streaming gateway viết bằng Rust, tích hợp khóa lịch ACID, phiên RBAC và telemetry Prometheus.",
+      },
+    },
+  },
+  {
+    id: "thinkai-agent-kits",
+    mark: "AGENTS",
+    eta: "Q3 2026",
+    stack: ["SKILL.md", "MCP", "TypeScript"],
+    featureKey: "ThinkAI Agent Kits",
+    content: {
+      en: {
+        title: "ThinkAI Agent Kits",
+        category: "Agent Skills · Harness Tooling · Verification",
+        summary:
+          "Portable coding-agent playbooks, deterministic MCP connectors, and pre-configured DevOps verification pipelines.",
+      },
+      vi: {
+        title: "ThinkAI Agent Kits",
+        category: "Agent Skills · Harness Tooling · Kiểm chứng",
+        summary:
+          "Bộ playbook agent đa nền tảng, MCP connector chuẩn xác và pipeline kiểm chứng DevOps đóng gói sẵn.",
+      },
+    },
+  },
+];

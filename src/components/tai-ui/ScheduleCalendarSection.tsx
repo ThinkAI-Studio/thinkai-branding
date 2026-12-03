@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight, Clock, SlidersHorizontal } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -306,13 +305,6 @@ export function ScheduleCalendarSection() {
                       : "ACCEPTING BOOKINGS"}
                 </span>
               </span>
-              <Link
-                href="/admin"
-                className="tai-cal-toolbar-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 transition-colors"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>{isVi ? "Quản trị /admin" : "Admin"}</span>
-              </Link>
             </div>
           </RevealBlock>
 
@@ -601,8 +593,8 @@ export function ScheduleCalendarSection() {
                     </div>
                     <div className="text-[11px] opacity-85 mt-0.5">
                       {isVi
-                        ? "Lịch đang chờ duyệt ở /admin và sẽ hiển thị lên lịch công khai ngay khi xác nhận."
-                        : "Queued in /admin for confirmation and immediately locks the selected slot."}
+                        ? "Yêu cầu đã được ghi nhận và đang chờ xác nhận. Khung giờ đã chọn sẽ tự động giữ chỗ."
+                        : "Request received and queued for confirmation. Your selected slot is now held."}
                     </div>
                   </div>
                 </div>

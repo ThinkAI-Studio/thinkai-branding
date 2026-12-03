@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Bell,
   Bot,
@@ -25,6 +26,7 @@ import {
   Settings2,
   Sun,
   Trash2,
+  LogOut,
   Users,
   X,
 } from "lucide-react";
@@ -60,6 +62,7 @@ import type {
 type AdminTab = "overview" | "schedule" | "bookings" | "waitlist" | "cms" | "catalog" | "assistant" | "settings";
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const { language, toggleLanguage } = useLanguage();
   const isVi = language === "vi";
 
@@ -71,6 +74,7 @@ export default function AdminDashboardPage() {
     telemetry: TaiTelemetrySnapshot;
   } | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [authMode, setAuthMode] = useState<"token" | "local-dev" | "locked" | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -120,6 +124,10 @@ export default function AdminDashboardPage() {
       fetch("/api/studio?scope=admin", { cache: "no-store" }),
       fetch("/api/assistant/status?scope=admin", { cache: "no-store" }),
     ]);
+    if (calRes.status === 401 || studioRes.status === 401 || astRes.status === 401) {
+      router.replace("/admin/login?next=/admin");
+      return;
+    }
     if (calRes.ok) {
       const calData = (await calRes.json()) as CalendarStoreData;
       setStore(calData);
@@ -137,17 +145,31 @@ export default function AdminDashboardPage() {
       };
       setAssistantMeta(astData);
     }
-  }, [syncSettingsFields]);
+    }, [syncSettingsFields, router]);
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      fetch("/api/calendar?scope=admin", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
-      fetch("/api/studio?scope=admin", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
-      fetch("/api/assistant/status?scope=admin", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/calendar?scope=admin", { cache: "no-store" }),
+      fetch("/api/studio?scope=admin", { cache: "no-store" }),
+      fetch("/api/assistant/status?scope=admin", { cache: "no-store" }),
+      fetch("/api/admin/session", { cache: "no-store" }),
     ])
-      .then(([calData, stData, astData]) => {
+      .then(async ([calRes, stRes, astRes, sessRes]) => {
+        if (calRes.status === 401 || stRes.status === 401 || astRes.status === 401) {
+          router.replace("/admin/login?next=/admin");
+          return;
+        }
+        const [calData, stData, astData, sessData] = await Promise.all([
+          calRes.ok ? calRes.json() : null,
+          stRes.ok ? stRes.json() : null,
+          astRes.ok ? astRes.json() : null,
+          sessRes.ok ? (sessRes.json() as Promise<{ mode?: "token" | "local-dev" | "locked" }>) : null,
+        ]);
         if (cancelled) return;
+        if (sessData?.mode) {
+          setAuthMode(sessData.mode);
+        }
         if (calData) {
           setStore(calData as CalendarStoreData);
           syncSettingsFields(calData as CalendarStoreData);
@@ -188,7 +210,7 @@ export default function AdminDashboardPage() {
       window.removeEventListener("thinkai:theme-changed", syncTheme);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [syncSettingsFields]);
+  }, [syncSettingsFields, router]);
 
   const flashStatus = (msg: string) => {
     setStatusMessage(msg);
@@ -648,9 +670,15 @@ export default function AdminDashboardPage() {
               <span>/</span>
               <span className="text-white font-bold">{activeMeta.label}</span>
             </div>
-            <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 shrink-0">
-              LOCAL TEST MODE · NO AUTH
-            </span>
+            {authMode === "token" ? (
+              <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300 shrink-0">
+                PASSKEY AUTH · ACTIVE
+              </span>
+            ) : authMode === "local-dev" ? (
+              <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 shrink-0">
+                LOCAL TEST MODE · NO AUTH
+              </span>
+            ) : null}
           </div>
 
           {/* Center Global ERP Search with ⌘K */}
@@ -769,6 +797,22 @@ export default function AdminDashboardPage() {
             >
               {language === "en" ? "VI" : "EN"}
             </button>
+            {authMode === "token" && (
+              <button
+                type="button"
+                data-testid="admin-logout-btn"
+                onClick={() => {
+                  void fetch("/api/admin/session", { method: "DELETE" }).finally(() => {
+                    router.push("/admin/login");
+                  });
+                }}
+                aria-label={isVi ? "Đăng xuất Admin" : "Sign out"}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-mono font-bold text-red-300 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{isVi ? "Thoát" : "Sign out"}</span>
+              </button>
+            )}
           </div>
         </header>
 
