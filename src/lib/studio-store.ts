@@ -110,6 +110,20 @@ function resolveStudioDataDir(): string {
   return path.join(process.cwd(), "data");
 }
 
+const LEGACY_ROUTE_PREFIXES: Array<[string, string]> = [
+  ["/wrapped", "/so-cong"],
+  ["/vault", "/moc-ban"],
+];
+
+function normalizeLegacyRoute(value: string): string {
+  for (const [legacy, current] of LEGACY_ROUTE_PREFIXES) {
+    if (value === legacy) return current;
+    if (value.startsWith(`${legacy}/`)) return `${current}${value.slice(legacy.length)}`;
+    if (value.startsWith(`${legacy}?`)) return `${current}${value.slice(legacy.length)}`;
+  }
+  return value;
+}
+
 const DATA_DIR = resolveStudioDataDir();
 const STUDIO_STORE_PATH = path.join(DATA_DIR, "studio-store.json");
 const MAX_WAITLIST_ENTRIES = 500;
@@ -314,7 +328,10 @@ async function readStudioStoreUnlocked(): Promise<StudioStoreData> {
     const parsed = JSON.parse(raw) as Partial<StudioStoreData>;
     const seed = createStudioSeedData();
     const resolved = {
-      announcement: { ...seed.announcement, ...(parsed.announcement ?? {}) },
+      announcement: {
+        ...seed.announcement,
+        ...(parsed.announcement ?? {}),
+      },
       profile: { ...seed.profile, ...(parsed.profile ?? {}) },
       assistant: { ...seed.assistant, ...(parsed.assistant ?? {}) },
       catalog: Array.isArray(parsed.catalog) ? parsed.catalog : seed.catalog,
@@ -322,6 +339,7 @@ async function readStudioStoreUnlocked(): Promise<StudioStoreData> {
       waitlist: Array.isArray(parsed.waitlist) ? parsed.waitlist : seed.waitlist,
       auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : seed.auditLog,
     };
+    resolved.announcement.href = normalizeLegacyRoute(resolved.announcement.href);
     studioMemoryFallback = resolved;
     return resolved;
   } catch (err) {

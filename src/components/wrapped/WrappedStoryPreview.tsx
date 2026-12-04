@@ -30,7 +30,7 @@ const THEME_TOKENS: Record<
   }
 > = {
   cobalt: {
-    label: "Cobalt Light",
+    label: "Cobalt",
     ink: "#06122B",
     bezelBg: "#FFFFFF",
     chinBg: "#E2ECFF",
@@ -442,7 +442,7 @@ export function WrappedStoryPreview() {
         }
       `}</style>
 
-      {/* Top Gumroad Toolbar: Device Mode + Style Switcher + User Name */}
+      {/* Top Toolbar: Device Mode + Style Switcher + User Name */}
       <div
         className={`rounded-2xl border-2 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 ${tok.outerCard}`}
         style={{ borderColor: tok.ink, boxShadow: `5px 5px 0 ${tok.ink}` }}
@@ -450,7 +450,7 @@ export function WrappedStoryPreview() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-black uppercase tracking-wider mr-1">
             <Sparkles className="w-3.5 h-3.5" style={{ color: tok.accentHex }} />
-            <span>{isVi ? "GUMROAD STORY" : "GUMROAD STORY"}</span>
+            <span>{isVi ? "TÂN THỔ MỘC STORY" : "NEO-RUSTIC STORY"}</span>
           </div>
 
           <button
@@ -473,7 +473,7 @@ export function WrappedStoryPreview() {
             }}
           >
             <Monitor className="w-3.5 h-3.5" />
-            <span>Desktop Monitor</span>
+            <span>{isVi ? "Màn hình" : "Desktop"}</span>
           </button>
 
           <button
@@ -496,7 +496,7 @@ export function WrappedStoryPreview() {
             }}
           >
             <Smartphone className="w-3.5 h-3.5" />
-            <span>iPhone 18 Pro Max</span>
+            <span>{isVi ? "Di động" : "Mobile"}</span>
           </button>
         </div>
 
@@ -531,11 +531,11 @@ export function WrappedStoryPreview() {
             className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border-2 font-mono text-[10px] font-bold"
             style={{ borderColor: tok.ink }}
           >
-            <span className="opacity-70">USER:</span>
+            <span className="opacity-70">{isVi ? "TÊN:" : "NAME:"}</span>
             <input
               type="text"
               data-testid="wrapped-badge-username-input"
-              aria-label="Company founder badge name"
+              aria-label={isVi ? "Tên trên thẻ nhân viên" : "Company founder badge name"}
               value={userName}
               maxLength={20}
               onChange={(e) => setUserName(e.target.value)}
@@ -552,7 +552,7 @@ export function WrappedStoryPreview() {
         </div>
       </div>
 
-      {/* Dual Hardware Model Frame: Desktop Studio Monitor vs iPhone 18 Pro Max */}
+      {/* Dual Hardware Model Frame: Desktop Studio Monitor vs Mobile */}
       <div className="flex flex-col items-center">
         <div
           className={`transition-all duration-300 ${
@@ -579,7 +579,7 @@ export function WrappedStoryPreview() {
               </div>
             )}
 
-            {/* iPhone 18 Pro Max Dynamic Island & Status Bar */}
+            {/* Mobile Dynamic Island & Status Bar */}
             {isMobile && (
               <div
                 className="flex items-center justify-between px-3 pb-2.5 pt-0.5 font-mono text-[11px] font-black"
@@ -597,8 +597,8 @@ export function WrappedStoryPreview() {
             )}
 
             <div className={isMobile ? "space-y-2.5" : "p-4 space-y-3"}>
-              {/* Segmented Gumroad Progress Rail */}
-              <div className="grid grid-cols-6 gap-1.5" role="tablist" aria-label="Wrapped preview slides">
+              {/* Segmented Progress Rail */}
+              <div className="grid grid-cols-6 gap-1.5" role="tablist" aria-label={isVi ? "Các trang Sổ Công" : "Work Ledger preview slides"}>
                 {[0, 1, 2, 3, 4, 5].map((i) => {
                   const isDone = i < slide;
                   const isActive = i === slide;
@@ -608,7 +608,7 @@ export function WrappedStoryPreview() {
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      aria-label={`Slide ${i + 1}`}
+                      aria-label={isVi ? `Trang ${i + 1}` : `Slide ${i + 1}`}
                       onClick={() => setSlide(i)}
                       className="relative h-2 rounded-full overflow-hidden border-2 cursor-pointer"
                       style={{ borderColor: tok.ink, backgroundColor: tok.bezelBg }}
@@ -671,7 +671,7 @@ export function WrappedStoryPreview() {
                       {[
                         { k: isVi ? "CHUỖI DÀI NHẤT" : "LONGEST STREAK", v: d.longestStreak, suffix: "d" },
                         { k: isVi ? "NGÀY ACTIVE" : "ACTIVE DAYS", v: d.activeDays, suffix: "" },
-                        { k: "GIT COMMITS", v: d.gitCommits, suffix: "" },
+                        { k: isVi ? "COMMIT GIT" : "GIT COMMITS", v: d.gitCommits, suffix: "" },
                         { k: isVi ? "HIỆN TẠI" : "CURRENT", v: d.currentStreak, suffix: "d" },
                       ].map((s, idx) => (
                         <div
@@ -928,7 +928,7 @@ export function WrappedStoryPreview() {
                   <button
                     type="button"
                     onClick={() => setPlaying((p) => !p)}
-                    aria-label={playing ? "Pause autoplay" : "Play autoplay"}
+                    aria-label={playing ? (isVi ? "Dừng tự động chuyển" : "Pause autoplay") : (isVi ? "Bật tự động chuyển" : "Play autoplay")}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 font-mono text-[11px] font-extrabold cursor-pointer transition-transform active:translate-y-0.5"
                     style={{
                       borderColor: tok.ink,
@@ -975,8 +975,8 @@ export function WrappedStoryPreview() {
                   color: theme === "obsidian" ? "#F8FAFC" : "#06122B",
                 }}
               >
-                <span>TAI-WRAPPED STUDIO DISPLAY</span>
-                <span>GUMROAD · NEO-BRUTAL EDITION</span>
+                <span>{isVi ? "SỔ CÔNG · MÀN HÌNH STUDIO" : "WORK LEDGER · STUDIO DISPLAY"}</span>
+                <span>{isVi ? "TÂN THỔ MỘC · ẤN BẢN THỦ CÔNG" : "NEO-RUSTIC · HANDMADE EDITION"}</span>
               </div>
             )}
           </div>

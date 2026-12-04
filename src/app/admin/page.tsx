@@ -449,7 +449,7 @@ export default function AdminDashboardPage() {
           {
             id: "waitlist" as const,
             icon: Inbox,
-            label: isVi ? "Waitlist & Inbox" : "Waitlist & Inbox",
+            label: isVi ? "Đăng ký & Hộp thư" : "Waitlist & Inbox",
             badge: newWaitlistCount,
             badgeTone: newWaitlistCount > 0 ? ("accent" as const) : ("neutral" as const),
           },
@@ -480,7 +480,7 @@ export default function AdminDashboardPage() {
           {
             id: "assistant" as const,
             icon: Bot,
-            label: isVi ? "TAI Harness (AI)" : "TAI Harness (AI)",
+            label: "TAI Harness (AI)",
             badge: assistantMeta?.telemetry.totalRequests ?? 0,
             badgeTone: "neutral" as const,
           },

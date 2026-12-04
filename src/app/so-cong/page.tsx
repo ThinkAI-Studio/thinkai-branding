@@ -140,7 +140,9 @@ export default function WrappedPage() {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
             {isVi ? "8 Agent CLIs được hỗ trợ tự động" : "8 Supported Agent CLIs Out of the Box"}
           </h2>
-          <span className="font-mono text-xs text-[#7dd3fc]">SINGLE MCP &amp; CLI · ZERO NATIVE BUILD</span>
+          <span className="font-mono text-xs text-[#7dd3fc]">
+            {isVi ? "MỘT MCP & CLI · KHÔNG BUILD NATIVE" : "SINGLE MCP & CLI · ZERO NATIVE BUILD"}
+          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

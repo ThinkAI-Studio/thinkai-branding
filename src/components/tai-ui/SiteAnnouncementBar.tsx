@@ -74,7 +74,7 @@ export function SiteAnnouncementBar() {
             <span>
               {copiedPrompt
                 ? isVi ? "Đã chép!" : "Copied!"
-                : isVi ? "Copy Prompt" : "Copy Prompt"}
+                : isVi ? "Sao chép prompt" : "Copy Prompt"}
             </span>
           </button>
 

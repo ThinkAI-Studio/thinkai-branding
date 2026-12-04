@@ -158,6 +158,84 @@ test("defaults to Vietnamese when browser system language is vi-VN", async ({ br
   await context.close();
 });
 
+test("i18n guard: no placeholder ternaries or leftover brand names in source", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const { join } = await import("node:path");
+
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) files.push(full);
+    }
+  };
+  walk("src");
+
+  const placeholderTernary = /isVi\s*\?\s*"([^"]*)"\s*:\s*"\1"/;
+  const offenders: string[] = [];
+
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    const match = source.match(placeholderTernary);
+    if (match) offenders.push(`${file} → isVi ? "${match[1]}" : "${match[1]}"`);
+    if (/GUMROAD|Gumroad/.test(source)) offenders.push(`${file} → leftover "Gumroad" brand label`);
+  }
+
+  expect(offenders).toEqual([]);
+});
+
+test("i18n guard: navigation and chrome translate across every public route", async ({ page, isMobile }) => {
+  const routes = ["/", "/moc-ban", "/so-cong", "/courses", "/account", "/pricing"];
+
+  const headerText = async () => {
+    if (isMobile) {
+      await page.getByRole("button", { name: "Toggle navigation menu" }).click();
+      const drawer = page.getByTestId("mobile-nav-drawer");
+      const text = await drawer.innerText();
+      await page.keyboard.press("Escape");
+      return text;
+    }
+    return page.locator("header").innerText();
+  };
+
+  await page.addInitScript(() => localStorage.setItem("portfolio-language", "en"));
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    const englishNav = await headerText();
+    expect(englishNav, `${route} EN nav`).toContain("Woodblock");
+    expect(englishNav, `${route} EN nav`).toContain("Work Ledger");
+  }
+
+  await page.addInitScript(() => localStorage.setItem("portfolio-language", "vi"));
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    const vietnameseNav = await headerText();
+    expect(vietnameseNav, `${route} VI nav`).toContain("Mộc Bản");
+    expect(vietnameseNav, `${route} VI nav`).toContain("Sổ Công");
+  }
+});
+
+test("i18n guard: renamed sections translate their chrome instead of keeping English", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("portfolio-language", "vi"));
+
+  await page.goto("/moc-ban");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.getByRole("link", { name: /Xem demo/i }).first()).toBeVisible();
+  await expect(page.getByText("Live Demo", { exact: true })).toHaveCount(0);
+
+  await page.goto("/so-cong");
+  const story = page.getByTestId("wrapped-story-preview");
+  await expect(story).toBeVisible();
+  await expect(story.getByRole("button", { name: "Di động" })).toBeVisible();
+  await expect(story.getByRole("button", { name: "Màn hình" })).toBeVisible();
+
+  await page.goto("/account");
+  await expect(page.getByRole("button", { name: /Hồ sơ & Phiên/i })).toBeVisible();
+});
+
 test("architecture and case study product route is responsive and accessible", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("body")).toBeVisible();
@@ -895,7 +973,7 @@ test("year-end announcement banner and /so-cong page render interactive story an
   await page.getByTestId("wrapped-slide-next").click();
   await expect(indicator).toHaveText("3 / 6");
 
-  // 5. Switch Desktop Monitor <-> iPhone 18 Pro Max views and inspect Finale 2 interactive 3D employee badges
+  // 5. Switch Desktop <-> Mobile views and inspect Finale 2 interactive employee badges
   await page.getByTestId("wrapped-device-mobile").click();
   await expect(storyPreview).toHaveAttribute("data-wrapped-device", "mobile");
   await page.getByTestId("wrapped-device-desktop").click();

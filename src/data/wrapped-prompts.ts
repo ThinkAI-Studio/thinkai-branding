@@ -118,7 +118,7 @@ Hãy thực hiện đúng các bước sau:
    - Tổng tokens, Prompt Cache Hit Rate (%) và chi phí ước tính đã tiết kiệm nhờ cache
    - Nhịp độ code (Chronotype, giờ cao điểm) & Top autonomous tools hay dùng nhất
    - Danh hiệu (Archetype) của năm 2026 & cặp Nhân viên AI xuất sắc nhất + Tên User
-5. Nhắc tôi đường dẫn mở file ./tai-wrapped-2026.html bằng trình duyệt (thiết kế Gumroad Tân Thô Mộc có cả chế độ Desktop Monitor & iPhone 18 Pro Max, 4 preset màu Cobalt/Paper/Obsidian/Emerald, kèm 2 thẻ nhân viên 3D ở cuối và nút tải Poster PNG 1200x630) + xác nhận MCP "tai-wrapped" đã đăng ký thành công.`;
+5. Nhắc tôi đường dẫn mở file ./tai-wrapped-2026.html bằng trình duyệt (thiết kế Tân Thổ Mộc có cả chế độ Màn hình Desktop & Di động, 4 preset màu Cobalt/Paper/Obsidian/Emerald, kèm 2 thẻ nhân viên ở cuối và nút tải Poster PNG 1200x630) + xác nhận MCP "tai-wrapped" đã đăng ký thành công.`;
   }
 
   return `I want a 2026 "Spotify Wrapped" engineering summary across my local AI coding agents using the MIT-licensed open-source tool tai-wrapped (ThinkAI-Studio/tai-wrapped).
@@ -141,7 +141,7 @@ Follow these exact steps:
    - Total token volume, Prompt Cache hit rate (%), and estimated cache savings
    - Peak coding hour, chronotype, and top autonomous tool calls
    - My 2026 Builder Archetype & Best AI Employee + Founder duo
-5. Show me the exact path to open ./tai-wrapped-2026.html in a browser (Gumroad Neo-Brutalist Story supporting both Desktop Monitor and iPhone 18 Pro Max views, 4 palettes defaulting to Cobalt Blue & White, ending with 2 interactive 3D acrylic employee lanyard badges and 1200x630 PNG poster export) and confirm the "tai-wrapped" MCP entry was added.`;
+5. Show me the exact path to open ./tai-wrapped-2026.html in a browser (Neo-Rustic Story supporting both Desktop and Mobile views, 4 palettes defaulting to Cobalt Blue & White, ending with 2 interactive employee lanyard badges and 1200x630 PNG poster export) and confirm the "tai-wrapped" MCP entry was added.`;
 }
 
 export function getWrappedMcpInstallPrompt(lang: "en" | "vi"): string {
