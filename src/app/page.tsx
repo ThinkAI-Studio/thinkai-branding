@@ -257,8 +257,7 @@ export default function PortfolioPage() {
                         <div className="pt-2 border-t border-white/[0.06]">
                           <button
                             type="button"
-                            data-coming-soon={item.content[language].title}
-                            data-coming-soon-slug={item.id}
+                            data-coming-soon-cta={item.id}
                             onClick={() => setPendingProduct(item.featureKey)}
                             className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.18] text-xs font-semibold text-white transition-colors cursor-pointer"
                           >
