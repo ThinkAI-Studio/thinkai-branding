@@ -154,11 +154,11 @@ export function createStudioSeedData(): StudioStoreData {
   return {
     announcement: {
       enabled: true,
-      badgeEn: "2026 WRAPPED",
-      badgeVi: "TỔNG KẾT 2026",
+      badgeEn: "2026 WORK LEDGER",
+      badgeVi: "SỔ CÔNG 2026",
       textEn: "2026 is almost over — see how you & your AI coding agents shipped all year with tai-wrapped.",
       textVi: "Sắp hết năm 2026 — xem cả năm qua bạn & AI Agent đã code cùng nhau thế nào với tai-wrapped.",
-      href: "/wrapped",
+      href: "/so-cong",
     },
     profile: {
       name: "Nguyễn Bình Minh",

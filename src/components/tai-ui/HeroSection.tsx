@@ -17,7 +17,7 @@ interface HeroSectionProps {
 const STUDIO_DOCK_ITEMS = [
   {
     num: "01",
-    href: "/vault",
+    href: "/moc-ban",
     en: { title: "Vault", sub: "Templates & SKILL.md" },
     vi: { title: "Vault", sub: "Templates & SKILL.md" },
   },
@@ -178,7 +178,7 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
 
                 <WipeButton
                   as="a"
-                  href="/vault"
+                  href="/moc-ban"
                   wipeColor="#162230"
                   textColor="#ededed"
                   hoverTextColor="#e8f6ff"

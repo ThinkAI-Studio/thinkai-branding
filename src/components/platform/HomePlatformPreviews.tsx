@@ -218,10 +218,10 @@ export function HomeVaultPreview() {
 
             <div>
               <Link
-                href="/vault"
+                href="/moc-ban"
                 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#7dd3fc] hover:text-white transition-colors"
               >
-                <span>{isVi ? "Mở trang Vault đầy đủ" : "Open full Vault workspace"}</span>
+                <span>{isVi ? "Mở trang Mộc Bản đầy đủ" : "Open full Woodblock library"}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -274,7 +274,7 @@ export function HomeVaultPreview() {
                         </span>
                         {liveItem ? (
                           <Link
-                            href={`/vault/preview/${liveItem.slug}`}
+                            href={`/moc-ban/preview/${liveItem.slug}`}
                             className="px-3 py-1.5 rounded-lg bg-[#ededed] hover:bg-white border border-white/20 font-mono text-[11px] font-bold text-[#05070a] transition-colors"
                           >
                             {isVi ? "Xem Demo" : "Live Demo"}
@@ -303,7 +303,7 @@ export function HomeVaultPreview() {
       <ApiPendingModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        featureName={tab === "templates" ? "ThinkAI Vault Templates" : "ThinkAI AI Agent Skills"}
+        featureName={tab === "templates" ? (isVi ? "Mẫu Mộc Bản ThinkAI" : "ThinkAI Woodblock Templates") : "ThinkAI AI Agent Skills"}
         endpointPath={tab === "templates" ? "/v1/vault?kind=template" : "/v1/vault?kind=skill"}
       />
     </section>

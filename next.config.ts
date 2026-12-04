@@ -15,6 +15,30 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/vault",
+        destination: "/moc-ban",
+        permanent: true,
+      },
+      {
+        source: "/vault/:path*",
+        destination: "/moc-ban/:path*",
+        permanent: true,
+      },
+      {
+        source: "/wrapped",
+        destination: "/so-cong",
+        permanent: true,
+      },
+      {
+        source: "/wrapped/:path*",
+        destination: "/so-cong/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

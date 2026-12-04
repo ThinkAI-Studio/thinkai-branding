@@ -43,7 +43,7 @@ export default function WrappedPage() {
 
   return (
     <PlatformPageShell
-      eyebrow="tai-wrapped · 2026"
+      eyebrow={isVi ? "Sổ Công · 2026" : "Work Ledger · 2026"}
       statusBadge={isVi ? "MIỄN PHÍ (MIT) · 100% LOCAL · 0 DATA UPLOAD" : "FREE (MIT) · 100% LOCAL · ZERO UPLOAD"}
       title={
         isVi
@@ -170,8 +170,8 @@ export default function WrappedPage() {
               ? "Đang tìm thêm prompt UI & shader chuẩn ThinkAI?"
               : "Looking for ThinkAI UI & shader prompts?"}
           </span>
-          <Link href="/vault" className="text-[#7dd3fc] hover:text-white underline underline-offset-4">
-            {isVi ? "Khám phá ThinkAI Vault (MIT) ->" : "Open ThinkAI Vault (MIT) ->"}
+          <Link href="/moc-ban" className="text-[#7dd3fc] hover:text-white underline underline-offset-4">
+            {isVi ? "Khám phá ThinkAI Mộc Bản (MIT) ->" : "Open ThinkAI Woodblock (MIT) ->"}
           </Link>
         </div>
       </section>

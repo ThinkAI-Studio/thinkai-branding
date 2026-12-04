@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const publicRoutes = ["/vault", "/wrapped", "/courses", "/customers", "/community", "/affiliates"].map(
+  const publicRoutes = ["/moc-ban", "/so-cong", "/courses", "/customers", "/community", "/affiliates"].map(
     (route) => ({
       url: `${SITE_URL}${route}`,
       lastModified: new Date(),

@@ -147,8 +147,8 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
               </h3>
               <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
-                  <Link href="/wrapped" className="hover:text-white transition-colors">
-                    2026 Wrapped
+                  <Link href="/so-cong" className="hover:text-white transition-colors">
+                    {isVi ? "Sổ Công 2026" : "2026 Work Ledger"}
                   </Link>
                 </li>
                 <li>
@@ -157,7 +157,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   </Link>
                 </li>
                 <li>
-                  <Link href="/vault" className="hover:text-white transition-colors">
+                  <Link href="/moc-ban" className="hover:text-white transition-colors">
                     MIT Open-Source
                   </Link>
                 </li>
@@ -174,19 +174,19 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
               </ul>
             </div>
 
-            {/* Col 2: Vault */}
+            {/* Col 2: Woodblock */}
             <div className="space-y-3">
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
-                Vault
+                {isVi ? "Mộc Bản" : "Woodblock"}
               </h3>
               <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
-                  <Link href="/vault?tab=templates" className="hover:text-white transition-colors">
+                  <Link href="/moc-ban?tab=templates" className="hover:text-white transition-colors">
                     Design Templates
                   </Link>
                 </li>
                 <li>
-                  <Link href="/vault?tab=skills" className="hover:text-white transition-colors">
+                  <Link href="/moc-ban?tab=skills" className="hover:text-white transition-colors">
                     AI Agent Skills
                   </Link>
                 </li>

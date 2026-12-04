@@ -36,10 +36,10 @@ function buildStaticStudioDocs(profile: {
       category: "vault",
       tags: ["tai", "tai-v1-small", "harness", "plugin", "vault", "chatbot", "gemma", "wrapper"],
       contentEn:
-        "TAI Harness is ThinkAI Studio's portable TypeScript AI assistant framework packaged for /vault. It supports a virtual model alias (tai-v1-small), dual-adapter routing (Custom OpenAI-compatible Wrapper -> Google AI Studio Gemma 4 31B -> Local Knowledge Fallback), prompt-injection guardrails, sliding-window rate limits, and SRE telemetry.",
+        "TAI Harness is ThinkAI Studio's portable TypeScript AI assistant framework packaged for /moc-ban. It supports a virtual model alias (tai-v1-small), dual-adapter routing (Custom OpenAI-compatible Wrapper -> Google AI Studio Gemma 4 31B -> Local Knowledge Fallback), prompt-injection guardrails, sliding-window rate limits, and SRE telemetry.",
       contentVi:
-        "TAI Harness là bộ khung trợ lý AI viết bằng TypeScript của ThinkAI Studio, được đóng gói thành plugin cho /vault. Hỗ trợ model alias (tai-v1-small), dual-adapter routing (Custom Wrapper chuẩn OpenAI -> Google AI Studio Gemma 4 31B -> Local Knowledge Fallback), guardrail chống prompt injection, rate limit và telemetry SRE.",
-      href: "/vault",
+        "TAI Harness là bộ khung trợ lý AI viết bằng TypeScript của ThinkAI Studio, được đóng gói thành plugin cho /moc-ban. Hỗ trợ model alias (tai-v1-small), dual-adapter routing (Custom Wrapper chuẩn OpenAI -> Google AI Studio Gemma 4 31B -> Local Knowledge Fallback), guardrail chống prompt injection, rate limit và telemetry SRE.",
+      href: "/moc-ban",
     },
   ];
 

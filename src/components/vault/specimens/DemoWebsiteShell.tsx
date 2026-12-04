@@ -82,7 +82,7 @@ export function DemoWebsiteShell({
       <header className="relative z-20 w-full max-w-6xl mx-auto px-6 sm:px-10 pt-6 pb-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">
           <Link
-            href="/vault"
+            href="/moc-ban"
             className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
           >
             <svg
@@ -135,7 +135,7 @@ export function DemoWebsiteShell({
 
         <div className="flex items-center gap-4">
           <Link
-            href="/vault"
+            href="/moc-ban"
             className={`hidden sm:inline-flex items-center gap-1 text-[13px] transition-colors ${
               isSeasonal ? "text-neutral-600 hover:text-black" : "text-neutral-400 hover:text-white"
             }`}
@@ -203,7 +203,7 @@ export function DemoWebsiteShell({
           </button>
 
           <Link
-            href="/vault"
+            href="/moc-ban"
             className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium border transition-colors ${
               isSeasonal
                 ? "border-black/15 text-[#141414] hover:bg-black/5"

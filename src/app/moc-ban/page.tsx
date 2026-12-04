@@ -119,9 +119,9 @@ export default function VaultPage() {
 
   return (
     <PlatformPageShell
-      eyebrow="ThinkAI Vault"
+      eyebrow={isVi ? "ThinkAI Mộc Bản" : "ThinkAI Woodblock"}
       statusBadge={isVi ? "100% MIỄN PHÍ · MÃ NGUỒN MỞ (MIT)" : "100% FREE · OPEN-SOURCE (MIT)"}
-      title={isVi ? "Kho Background & UI Skill Chuẩn Sản Xuất" : "Open-Source Background & UI Skill Vault"}
+      title={isVi ? "Mộc Bản · Background & UI Skill Chuẩn Sản Xuất" : "Woodblock · Open-Source Background & UI Skill Library"}
       subtitle={
         isVi
           ? "Bấm Copy Prompt dùng ngay cho agent CLI, hoặc mở Live Demo để xem background vận hành trên website mẫu toàn màn hình."
@@ -175,7 +175,7 @@ export default function VaultPage() {
             placeholder={
               isVi ? "Tìm shader, background, skill..." : "Filter shaders, backgrounds, skills..."
             }
-            aria-label={isVi ? "Lọc danh mục Vault" : "Filter vault items"}
+            aria-label={isVi ? "Lọc danh mục Mộc Bản" : "Filter Woodblock items"}
             className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#050609] border border-white/[0.1] text-xs font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#38bdf8]"
           />
         </div>
@@ -303,7 +303,7 @@ export default function VaultPage() {
                   : "Original AI Agent SKILL.md packs are currently queued in the pipeline below."
                 : isVi
                   ? "Không tìm thấy specimen phù hợp với từ khóa."
-                  : "No Vault specimens matched your current filter."}
+                  : "No Woodblock specimens matched your current filter."}
             </p>
             {query.trim() && (
               <button
@@ -372,7 +372,7 @@ export default function VaultPage() {
       <ApiPendingModal
         isOpen={pendingModalOpen}
         onClose={() => setPendingModalOpen(false)}
-        featureName="ThinkAI Open-Source Vault Bundle"
+        featureName={isVi ? "Bộ Mộc Bản Mã Nguồn Mở ThinkAI" : "ThinkAI Open-Source Woodblock Bundle"}
         endpointPath={PLATFORM_ENDPOINTS.vault}
       />
     </PlatformPageShell>

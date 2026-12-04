@@ -33,7 +33,7 @@ export const VAULT_SPECIMENS: VaultSpecimen[] = [
     summaryVi:
       "Nền radar cực WebGL2 hệ màu OKLab (dark-native) với lưới echo 6px, vòng bearing mảnh và 0 tài nguyên ảnh ngoài.",
     stack: ["WebGL2 GLSL", "OKLab", "Dark Native", "Zero Deps"],
-    previewPath: "/vault/preview/thinkai-orbital-radar",
+    previewPath: "/moc-ban/preview/thinkai-orbital-radar",
     previewImage: "/vault/thinkai-orbital-radar.png",
     masterPrompt: `# Master Prompt: ThinkAI Orbital Radar Website Background (MIT · Dark Native)
 
@@ -76,7 +76,7 @@ export const VAULT_SPECIMENS: VaultSpecimen[] = [
     summaryVi:
       "Nền địa hình FBM 5 tầng dark-native vẽ đường đồng mức chống răng cưa bằng fwidth(), không tốn dung lượng ảnh.",
     stack: ["WebGL2 GLSL", "fwidth() ISO", "Dark Native", "OKLab"],
-    previewPath: "/vault/preview/thinkai-topographic-contours",
+    previewPath: "/moc-ban/preview/thinkai-topographic-contours",
     previewImage: "/vault/thinkai-topographic-contours.png",
     masterPrompt: `# Master Prompt: ThinkAI Topographic Contours Website Background (MIT · Dark Native)
 
@@ -117,7 +117,7 @@ export const VAULT_SPECIMENS: VaultSpecimen[] = [
     summaryVi:
       "Lưới bento bất đối xứng 2:1 chuẩn dark-native hiển thị telemetry hạ tầng với các card đồng tâm và số liệu tabular.",
     stack: ["Next.js 16", "Tailwind v4", "Concentric UI", "Dark Native"],
-    previewPath: "/vault/preview/thinkai-bento-telemetry",
+    previewPath: "/moc-ban/preview/thinkai-bento-telemetry",
     previewImage: "/vault/thinkai-bento-telemetry.png",
     masterPrompt: `# Master Prompt: ThinkAI Bento Telemetry Template (MIT · Dark Native)
 
@@ -159,7 +159,7 @@ export const VAULT_SPECIMENS: VaultSpecimen[] = [
     summaryVi:
       "SKILL.md nền núi 3D dark-native với 64 dải horizon Three.js, occlusion skirt chống xuyên lớp, đường đỉnh fwidth() 1px và sóng địa chấn.",
     stack: ["SKILL.md", "Three.js", "GLSL fwidth()", "Dark Native"],
-    previewPath: "/vault/preview/thinkai-alpine-3d-peaks",
+    previewPath: "/moc-ban/preview/thinkai-alpine-3d-peaks",
     previewImage: "/vault/thinkai-alpine-3d-peaks.png",
     masterPrompt: `---
 name: thinkai-alpine-3d-peaks
@@ -204,7 +204,7 @@ Use this \`SKILL.md\` when designing a dark-native hero or landing website backg
     summaryVi:
       "SKILL.md nền lửa quá tải cháy ngang liên tục 60fps theo dạng pixel-grid 8px kết hợp tàn lửa ASCII trôi ngang toàn màn hình.",
     stack: ["SKILL.md", "Horizontal Fire", "8px Pixel Canvas", "Dark Native"],
-    previewPath: "/vault/preview/thinkai-overcharge-ignition",
+    previewPath: "/moc-ban/preview/thinkai-overcharge-ignition",
     previewImage: "/vault/thinkai-overcharge-ignition.png",
     masterPrompt: `---
 name: thinkai-overcharge-ignition
@@ -254,7 +254,7 @@ Use this \`SKILL.md\` when the website needs an energetic thermal/plasma atmosph
     summaryVi:
       "SKILL.md nền website độc lập dựng vệ tinh 3D PBR chi tiết nằm chính giữa và bắn tia laser dọc tâm trang (dark-native).",
     stack: ["SKILL.md", "Three.js PBR", "MSAA RenderTarget", "Dark Native"],
-    previewPath: "/vault/preview/thinkai-orbital-satellite-beam",
+    previewPath: "/moc-ban/preview/thinkai-orbital-satellite-beam",
     previewImage: "/vault/thinkai-orbital-satellite-beam.png",
     masterPrompt: `---
 name: thinkai-orbital-satellite-beam
@@ -294,7 +294,7 @@ Use this \`SKILL.md\` when crafting an independent dark-native hero background (
     summaryVi:
       "SKILL.md nền biển đêm 3D (dark-native): 6 lớp sóng Gerstner, khúc xạ Beer-Lambert, phản chiếu trăng và gợn sóng khi rê/click chuột.",
     stack: ["SKILL.md", "Three.js Ocean", "Dark Native", "Raycast Wake"],
-    previewPath: "/vault/preview/thinkai-moonlit-3d-ocean",
+    previewPath: "/moc-ban/preview/thinkai-moonlit-3d-ocean",
     previewImage: "/vault/thinkai-moonlit-3d-ocean.png",
     masterPrompt: `---
 name: thinkai-moonlit-3d-ocean
@@ -333,7 +333,7 @@ Use this \`SKILL.md\` when the user wants a calm, dark-native atmospheric midnig
     summaryVi:
       "SKILL.md dựng nền tủ rack Homelab 3D dark-native — AI agent sẽ hỏi danh sách thiết bị bạn đang có (Mini-PC, NAS, switch, UPS, PDU) trước khi code.",
     stack: ["SKILL.md", "Three.js Rack", "Agent Intake", "Dark Native"],
-    previewPath: "/vault/preview/thinkai-homelab-3d-rack",
+    previewPath: "/moc-ban/preview/thinkai-homelab-3d-rack",
     previewImage: "/vault/thinkai-homelab-3d-rack.png",
     masterPrompt: `---
 name: thinkai-homelab-3d-rack
@@ -372,7 +372,7 @@ Keep the scene dark-native (\`#05070a\`); do NOT waste effort building an invert
     summaryVi:
       "SKILL.md nền giấy ấm 4 mùa (Xuân đào phai, Hạ nắng dịu, Thu gió lá bay, Đông sương băng rạn) chừa sáng trung tâm tuyệt đối rõ chữ.",
     stack: ["SKILL.md", "CSS + Inline SVG", "4 Seasons", "Zero Bitmaps"],
-    previewPath: "/vault/preview/thinkai-four-seasons-atmosphere",
+    previewPath: "/moc-ban/preview/thinkai-four-seasons-atmosphere",
     previewImage: "/vault/thinkai-four-seasons-atmosphere.png",
     masterPrompt: `---
 name: thinkai-four-seasons-atmosphere
@@ -409,7 +409,7 @@ Use this \`SKILL.md\` for storytelling, portfolio, or editorial websites where t
     summaryVi:
       "SKILL.md tạo nền ký tự đặc biệt trên HTML5 Canvas (#010103 dark-native) gợn sóng và sáng theo con trỏ — AI agent sẽ hỏi bạn chọn bộ ký tự gì trước khi code.",
     stack: ["SKILL.md", "2D Canvas DPR", "Agent Intake", "Dark Native"],
-    previewPath: "/vault/preview/thinkai-glyph-matrix-canvas",
+    previewPath: "/moc-ban/preview/thinkai-glyph-matrix-canvas",
     previewImage: "/vault/thinkai-glyph-matrix-canvas.png",
     masterPrompt: `---
 name: thinkai-glyph-matrix-canvas

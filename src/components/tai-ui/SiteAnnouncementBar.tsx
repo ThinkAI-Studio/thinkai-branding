@@ -52,7 +52,7 @@ export function SiteAnnouncementBar() {
     >
       <div className="tai-surface-card tai-micro-bevel rounded-xl bg-[#090d14]/95 border border-[#38bdf8]/35 px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 text-xs font-mono">
         <Link
-          href={ann.href || "/wrapped"}
+          href={ann.href || "/so-cong"}
           className="flex items-center gap-2.5 text-neutral-200 hover:text-white transition-colors min-w-0 flex-1"
         >
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#2985b8]/20 text-[#7dd3fc] font-bold uppercase shrink-0">

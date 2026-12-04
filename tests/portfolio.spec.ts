@@ -13,8 +13,8 @@ async function loginAdmin(page: Page) {
 const htmlRoutes = [
   "/",
   "/about",
-  "/vault",
-  "/wrapped",
+  "/moc-ban",
+  "/so-cong",
   "/courses",
   "/community",
   "/customers",
@@ -328,7 +328,7 @@ test("ponytail boxes animate continuously without hover frame jitter", async ({ 
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
-  await page.goto("/vault");
+  await page.goto("/moc-ban");
   const frame = page.locator("[data-ponytail-canvas-frame]").first();
   await expect(frame).toBeVisible();
   await frame.scrollIntoViewIfNeeded();
@@ -478,7 +478,7 @@ test("coming soon modal captures waitlist signup and syncs with full /admin cont
 
   await loginAdmin(page);
   await page.request.patch("/api/studio", { data: { action: "reset" } });
-  await page.goto("/vault");
+  await page.goto("/moc-ban");
 
   await page.getByRole("button", { name: /Download Template|Tải Template/i }).first().click();
   const dialog = page.getByRole("dialog");
@@ -760,8 +760,8 @@ test("vault renders free MIT REA-verified specimens with live search, prompt cop
   await expect(page.getByText("SPDX: MIT")).toBeVisible();
   await expect(page.getByRole("button", { name: /Monthly|Annual/i })).toHaveCount(0);
 
-  // 3. /vault displays all 10 single-native MIT modules with direct 1-click Copy Prompt & Live Demo
-  await page.goto("/vault");
+  // 3. /moc-ban displays all 10 single-native MIT modules with direct 1-click Copy Prompt & Live Demo
+  await page.goto("/moc-ban");
   const radarCard = page.locator('[data-vault-specimen="thinkai-orbital-radar"]');
   const contoursCard = page.locator('[data-vault-specimen="thinkai-topographic-contours"]');
   const bentoCard = page.locator('[data-vault-specimen="thinkai-bento-telemetry"]');
@@ -833,7 +833,7 @@ test("vault live specimen and design background skill sandboxes render cleanly",
   ];
 
   for (const slug of sandboxSlugs) {
-    await page.goto(`/vault/preview/${slug}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/moc-ban/preview/${slug}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(`[data-vault-specimen-view="${slug}"]`)).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       /Let's customize\s+your website|Bắt đầu tùy biến\s+website của bạn/i
@@ -848,19 +848,19 @@ test("vault live specimen and design background skill sandboxes render cleanly",
   expect(errors).toEqual([]);
 });
 
-test("year-end announcement banner and /wrapped page render interactive story and copyable agent instructions", async ({ page }) => {
+test("year-end announcement banner and /so-cong page render interactive story and copyable agent instructions", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
-  // 1. Homepage renders Year-End announcement banner with /wrapped link and Copy Prompt button
+  // 1. Homepage renders Year-End announcement banner with /so-cong link and Copy Prompt button
   await page.goto("/");
   const banner = page.getByTestId("site-announcement-bar");
   await expect(banner).toBeVisible({ timeout: 10000 });
-  await expect(banner.locator('a[href="/wrapped"]')).toBeVisible();
+  await expect(banner.locator('a[href="/so-cong"]')).toBeVisible();
   await expect(banner.getByTestId("banner-copy-wrapped-prompt")).toBeVisible();
 
-  // 2. Navigate to /wrapped and verify 8 supported agent CLIs
-  await page.goto("/wrapped");
+  // 2. Navigate to /so-cong and verify 8 supported agent CLIs
+  await page.goto("/so-cong");
   for (const agentId of ["agy", "claude", "codex", "opencode", "gemini", "cline", "cursor", "aider"]) {
     await expect(page.locator(`[data-wrapped-agent="${agentId}"]`)).toBeVisible();
   }
