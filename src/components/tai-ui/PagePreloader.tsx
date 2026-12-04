@@ -21,10 +21,12 @@ const SPARK_GLYPHS = [
 
 export function PagePreloader() {
   const prefersReduced = useReducedMotion();
+  const isReduced = prefersReduced === true;
   const [isDone, setIsDone] = useState(false);
   const [isLifting, setIsLifting] = useState(false);
   const [progress, setProgress] = useState(0);
   const handoffSentRef = useRef(false);
+  const dismissedRef = useRef(false);
 
   const isLightTheme = useSyncExternalStore(
     emptySubscribe,
@@ -39,11 +41,11 @@ export function PagePreloader() {
   }, []);
 
   const dismiss = useCallback(() => {
+    if (dismissedRef.current) return;
+    dismissedRef.current = true;
     emitHandoff();
-    try {
-      sessionStorage.setItem("thinkai_preloader_seen", "true");
-    } catch {
-      // ignore
+    if (typeof window !== "undefined") {
+      (window as Window & { __taiPreloaderDone?: boolean }).__taiPreloaderDone = true;
     }
     if (typeof document !== "undefined") {
       document.documentElement.dataset.preload = "done";
@@ -57,11 +59,17 @@ export function PagePreloader() {
       typeof document !== "undefined" &&
       document.documentElement.dataset.preload === "active";
 
-    if (!isActive || prefersReduced) {
+    if (!isActive || isReduced) {
+      if (typeof window !== "undefined") {
+        (window as Window & { __taiPreloaderDone?: boolean }).__taiPreloaderDone = true;
+      }
       if (typeof document !== "undefined") {
         document.documentElement.dataset.preload = "done";
       }
-      return;
+      emitHandoff();
+      window.dispatchEvent(new CustomEvent("thinkai:intro-complete"));
+      const doneTimer = window.setTimeout(() => setIsDone(true), 0);
+      return () => window.clearTimeout(doneTimer);
     }
 
     const totalDuration = 3100;
@@ -95,9 +103,9 @@ export function PagePreloader() {
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [prefersReduced, dismiss, emitHandoff]);
+  }, [isReduced, dismiss, emitHandoff]);
 
-  if (isDone || prefersReduced) return null;
+  if (isDone || isReduced) return null;
 
   const chargeRatio = Math.min(1, progress / 48);
   const isLaserFiring = progress >= 48;
@@ -112,9 +120,8 @@ export function PagePreloader() {
       initial={false}
       animate={isLifting ? { opacity: 0, scale: 1.012 } : { opacity: 1, scale: 1 }}
       transition={{ duration: 0.55, ease: LUXURY_EASE }}
-      onClick={dismiss}
       role="presentation"
-      className={`fixed inset-0 z-[99999] flex-col items-center justify-center select-none cursor-pointer overflow-hidden ${
+      className={`fixed inset-0 z-[99999] flex-col items-center justify-center select-none overflow-hidden ${
         isLightTheme ? "bg-[#f4f5f7] text-[#0f172a]" : "bg-[#000000] text-[#ededed]"
       }`}
     >
@@ -287,7 +294,18 @@ export function PagePreloader() {
                   ? "BEAM DISCHARGE"
                   : "ORBITAL HANDOFF"}
             </span>
-            <span className={isLightTheme ? "text-slate-400" : "text-neutral-600"}>SKIP</span>
+            <button
+              type="button"
+              onClick={dismiss}
+              data-preloader-skip="true"
+              className={`px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                isLightTheme
+                  ? "text-slate-600 border-slate-900/15 hover:text-slate-950 hover:border-slate-900/35"
+                  : "text-neutral-400 border-white/[0.14] hover:text-white hover:border-white/35"
+              }`}
+            >
+              SKIP
+            </button>
           </div>
         </div>
       </div>

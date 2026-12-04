@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Layers, Cpu, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Layers, Cpu } from "lucide-react";
 import { motion } from "motion/react";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
 import { RevealBlock, StaggerContainer, StaggerCard } from "@/components/tai-ui/MotionPrimitives";
@@ -10,11 +10,8 @@ import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import {
   PonytailCanvasFrame,
   PonytailTextLine,
-  PonytailMetricSlot,
 } from "@/components/tai-ui/PonytailPlaceholder";
 import { useLanguage } from "@/context/LanguageContext";
-
-type BillingCycle = "monthly" | "annual" | "lifetime";
 
 const COURSE_TRACKS = [
   {
@@ -60,51 +57,6 @@ const COURSE_TRACKS = [
       title: "Spatial Web & Three.js GLSL",
       desc: "Lập trình vertex/fragment shader đại dương, ordered dithering và chuyển động GPU.",
       cta: "Xem lộ trình",
-    },
-  },
-];
-
-const PRICING_TIERS = [
-  {
-    id: "starter",
-    highlight: false,
-    en: {
-      name: "Starter",
-      desc: "Open UI primitives and public engineering notes.",
-      cta: "Choose Starter",
-    },
-    vi: {
-      name: "Starter",
-      desc: "Dùng thử UI primitives mở và tài liệu kỹ thuật công khai.",
-      cta: "Chọn Starter",
-    },
-  },
-  {
-    id: "pro",
-    highlight: true,
-    en: {
-      name: "Studio Pro",
-      desc: "Full Vault templates, AI Agent Skills, and systems courses.",
-      cta: "Choose Studio Pro",
-    },
-    vi: {
-      name: "Studio Pro",
-      desc: "Toàn bộ Vault templates, AI Agent Skills và khóa học hệ thống.",
-      cta: "Chọn Studio Pro",
-    },
-  },
-  {
-    id: "team",
-    highlight: false,
-    en: {
-      name: "Engineering Team",
-      desc: "Multi-seat licenses, private skills, and architecture reviews.",
-      cta: "Choose Team",
-    },
-    vi: {
-      name: "Engineering Team",
-      desc: "Bản quyền nhiều thành viên, private skills và review kiến trúc.",
-      cta: "Chọn Gói Team",
     },
   },
 ];
@@ -222,8 +174,8 @@ export function HomeVaultPreview() {
 
             <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
               {isVi
-                ? "Kho tài nguyên chuẩn sản xuất gồm Next.js templates, Figma kits và gói SKILL.md. Hệ thống tải xuống trực tiếp đang được hoàn thiện và sẽ sớm triển khai."
-                : "Production Next.js templates, Figma kits, and portable SKILL.md bundles. Direct bundle downloads are being finalized and will launch soon."}
+                ? "Kho tài nguyên 100% Free & Open-Source (MIT): Next.js templates, shader backgrounds, Master Prompt chuẩn ThinkAI v2 và gói SKILL.md."
+                : "100% Free & Open-Source (MIT): production Next.js UI modules, WebGL backgrounds, ThinkAI v2 Master Prompts, and portable SKILL.md bundles."}
             </p>
 
             {/* Spring-Animated Tab Switcher */}
@@ -275,49 +227,74 @@ export function HomeVaultPreview() {
             </div>
           </RevealBlock>
 
-          {/* Right 2x2 Skeleton Grid */}
+          {/* Right 2x2 Vault Preview Grid */}
           <SpotlightGroup className="lg:col-span-7">
             <StaggerContainer key={tab} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <StaggerCard key={`${tab}-${i}`}>
-                  <div
-                    data-spotlight-card=""
-                    className="tai-spotlight-card tai-micro-bevel h-full rounded-xl bg-[#101216] border border-white/[0.08] p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-3">
-                      <PonytailCanvasFrame
-                        code={tab === "templates" ? `TPL-0${i + 1}` : `SKL-0${i + 1}`}
-                        label={tab === "templates" ? "NEXT.JS SPECIMEN" : "SKILL.MD BUNDLE"}
-                        heightClass="h-28"
-                      />
-                      <div className="flex items-center justify-between">
-                        <PonytailTextLine
-                          pattern={tab === "templates" ? ":: + / UI-KIT-0" + (i + 1) : ":: + / AGENT-SPEC-0" + (i + 1)}
+              {Array.from({ length: 4 }).map((_, i) => {
+                const liveSpecimenSlugs = [
+                  { slug: "thinkai-orbital-radar", title: "ORBITAL-RADAR (MIT)" },
+                  { slug: "thinkai-topographic-contours", title: "TOPO-CONTOURS (MIT)" },
+                  { slug: "thinkai-bento-telemetry", title: "BENTO-TELEMETRY (MIT)" },
+                ] as const;
+                const liveSkillSlugs = [
+                  { slug: "thinkai-orbital-satellite-beam", title: "SATELLITE-BEAM (SKILL)" },
+                  { slug: "thinkai-alpine-3d-peaks", title: "3D-ALPINE-PEAKS (SKILL)" },
+                  { slug: "thinkai-homelab-3d-rack", title: "HOMELAB-3D-RACK (SKILL)" },
+                  { slug: "thinkai-four-seasons-atmosphere", title: "4-SEASON-UI (SKILL)" },
+                ] as const;
+                const liveItem = tab === "templates" ? liveSpecimenSlugs[i] : liveSkillSlugs[i];
+                return (
+                  <StaggerCard key={`${tab}-${i}`}>
+                    <div
+                      data-spotlight-card=""
+                      className="tai-spotlight-card tai-micro-bevel h-full rounded-xl bg-[#101216] border border-white/[0.08] p-5 flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-3">
+                        <PonytailCanvasFrame
+                          code={tab === "templates" ? `TPL-0${i + 1}` : `SKL-0${i + 1}`}
+                          label={liveItem ? liveItem.title : tab === "templates" ? "NEXT.JS SPECIMEN" : "SKILL.MD BUNDLE"}
+                          heightClass="h-28"
                         />
-                        <span className="font-mono text-[10px] text-[#7dd3fc] uppercase shrink-0 ml-2">
-                          {tab === "templates" ? "NEXT.JS" : "SKILL.MD"}
-                        </span>
+                        <div className="flex items-center justify-between">
+                          <PonytailTextLine
+                            pattern={liveItem ? `:: + / ${liveItem.title}` : tab === "templates" ? ":: + / UI-KIT-0" + (i + 1) : ":: + / AGENT-SPEC-0" + (i + 1)}
+                          />
+                          <span className="font-mono text-[10px] text-[#7dd3fc] uppercase shrink-0 ml-2">
+                            {liveItem ? "FREE · MIT" : tab === "templates" ? "NEXT.JS" : "SKILL.MD"}
+                          </span>
+                        </div>
+                        <PonytailTextLine pattern={liveItem ? "+ . : RUNTIME VERIFIED" : "+ . : = - . [AWAITING RELEASE]"} />
                       </div>
-                      <PonytailTextLine pattern="+ . : = - . [AWAITING RELEASE]" />
-                    </div>
 
-                    <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                      <span className="font-mono text-[10px] text-neutral-500">
-                        {isVi ? "SẮP TRIỂN KHAI" : "COMING SOON"}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setModalOpen(true)}
-                        className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 cursor-pointer transition-colors active:scale-95"
-                      >
-                        {tab === "templates"
-                          ? isVi ? "Tải Template" : "Download"
-                          : isVi ? "Cài Skill" : "Install Skill"}
-                      </button>
+                      <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                        <span className="font-mono text-[10px] text-neutral-500">
+                          {liveItem
+                            ? isVi ? "ĐÃ MỞ MIỄN PHÍ" : "LIVE · FREE MIT"
+                            : isVi ? "SẮP TRIỂN KHAI" : "COMING SOON"}
+                        </span>
+                        {liveItem ? (
+                          <Link
+                            href={`/vault/preview/${liveItem.slug}`}
+                            className="px-3 py-1.5 rounded-lg bg-[#ededed] hover:bg-white border border-white/20 font-mono text-[11px] font-bold text-[#05070a] transition-colors"
+                          >
+                            {isVi ? "Xem Demo" : "Live Demo"}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setModalOpen(true)}
+                            className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 cursor-pointer transition-colors active:scale-95"
+                          >
+                            {tab === "templates"
+                              ? isVi ? "Tải Template" : "Download"
+                              : isVi ? "Cài Skill" : "Install Skill"}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </StaggerCard>
-              ))}
+                  </StaggerCard>
+                );
+              })}
             </StaggerContainer>
           </SpotlightGroup>
         </div>
@@ -328,155 +305,6 @@ export function HomeVaultPreview() {
         onClose={() => setModalOpen(false)}
         featureName={tab === "templates" ? "ThinkAI Vault Templates" : "ThinkAI AI Agent Skills"}
         endpointPath={tab === "templates" ? "/v1/vault?kind=template" : "/v1/vault?kind=skill"}
-      />
-    </section>
-  );
-}
-
-export function HomePricingSection() {
-  const { language } = useLanguage();
-  const isVi = language === "vi";
-  const [cycle, setCycle] = useState<BillingCycle>("annual");
-  const [selectedTier, setSelectedTier] = useState<string | null>(null);
-
-  return (
-    <section
-      id="pricing-preview"
-      className="relative z-20 bg-transparent py-14 sm:py-20 border-t border-white/[0.08] tai-container-lines"
-    >
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14">
-        <div className="tai-content-stage lg:mr-auto lg:w-[84%] p-6 sm:p-10 lg:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left 5 Cols: Calm Editorial Heading + Billing Cycle + Link */}
-            <RevealBlock className="lg:col-span-5 space-y-6">
-              <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#7dd3fc]">
-                COURSES &amp; MEMBERSHIP · /V1/PRICING
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#ededed] leading-tight">
-                {isVi ? "Bảng giá minh bạch, sẵn sàng mở rộng." : "Transparent access, built to scale."}
-              </h2>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#030305] border border-white/[0.1]">
-                  {(
-                    [
-                      { id: "monthly", label: isVi ? "Tháng" : "Monthly" },
-                      { id: "annual", label: isVi ? "Năm (-25%)" : "Annual (-25%)" },
-                      { id: "lifetime", label: isVi ? "Trọn đời" : "Lifetime" },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setCycle(item.id)}
-                      className={`relative px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
-                        cycle === item.id ? "text-black" : "text-neutral-400 hover:text-white"
-                      }`}
-                    >
-                      {cycle === item.id && (
-                        <motion.span
-                          layoutId="home-pricing-cycle"
-                          transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                          className="absolute inset-0 rounded-lg bg-white"
-                        />
-                      )}
-                      <span className="relative z-10">{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <Link
-                  href="/pricing"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-[#7dd3fc] hover:text-white transition-colors"
-                >
-                  <span>{isVi ? "Chi tiết" : "Full pricing"}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-500 pt-2">
-                <ShieldCheck className="w-4 h-4 text-[#4ade80] shrink-0" />
-                <span>
-                  {isVi
-                    ? "Thanh toán an toàn, minh bạch (Sắp triển khai) · Không lưu dữ liệu thẻ."
-                    : "Secure, transparent checkout (Coming Soon) · Zero card telemetry client-side."}
-                </span>
-              </div>
-            </RevealBlock>
-
-            {/* Right 7 Cols: 3 Architectural Specification Index Rows */}
-            <SpotlightGroup className="lg:col-span-7">
-              <StaggerContainer className="space-y-3.5">
-                {PRICING_TIERS.map((tier, idx) => {
-                  const copyTier = isVi ? tier.vi : tier.en;
-                  const codeStr = String(idx + 1).padStart(2, "0");
-                  return (
-                    <StaggerCard key={tier.id}>
-                      <div
-                        data-spotlight-card=""
-                        className={`tai-spotlight-card tai-surface-card relative rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border ${
-                          tier.highlight
-                            ? "bg-[#161a23] border-[#38bdf8]/45"
-                            : "bg-[#101318] border-white/[0.08]"
-                        }`}
-                      >
-                        {tier.highlight && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute left-0 top-4 bottom-4 w-[3px] rounded-r bg-[#38bdf8]"
-                          />
-                        )}
-                        <div className="space-y-1.5 min-w-0">
-                          <div className="flex items-center gap-2.5 font-mono text-[11px]">
-                            <span className={tier.highlight ? "text-[#7dd3fc] font-bold" : "text-neutral-500"}>
-                              {codeStr}
-                            </span>
-                            <h3 className="text-base sm:text-lg font-semibold text-[#ededed] tracking-tight">
-                              {copyTier.name}
-                            </h3>
-                            {tier.highlight && (
-                              <span className="px-2 py-0.5 rounded bg-[#2985b8]/20 border border-[#38bdf8]/40 text-[10px] font-bold uppercase text-[#e8f6ff]">
-                                {isVi ? "Khuyên dùng" : "Pro"}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs sm:text-sm text-neutral-400">{copyTier.desc}</p>
-                        </div>
-
-                        <div className="flex items-center gap-4 shrink-0">
-                          <div className="text-right hidden sm:block">
-                            <PonytailMetricSlot
-                              placeholder={tier.id === "starter" ? "$00" : "$--"}
-                              label={cycle.toUpperCase()}
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedTier(copyTier.name)}
-                            className={`px-4 py-2 rounded-lg font-mono text-xs font-bold cursor-pointer transition-[background-color,border-color,color,transform] active:scale-[0.98] whitespace-nowrap ${
-                              tier.highlight
-                                ? "bg-[#ededed] text-black hover:bg-white"
-                                : "bg-white/[0.06] text-[#ededed] hover:bg-white/[0.12] border border-white/[0.12]"
-                            }`}
-                          >
-                            {copyTier.cta}
-                          </button>
-                        </div>
-                      </div>
-                    </StaggerCard>
-                  );
-                })}
-              </StaggerContainer>
-            </SpotlightGroup>
-          </div>
-        </div>
-      </div>
-
-      <ApiPendingModal
-        isOpen={Boolean(selectedTier)}
-        onClose={() => setSelectedTier(null)}
-        featureName={selectedTier ? `Membership Checkout: ${selectedTier}` : "Membership Checkout"}
-        endpointPath="/v1/pricing/checkout"
       />
     </section>
   );

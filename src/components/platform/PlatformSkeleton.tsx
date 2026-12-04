@@ -17,6 +17,7 @@ interface PlatformPageShellProps {
   title: string;
   subtitle: string;
   endpointPath?: string;
+  statusBadge?: string;
   children: React.ReactNode;
 }
 
@@ -24,6 +25,7 @@ export function PlatformPageShell({
   eyebrow,
   title,
   subtitle,
+  statusBadge,
   children,
 }: PlatformPageShellProps) {
   const { language } = useLanguage();
@@ -51,7 +53,7 @@ export function PlatformPageShell({
                 <span>{eyebrow}</span>
               </span>
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#2985b8]/10 border border-[#2985b8]/30 font-mono text-[11px] text-[#7dd3fc]">
-                {isVi ? "SẮP TRIỂN KHAI" : "COMING SOON"}
+                {statusBadge ?? (isVi ? "SẮP TRIỂN KHAI" : "COMING SOON")}
               </span>
             </div>
 

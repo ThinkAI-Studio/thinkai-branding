@@ -147,13 +147,18 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
               </h3>
               <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
+                  <Link href="/wrapped" className="hover:text-white transition-colors">
+                    2026 Wrapped
+                  </Link>
+                </li>
+                <li>
                   <Link href="/courses" className="hover:text-white transition-colors">
                     Courses
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pricing" className="hover:text-white transition-colors">
-                    Pricing
+                  <Link href="/vault" className="hover:text-white transition-colors">
+                    MIT Open-Source
                   </Link>
                 </li>
                 <li>

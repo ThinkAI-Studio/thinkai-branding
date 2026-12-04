@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { projects, copy } from "@/data/portfolio";
+import { ArrowUpRight, Bell, Sparkles } from "lucide-react";
+import { projects, upcomingProducts, copy } from "@/data/portfolio";
+import { PonytailCanvasFrame } from "@/components/tai-ui/PonytailPlaceholder";
+import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { TaiHeader } from "@/components/tai-ui/TaiHeader";
 import { HeroSection } from "@/components/tai-ui/HeroSection";
@@ -10,7 +12,6 @@ import { UnifiedOceanWaterfallCanvas } from "@/components/tai-ui/UnifiedOceanWat
 import {
   HomeCoursesPreview,
   HomeVaultPreview,
-  HomePricingSection,
 } from "@/components/platform/HomePlatformPreviews";
 import { ThinkAiTerminalPreview } from "@/components/platform/ThinkAiTerminalPreview";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
@@ -38,6 +39,7 @@ export default function PortfolioPage() {
   const t = copy[language];
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const [pendingProduct, setPendingProduct] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = "ThinkAI Studio";
@@ -181,6 +183,96 @@ export default function PortfolioPage() {
                 );
               })}
             </SpotlightGroup>
+
+            {/* Coming Soon · In the Pipeline */}
+            <div data-products-coming-soon="true" className="pt-6 border-t border-white/[0.08] space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#7dd3fc]">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <LanguageTransition langKey={language} as="span">
+                    {language === "vi" ? "SẮP RA MẮT · ĐANG PHÁT TRIỂN" : "COMING SOON · IN THE PIPELINE"}
+                  </LanguageTransition>
+                </div>
+                <span className="font-mono text-xs text-neutral-400">
+                  {language === "vi"
+                    ? `${String(upcomingProducts.length).padStart(2, "0")} SẢN PHẨM SẮP MỞ`
+                    : `${String(upcomingProducts.length).padStart(2, "0")} UPCOMING`}
+                </span>
+              </div>
+
+              <SpotlightGroup className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {upcomingProducts.map((item, idx) => (
+                  <RevealBlock
+                    key={item.id}
+                    delay={idx * 0.08}
+                    className="tai-spotlight-card tai-surface-card rounded-2xl border border-dashed border-white/[0.14] bg-[#090b10] overflow-hidden flex flex-col"
+                  >
+                    <div className="p-3 pb-0">
+                      <PonytailCanvasFrame
+                        code={`UPCOMING-${String(idx + 1).padStart(2, "0")}`}
+                        label={`${item.mark} · ${item.eta}`}
+                        heightClass="h-32"
+                        rows={4}
+                      />
+                    </div>
+
+                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#2985b8]/15 text-[#7dd3fc] border border-[#38bdf8]/30 font-mono text-[11px] uppercase tracking-wider">
+                            <Sparkles className="w-3 h-3" />
+                            <span>{language === "vi" ? `SẮP RA MẮT · ${item.eta}` : `COMING SOON · ${item.eta}`}</span>
+                          </span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-white/[0.06] text-neutral-300 border border-white/[0.1] font-mono text-[11px]">
+                            {item.mark}
+                          </span>
+                        </div>
+
+                        <LanguageTransition langKey={language} className="space-y-1">
+                          <h3 className="text-xl font-bold tracking-tight text-white">
+                            {item.content[language].title}
+                          </h3>
+                          <p className="text-xs text-neutral-400 font-medium">
+                            {item.content[language].category}
+                          </p>
+                        </LanguageTransition>
+
+                        <LanguageTransition langKey={language} as="p" className="text-neutral-300 text-xs sm:text-sm leading-relaxed line-clamp-2">
+                          {item.content[language].summary}
+                        </LanguageTransition>
+                      </div>
+
+                      <div className="space-y-3 pt-1">
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-[#08090c] text-neutral-300 border border-white/[0.08]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="pt-2 border-t border-white/[0.06]">
+                          <button
+                            type="button"
+                            data-coming-soon-cta={item.id}
+                            onClick={() => setPendingProduct(item.featureKey)}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.18] text-xs font-semibold text-white transition-colors cursor-pointer"
+                          >
+                            <Bell className="w-3.5 h-3.5 text-[#7dd3fc]" />
+                            <span>
+                              {language === "vi" ? "Nhận thông báo ra mắt" : "Notify Me · Early Access"}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </RevealBlock>
+                ))}
+              </SpotlightGroup>
+            </div>
           </div>
         </div>
       </section>
@@ -192,9 +284,8 @@ export default function PortfolioPage() {
       {/* ─── 06. SKILLS SECTION (Terrace C: Left-Cantilevered) ─── */}
       <SkillsGrid />
 
-      {/* ─── 07. COURSES & MEMBERSHIP INDEX (Right -> Left Cantilevered) ─── */}
+      {/* ─── 07. COURSES INDEX (Right -> Left Cantilevered) ─── */}
       <HomeCoursesPreview />
-      <HomePricingSection />
 
       {/* ─── 08. REVIEWS & FAQ (Right -> Left Cantilevered) ─── */}
       <ReviewMarquee />
@@ -225,6 +316,13 @@ export default function PortfolioPage() {
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
         lang={language}
+      />
+
+      {/* ─── 11b. UPCOMING PRODUCTS WAITLIST MODAL ─── */}
+      <ApiPendingModal
+        isOpen={pendingProduct !== null}
+        onClose={() => setPendingProduct(null)}
+        featureName={pendingProduct ?? ""}
       />
       {/* ─── 12. SCROLL INDICATOR RAIL (48px Active / 28px Neighbor / 12px Rest) ─── */}
       <ScrollIndicator />

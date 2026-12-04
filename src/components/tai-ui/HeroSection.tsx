@@ -48,6 +48,7 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
   const isVi = language === "vi";
   const t = copy[language];
   const prefersReduced = useReducedMotion();
+  const isReduced = prefersReduced === true;
 
   const [rippleCount, setRippleCount] = useState(0);
   const [isOceanPaused, setIsOceanPaused] = useState(false);
@@ -58,36 +59,56 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
   });
 
   useEffect(() => {
-    if (prefersReduced) return;
-    const onHandoff = () => setIsRevealed(true);
+    const reveal = () => setIsRevealed(true);
+
+    if (isReduced || document.documentElement.dataset.preload !== "active") {
+      reveal();
+    }
+
     const onBeamState = (e: Event) => {
       const ce = e as CustomEvent<"standby" | "charging" | "fired">;
       if (ce.detail) setBeamState(ce.detail);
     };
-    window.addEventListener("thinkai:intro-handoff", onHandoff);
-    window.addEventListener("thinkai:intro-complete", onHandoff);
-    window.addEventListener("thinkai:beam-state", onBeamState);
-
     const onHeroRipple = (e: Event) => {
       const ce = e as CustomEvent<number>;
       if (typeof ce.detail === "number") {
         setRippleCount(ce.detail);
       }
     };
+
+    window.addEventListener("thinkai:intro-handoff", reveal);
+    window.addEventListener("thinkai:intro-complete", reveal);
+    window.addEventListener("thinkai:beam-state", onBeamState);
     window.addEventListener("thinkai:hero-ripple", onHeroRipple);
+
+    const observer = new MutationObserver(() => {
+      if (document.documentElement.dataset.preload !== "active") {
+        reveal();
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-preload"],
+    });
+
+    const failsafe = window.setTimeout(reveal, 3600);
+
     return () => {
-      window.removeEventListener("thinkai:intro-handoff", onHandoff);
-      window.removeEventListener("thinkai:intro-complete", onHandoff);
+      window.removeEventListener("thinkai:intro-handoff", reveal);
+      window.removeEventListener("thinkai:intro-complete", reveal);
       window.removeEventListener("thinkai:beam-state", onBeamState);
       window.removeEventListener("thinkai:hero-ripple", onHeroRipple);
+      observer.disconnect();
+      window.clearTimeout(failsafe);
     };
-  }, [prefersReduced]);
+  }, [isReduced]);
 
   const enterAnim = (delay: number, y = 16) =>
-    prefersReduced
+    isReduced
       ? {}
       : {
-          initial: { opacity: 0, y },
+          initial: isRevealed ? false : { opacity: 0, y },
           animate: isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y },
           transition: { duration: 0.56, delay, ease: STUDIO_EASE },
         };

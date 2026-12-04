@@ -1,9 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+const E2E_ADMIN_TOKEN = process.env.ADMIN_API_TOKEN || "e2e-test-admin-token";
+const ADMIN_AUTH_HEADERS = { Authorization: `Bearer ${E2E_ADMIN_TOKEN}` };
+
+async function loginAdmin(page: Page) {
+  const res = await page.request.post("/api/admin/session", {
+    data: { token: E2E_ADMIN_TOKEN },
+  });
+  expect(res.ok()).toBe(true);
+}
 
 const htmlRoutes = [
   "/",
   "/about",
   "/vault",
+  "/wrapped",
   "/courses",
   "/community",
   "/customers",
@@ -270,7 +281,7 @@ test("scroll indicator tracks section progress and hides cleanly at footer", asy
   await expect(indicator).toHaveCSS("opacity", "0");
 });
 
-test("preloader zero-fouc gate activates on non-automated first load", async ({ browser }) => {
+test("preloader zero-fouc gate activates on non-automated first load, resists backdrop clicks, and reveals hero", async ({ browser }) => {
   const context = await browser.newContext({
     userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   });
@@ -281,9 +292,34 @@ test("preloader zero-fouc gate activates on non-automated first load", async ({ 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const initialPreload = await page.evaluate(() => document.documentElement.dataset.preload);
   expect(initialPreload).toBe("active");
-  await expect(page.locator("#tai-preload-curtain")).toHaveCount(0, { timeout: 7500 });
+
+  // Clicking the preloader curtain background must NOT skip it prematurely
+  const curtain = page.locator("#tai-preload-curtain");
+  await expect(curtain).toBeVisible();
+  await curtain.click({ position: { x: 24, y: 24 } });
+  await expect(curtain).toBeVisible();
+
+  await expect(curtain).toHaveCount(0, { timeout: 7500 });
   const settledPreload = await page.evaluate(() => document.documentElement.dataset.preload);
   expect(settledPreload).toBe("done");
+
+  const heroHeading = page.locator("section#top h1").first();
+  await expect(heroHeading).toBeVisible();
+  await expect
+    .poll(() => heroHeading.evaluate((el) => getComputedStyle(el).opacity))
+    .toBe("1");
+
+  // Full F5 reload replays preloader; explicit SKIP button dismisses it and reveals Hero cleanly
+  await page.reload({ waitUntil: "domcontentloaded" });
+  expect(await page.evaluate(() => document.documentElement.dataset.preload)).toBe("active");
+  const skipBtn = page.locator('[data-preloader-skip="true"]');
+  await expect(skipBtn).toBeVisible();
+  await skipBtn.click({ force: true });
+  await expect(curtain).toHaveCount(0, { timeout: 5000 });
+  await expect
+    .poll(() => heroHeading.evaluate((el) => getComputedStyle(el).opacity))
+    .toBe("1");
+
   await context.close();
 });
 
@@ -390,14 +426,16 @@ test("about page and drawer display Veron Group Systems Engineer role and update
   expect(errors).toEqual([]);
 });
 
+test.describe.serial("shared studio and calendar store flows", () => {
 test("admin custom schedule syncs to public calendar and booking approval blocks slot", async ({ page, isMobile }) => {
   if (isMobile) return;
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
+  await loginAdmin(page);
   await page.request.patch("/api/calendar", { data: { action: "reset" } });
   await page.goto("/admin");
-  await expect(page.getByText("LOCAL TEST MODE · NO AUTH")).toBeVisible();
+  await expect(page.getByText("PASSKEY AUTH · ACTIVE")).toBeVisible();
 
   await page.getByRole("tab", { name: /Schedule Manager|Quản lý Lịch/i }).click();
   await page.getByPlaceholder(/Veron Group — AI Cluster Deploy|Veron Group — Triển khai K3s/i).fill("E2E Veron Systems Sync");
@@ -407,6 +445,7 @@ test("admin custom schedule syncs to public calendar and booking approval blocks
   await page.goto("/#calendar");
   const calendarSection = page.locator("#calendar");
   await calendarSection.scrollIntoViewIfNeeded();
+  await expect(calendarSection.locator('a[href="/admin"]')).toHaveCount(0);
   await expect(calendarSection).toContainText("E2E Veron Systems Sync");
 
   const slotBtn = calendarSection.locator('[data-booking-slot="19:30"]');
@@ -437,6 +476,7 @@ test("coming soon modal captures waitlist signup and syncs with full /admin cont
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
+  await loginAdmin(page);
   await page.request.patch("/api/studio", { data: { action: "reset" } });
   await page.goto("/vault");
 
@@ -465,10 +505,14 @@ test("coming soon modal captures waitlist signup and syncs with full /admin cont
 });
 
 test("calendar APIs enforce date validity, slot conflict locks, and busy-only redaction", async ({ request }) => {
-  await request.patch("/api/calendar", { data: { action: "reset" } });
+  await request.patch("/api/calendar", {
+    headers: ADMIN_AUTH_HEADERS,
+    data: { action: "reset" },
+  });
 
   // 1. Reject impossible calendar dates (e.g. Feb 31)
   const badDateRes = await request.post("/api/calendar/events", {
+    headers: ADMIN_AUTH_HEADERS,
     data: {
       date: "2026-02-31",
       startTime: "10:00",
@@ -480,6 +524,7 @@ test("calendar APIs enforce date validity, slot conflict locks, and busy-only re
 
   // 2. Reject invalid time ranges (endTime <= startTime)
   const badRangeRes = await request.post("/api/calendar/events", {
+    headers: ADMIN_AUTH_HEADERS,
     data: {
       date: "2026-12-10",
       startTime: "14:00",
@@ -530,10 +575,84 @@ test("calendar APIs enforce date validity, slot conflict locks, and busy-only re
   });
   expect(dupBkg.status()).toBe(409);
 
-  await request.patch("/api/calendar", { data: { action: "reset" } });
+  await request.patch("/api/calendar", {
+    headers: ADMIN_AUTH_HEADERS,
+    data: { action: "reset" },
+  });
+});
+
+test("admin routes and APIs are locked behind passkey login and logout revokes access", async ({ page, request, isMobile }) => {
+  if (isMobile) return;
+
+  // 1. Unauthenticated /admin redirects to /admin/login
+  await page.goto("/admin", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/admin\/login/);
+
+  // 2. Unauthenticated admin API endpoints fail closed with 401
+  const [studioGet, calGet, astGet, waitlistPatch, studioPatch] = await Promise.all([
+    request.get("/api/studio?scope=admin"),
+    request.get("/api/calendar?scope=admin"),
+    request.get("/api/assistant/status?scope=admin"),
+    request.patch("/api/waitlist", { data: { id: "wl_test", status: "contacted" } }),
+    request.patch("/api/studio", { data: { action: "reset" } }),
+  ]);
+  expect(studioGet.status()).toBe(401);
+  expect(calGet.status()).toBe(401);
+  expect(astGet.status()).toBe(401);
+  expect(waitlistPatch.status()).toBe(401);
+  expect(studioPatch.status()).toBe(401);
+
+  // 3. Invalid passkey stays on /admin/login and shows error
+  await page.getByTestId("admin-passkey-input").fill("wrong-passkey");
+  await page.getByTestId("admin-login-submit").click();
+  await expect(page.getByTestId("admin-login-error")).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/login/);
+
+  // 4. Valid passkey logs into /admin
+  await page.getByTestId("admin-passkey-input").fill(E2E_ADMIN_TOKEN);
+  await page.getByTestId("admin-login-submit").click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByText("PASSKEY AUTH · ACTIVE")).toBeVisible();
+
+  // 5. Logout revokes cookie session
+  await page.getByTestId("admin-logout-btn").click();
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await page.goto("/admin", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/admin\/login/);
+});
+
+test("#products displays Coming Soon pipeline cards wired to waitlist modal", async ({ page, isMobile }) => {
+  if (isMobile) return;
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  const comingSoon = page.locator('[data-products-coming-soon="true"]');
+  await comingSoon.scrollIntoViewIfNeeded();
+  await expect(comingSoon).toBeVisible();
+  await expect(comingSoon).toContainText("TAI Platform & Gateway");
+  await expect(comingSoon).toContainText("ThinkAI Agent Kits");
+
+  await page.locator('[data-coming-soon-cta="tai-platform-gateway"]').click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("TAI Platform & Gateway");
+  await expect(dialog).toContainText(/COMING SOON|SẮP TRIỂN KHAI/i);
+
+  await dialog.getByPlaceholder(/Enter your email|Email nhận thông báo/i).fill("e2e-products@thinkai.id.vn");
+  await dialog.getByRole("button", { name: /Notify Me|Nhận thông báo/i }).click();
+  await expect(dialog.getByTestId("waitlist-confirmation")).toBeVisible();
+
+  await page.request.patch("/api/studio", {
+    headers: ADMIN_AUTH_HEADERS,
+    data: { action: "reset" },
+  });
+  expect(errors).toEqual([]);
+});
 });
 
 test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /admin hiding", async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   const fab = page.locator('[data-tai-assistant-fab="true"]');
@@ -588,6 +707,7 @@ test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /adm
   await expect(dialog).toBeHidden();
 
   // Hidden on /admin and TAI Harness tab available in Admin ERP
+  await loginAdmin(page);
   await page.goto("/admin", { waitUntil: "domcontentloaded" });
   await expect(page.locator('[data-tai-assistant-fab="true"]')).toHaveCount(0);
 
@@ -623,6 +743,169 @@ test("TAI Assistant API validates negative payloads and blocks prompt injection"
   const injJson = (await injectionRes.json()) as { stage: string; model: string };
   expect(injJson.model).toBe("tai-v1-small");
   expect(injJson.stage).toBe("guardrail");
+});
+
+test("vault renders free MIT REA-verified specimens with live search, prompt copy modal, and live preview", async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  // 1. Homepage has no paid pricing section or /pricing header nav link
+  await page.goto("/");
+  await expect(page.locator("#pricing-preview")).toHaveCount(0);
+  await expect(page.locator('header a[href="/pricing"]')).toHaveCount(0);
+
+  // 2. Legacy /pricing route renders Free & Open-Source (MIT) statement without billing toggles
+  await page.goto("/pricing");
+  await expect(page.getByText("SPDX: MIT")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Monthly|Annual/i })).toHaveCount(0);
+
+  // 3. /vault displays all 10 single-native MIT modules with direct 1-click Copy Prompt & Live Demo
+  await page.goto("/vault");
+  const radarCard = page.locator('[data-vault-specimen="thinkai-orbital-radar"]');
+  const contoursCard = page.locator('[data-vault-specimen="thinkai-topographic-contours"]');
+  const bentoCard = page.locator('[data-vault-specimen="thinkai-bento-telemetry"]');
+
+  await expect(radarCard).toBeVisible();
+  await expect(contoursCard).toBeVisible();
+  await expect(bentoCard).toBeVisible();
+  await expect(radarCard).toContainText("FREE · MIT");
+  await expect(page.locator('[data-vault-specimen="thinkai-game-pipeline-design"]')).toHaveCount(0);
+  await expect(page.locator('[data-vault-open-prompt]')).toHaveCount(0);
+
+  const searchInput = page.getByTestId("vault-search-input");
+  await searchInput.fill("Radar");
+  await expect(radarCard).toBeVisible();
+  await expect(contoursCard).toHaveCount(0);
+  await expect(bentoCard).toHaveCount(0);
+
+  await searchInput.fill("");
+  await expect(contoursCard).toBeVisible();
+  await expect(bentoCard).toBeVisible();
+
+  // 4. Verify 1-click Copy Prompt directly on card (no modal) and zero provenance leaks
+  await expect(page.locator("main")).not.toContainText(/\bREA\b|PixilUI|Tailark|Designpixil|Upstream/i);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const copyRadarBtn = page.locator('[data-vault-copy-prompt="thinkai-orbital-radar"]');
+  await expect(copyRadarBtn).toBeVisible();
+  await copyRadarBtn.click();
+  await expect(copyRadarBtn).toHaveAttribute("data-copied", "true");
+
+  // 5. Verify AI Agent Skills tab displays 7 original Skills (Game Pipeline removed)
+  await page.getByTestId("vault-tab-skills").click();
+  const skillSlugs = [
+    "thinkai-alpine-3d-peaks",
+    "thinkai-overcharge-ignition",
+    "thinkai-orbital-satellite-beam",
+    "thinkai-moonlit-3d-ocean",
+    "thinkai-homelab-3d-rack",
+    "thinkai-four-seasons-atmosphere",
+    "thinkai-glyph-matrix-canvas",
+  ] as const;
+  for (const skillSlug of skillSlugs) {
+    await expect(page.locator(`[data-vault-specimen="${skillSlug}"]`)).toBeVisible();
+  }
+  await expect(page.locator('[data-vault-specimen="thinkai-game-pipeline-design"]')).toHaveCount(0);
+
+  const copyHomelabBtn = page.locator('[data-vault-copy-prompt="thinkai-homelab-3d-rack"]');
+  await copyHomelabBtn.click();
+  await expect(copyHomelabBtn).toHaveAttribute("data-copied", "true");
+
+  expect(errors).toEqual([]);
+});
+
+test("vault live specimen and design background skill sandboxes render cleanly", async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  const sandboxSlugs = [
+    "thinkai-orbital-radar",
+    "thinkai-topographic-contours",
+    "thinkai-bento-telemetry",
+    "thinkai-alpine-3d-peaks",
+    "thinkai-overcharge-ignition",
+    "thinkai-orbital-satellite-beam",
+    "thinkai-moonlit-3d-ocean",
+    "thinkai-homelab-3d-rack",
+    "thinkai-four-seasons-atmosphere",
+    "thinkai-glyph-matrix-canvas",
+  ];
+
+  for (const slug of sandboxSlugs) {
+    await page.goto(`/vault/preview/${slug}`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(`[data-vault-specimen-view="${slug}"]`)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /Let's customize\s+your website|Bắt đầu tùy biến\s+website của bạn/i
+    );
+    await expect(page.locator(`[data-preview-copy-prompt="${slug}"]`)).toBeVisible();
+    await expect(page.getByTestId("preview-theme-toggle")).toHaveCount(0);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
+  }
+
+  expect(errors).toEqual([]);
+});
+
+test("year-end announcement banner and /wrapped page render interactive story and copyable agent instructions", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  // 1. Homepage renders Year-End announcement banner with /wrapped link and Copy Prompt button
+  await page.goto("/");
+  const banner = page.getByTestId("site-announcement-bar");
+  await expect(banner).toBeVisible({ timeout: 10000 });
+  await expect(banner.locator('a[href="/wrapped"]')).toBeVisible();
+  await expect(banner.getByTestId("banner-copy-wrapped-prompt")).toBeVisible();
+
+  // 2. Navigate to /wrapped and verify 8 supported agent CLIs
+  await page.goto("/wrapped");
+  for (const agentId of ["agy", "claude", "codex", "opencode", "gemini", "cline", "cursor", "aider"]) {
+    await expect(page.locator(`[data-wrapped-agent="${agentId}"]`)).toBeVisible();
+  }
+
+  // 3. Switch between Run Once and Install MCP tabs & verify sandbox-safe offline instructions
+  const instructionBox = page.getByTestId("wrapped-instruction-text");
+  await expect(instructionBox).toContainText("tai-wrapped.mjs");
+  await expect(instructionBox).toContainText("install.sh");
+  await expect(instructionBox).toContainText('"mcp"');
+  await expect(instructionBox).not.toContainText("github:ThinkAI-Studio/tai-wrapped");
+  await page.getByTestId("wrapped-tab-mcp").click();
+  await expect(instructionBox).toContainText("tai-wrapped.mjs");
+  await expect(instructionBox).toContainText('"mcp"');
+  await page.getByTestId("wrapped-tab-once").click();
+  await expect(instructionBox).toContainText("--html ./tai-wrapped-2026.html");
+  await expect(page.getByTestId("wrapped-copy-instruction")).toBeVisible();
+
+  // 4. Verify Spotify-style Light Cobalt default theme, theme switcher, and interactive slide progression
+  const storyPreview = page.getByTestId("wrapped-story-preview");
+  await storyPreview.getByRole("button", { name: "Pause autoplay" }).click();
+  await storyPreview.getByRole("tab", { name: "Slide 1" }).click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-theme", "cobalt");
+  await page.getByTestId("wrapped-theme-obsidian").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-theme", "obsidian");
+  await page.getByTestId("wrapped-theme-cobalt").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-theme", "cobalt");
+
+  const indicator = page.getByTestId("wrapped-slide-indicator");
+  await expect(indicator).toHaveText("1 / 6");
+  await page.getByTestId("wrapped-slide-next").click();
+  await expect(indicator).toHaveText("2 / 6");
+  await page.getByTestId("wrapped-slide-next").click();
+  await expect(indicator).toHaveText("3 / 6");
+
+  // 5. Switch Desktop Monitor <-> iPhone 18 Pro Max views and inspect Finale 2 interactive 3D employee badges
+  await page.getByTestId("wrapped-device-mobile").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-device", "mobile");
+  await page.getByTestId("wrapped-device-desktop").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-device", "desktop");
+  await storyPreview.getByRole("tab", { name: "Slide 6" }).click();
+  await expect(page.getByTestId("wrapped-badge-ai")).toBeVisible();
+  await expect(page.getByTestId("wrapped-badge-user")).toBeVisible();
+  await expect(page.getByTestId("wrapped-badge-ai")).toContainText("CLAUDE");
+
+  expect(errors).toEqual([]);
 });
 
 

@@ -85,7 +85,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var r=document.documentElement;var saved=localStorage.getItem("thinkai_theme");r.dataset.theme=saved==="light"?"light":"dark";var seen=sessionStorage.getItem("thinkai_preloader_seen")==="true";var red=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var bot=Boolean(navigator.webdriver)||/Chrome-Lighthouse|PTST|Headless/i.test(navigator.userAgent);var home=window.location.pathname==="/";r.dataset.preload=(home&&!seen&&!red&&!bot)?"active":"done";}catch(e){document.documentElement.dataset.preload="done";}})();`,
+            __html: `(function(){try{var r=document.documentElement;var saved=localStorage.getItem("thinkai_theme");r.dataset.theme=saved==="light"?"light":"dark";var seen=Boolean(window.__taiPreloaderDone);var red=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var bot=Boolean(navigator.webdriver)||/Chrome-Lighthouse|PTST|Headless/i.test(navigator.userAgent);var home=window.location.pathname==="/";r.dataset.preload=(home&&!seen&&!red&&!bot)?"active":"done";}catch(e){document.documentElement.dataset.preload="done";}})();`,
           }}
         />
       </head>

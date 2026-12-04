@@ -925,7 +925,10 @@ html[data-theme="light"] .tai-studio-root button.text-black * {
 /* WCAG AA/AAA status badge contrast on light paper */
 html[data-theme="light"] .tai-studio-root .text-emerald-400,
 html[data-theme="light"] .tai-studio-root .text-emerald-300,
-html[data-theme="light"] [role="dialog"] .text-emerald-400 {
+html[data-theme="light"] .tai-studio-root .text-\[\#4ade80\],
+html[data-theme="light"] [role="dialog"] .text-emerald-400,
+html[data-theme="light"] [role="dialog"] .text-emerald-300,
+html[data-theme="light"] [role="dialog"] .text-\[\#4ade80\] {
   color: #047857 !important;
 }
 

@@ -12,6 +12,7 @@ const localExecutablePath = [
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
+  workers: process.env.CI ? 2 : 3,
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${port}`,
     trace: "retain-on-failure",
@@ -22,6 +23,10 @@ export default defineConfig({
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: false,
     timeout: 30_000,
+    env: {
+      ...process.env,
+      ADMIN_API_TOKEN: process.env.ADMIN_API_TOKEN || "e2e-test-admin-token",
+    },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], browserName: "chromium" } },
