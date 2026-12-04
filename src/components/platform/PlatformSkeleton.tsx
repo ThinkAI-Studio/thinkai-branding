@@ -110,6 +110,8 @@ export function SkeletonCardGrid({
               <span className="font-mono text-[10px] text-neutral-500">STUDIO EDITION</span>
               <button
                 type="button"
+                data-coming-soon="Platform module"
+                data-coming-soon-slug="platform-module"
                 onClick={onAction}
                 className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 transition-[transform,background-color,border-color] cursor-pointer active:scale-95"
               >
@@ -155,6 +157,8 @@ export function SkeletonCourseList({
           </div>
           <button
             type="button"
+            data-coming-soon="Course preview"
+            data-coming-soon-slug="course-preview"
             onClick={onAction}
             className="px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-xs font-semibold text-white transition-colors cursor-pointer shrink-0"
           >

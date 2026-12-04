@@ -263,7 +263,13 @@ export function HomeVaultPreview() {
                             {liveItem ? "FREE · MIT" : tab === "templates" ? "NEXT.JS" : "SKILL.MD"}
                           </span>
                         </div>
-                        <PonytailTextLine pattern={liveItem ? "+ . : RUNTIME VERIFIED" : "+ . : = - . [AWAITING RELEASE]"} />
+                        <PonytailTextLine
+                          pattern={
+                            liveItem
+                              ? "+ . : LIVE PREVIEW"
+                              : "+ . : = - . [AWAITING RELEASE]"
+                          }
+                        />
                       </div>
 
                       <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
@@ -282,6 +288,8 @@ export function HomeVaultPreview() {
                         ) : (
                           <button
                             type="button"
+                            data-coming-soon={tab === "templates" ? "Template bundle" : "Agent skill"}
+                            data-coming-soon-slug={tab === "templates" ? "template-bundle" : "agent-skill"}
                             onClick={() => setModalOpen(true)}
                             className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 cursor-pointer transition-colors active:scale-95"
                           >

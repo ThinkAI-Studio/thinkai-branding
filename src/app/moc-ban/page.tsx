@@ -352,6 +352,8 @@ export default function VaultPage() {
                 <span className="font-mono text-[10px] text-neutral-500">OPEN-SOURCE EDITION</span>
                 <button
                   type="button"
+                  data-coming-soon={isVi ? item.titleVi : item.titleEn}
+                  data-coming-soon-slug={item.code.toLowerCase()}
                   onClick={() => setPendingModalOpen(true)}
                   className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 transition-colors cursor-pointer active:scale-95"
                 >
