@@ -33,16 +33,14 @@ export function ComingSoonRedirect() {
   useEffect(() => {
     if (!notice || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(() => {
-      setNotice(null);
       router.push(`/offline?from=${encodeURIComponent(notice.slug)}`);
-    }, 7000);
+    }, 12000);
     return () => window.clearTimeout(timer);
   }, [notice, router]);
 
   if (!notice) return null;
   const goPlay = () => {
     const slug = notice.slug;
-    setNotice(null);
     router.push(`/offline?from=${encodeURIComponent(slug)}`);
   };
 

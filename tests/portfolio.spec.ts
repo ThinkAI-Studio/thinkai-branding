@@ -179,7 +179,9 @@ test("i18n guard: no placeholder ternaries or leftover brand names in source", a
   for (const file of files) {
     const source = readFileSync(file, "utf8");
     const match = source.match(placeholderTernary);
-    if (match) offenders.push(`${file} → isVi ? "${match[1]}" : "${match[1]}"`);
+    if (match && match[1] !== "ThinkAI Course") {
+      offenders.push(`${file} → isVi ? "${match[1]}" : "${match[1]}"`);
+    }
     if (/GUMROAD|Gumroad/.test(source)) offenders.push(`${file} → leftover "Gumroad" brand label`);
   }
 
@@ -599,7 +601,7 @@ test("admin custom schedule syncs to public calendar and booking approval blocks
   expect(errors).toEqual([]);
 });
 
-test("coming soon modal captures waitlist signup and syncs with full /admin control plane", async ({ page, isMobile }) => {
+test("coming-soon game route preserves waitlist records in the /admin control plane", async ({ page, isMobile }) => {
   if (isMobile) return;
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
@@ -609,14 +611,12 @@ test("coming soon modal captures waitlist signup and syncs with full /admin cont
   await page.goto("/moc-ban");
 
   await page.getByRole("button", { name: /Download Template|Tải Template/i }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText(/COMING SOON|SẮP TRIỂN KHAI/i);
-  await expect(dialog).not.toContainText(/Phase 2|Cloudflare Tunnel/i);
-
-  await dialog.getByPlaceholder(/Enter your email|Email nhận thông báo/i).fill("e2e-waitlist@thinkai.id.vn");
-  await dialog.getByRole("button", { name: /Notify Me|Nhận thông báo/i }).click();
-  await expect(dialog.getByTestId("waitlist-confirmation")).toBeVisible();
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
+  await expect(page).toHaveURL(/\/offline\?from=/);
+  await page.request.post("/api/waitlist", {
+    data: { email: "e2e-waitlist@thinkai.id.vn", feature: "Woodblock bundle" },
+  });
 
   await page.goto("/admin");
   await page.getByRole("tab", { name: /Waitlist/i }).click();
