@@ -111,6 +111,7 @@ Hãy thực hiện đúng các bước sau:
 3. Cài đặt luôn MCP stdio server "tai-wrapped" vào cấu hình agent CLI hiện tại để lần sau chỉ cần gọi MCP tool trực tiếp (get_wrapped_summary / export_wrapped_story) mà không cần chạy tay nữa (giữ nguyên toàn bộ MCP servers & settings đang có, thay <ABSOLUTE_HOME> bằng đường dẫn thật của $HOME):
    - command: "node"
    - args: ["<ABSOLUTE_HOME>/.local/share/tai-wrapped/bin/tai-wrapped.mjs", "mcp"]
+   - Ghi vào đúng file cấu hình của agent đang chạy: Claude Code '~/.claude.json' (hoặc '.mcp.json' trong project), Codex '~/.codex/config.toml' với block '[mcp_servers.tai-wrapped]', OpenCode '~/.config/opencode/opencode.json' với key 'mcp.tai-wrapped', Cursor '~/.cursor/mcp.json', Gemini CLI '~/.gemini/settings.json', Cline/Roo 'cline_mcp_settings.json' / 'mcp_settings.json'. Nếu không chắc, hỏi tôi một lần rồi ghi.
    - Nếu agent có thư mục skills, copy thêm $HOME/.local/share/tai-wrapped/skills/tai-wrapped/SKILL.md vào đó (tùy chọn).
 4. Từ JSON kết quả đã tổng hợp, hãy trình bày ngắn gọn cho tôi như Spotify Wrapped:
    - Các Agent CLI đã phát hiện (AGY, Claude Code, Codex, OpenCode, Gemini CLI, Cline, Cursor, Aider) & tỷ trọng
@@ -134,6 +135,7 @@ Follow these exact steps:
 3. Also register the local "tai-wrapped" MCP stdio server in your current agent CLI config so future sessions can invoke get_wrapped_summary / export_wrapped_story directly (resolve <ABSOLUTE_HOME> to real $HOME and preserve all existing MCP servers & settings):
    - command: "node"
    - args: ["<ABSOLUTE_HOME>/.local/share/tai-wrapped/bin/tai-wrapped.mjs", "mcp"]
+   - Write to the config file your agent actually reads: Claude Code '~/.claude.json' (or project '.mcp.json'), Codex '~/.codex/config.toml' under '[mcp_servers.tai-wrapped]', OpenCode '~/.config/opencode/opencode.json' under 'mcp.tai-wrapped', Cursor '~/.cursor/mcp.json', Gemini CLI '~/.gemini/settings.json', Cline/Roo 'cline_mcp_settings.json' / 'mcp_settings.json'. Ask me once if the target file is ambiguous.
    - Optionally copy $HOME/.local/share/tai-wrapped/skills/tai-wrapped/SKILL.md into your agent's skills directory.
 4. Present my year-end highlights in chat like a crisp Spotify Wrapped recap:
    - Detected agent CLIs (Antigravity, Claude Code, Codex, OpenCode, Gemini CLI, Cline, Cursor, Aider) & share breakdown
@@ -153,7 +155,8 @@ export function getWrappedMcpInstallPrompt(lang: "en" | "vi"): string {
 2. Đăng ký MCP stdio server tên "tai-wrapped" trỏ thẳng tới file Node cục bộ (thay <ABSOLUTE_HOME> bằng đường dẫn thật của $HOME, giữ nguyên toàn bộ MCP server và settings hiện có của tôi):
    - command: "node"
    - args: ["<ABSOLUTE_HOME>/.local/share/tai-wrapped/bin/tai-wrapped.mjs", "mcp"]
-3. Nếu agent hỗ trợ thư mục skills, copy thêm skill từ $HOME/.local/share/tai-wrapped/skills/tai-wrapped/SKILL.md vào thư mục skills (tùy chọn).
+3. Ghi vào đúng file cấu hình của agent đang chạy: Claude Code '~/.claude.json' (hoặc '.mcp.json' trong project), Codex '~/.codex/config.toml' với '[mcp_servers.tai-wrapped]', OpenCode '~/.config/opencode/opencode.json' với 'mcp.tai-wrapped', Cursor '~/.cursor/mcp.json', Gemini CLI '~/.gemini/settings.json', Cline/Roo 'cline_mcp_settings.json' / 'mcp_settings.json'. Nếu không chắc file nào, hỏi tôi một lần.
+3b. Nếu agent hỗ trợ thư mục skills, copy thêm skill từ $HOME/.local/share/tai-wrapped/skills/tai-wrapped/SKILL.md vào thư mục skills (tùy chọn).
 4. Kiểm tra lại file config vừa cập nhật và chạy thử tool get_wrapped_summary (hoặc cho tôi biết nếu cần mở phiên mới để tải MCP vừa đăng ký).`;
   }
 

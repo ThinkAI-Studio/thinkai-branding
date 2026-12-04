@@ -943,8 +943,16 @@ test("year-end announcement banner and /so-cong page render interactive story an
     await expect(page.locator(`[data-wrapped-agent="${agentId}"]`)).toBeVisible();
   }
 
-  // 3. Switch between Run Once and Install MCP tabs & verify sandbox-safe offline instructions
+  // 3. Agent instruction is collapsed by default and expands on demand
+  const instructionToggle = page.getByTestId("wrapped-instruction-toggle");
   const instructionBox = page.getByTestId("wrapped-instruction-text");
+  await expect(instructionToggle).toHaveAttribute("aria-expanded", "false");
+  await expect(instructionBox).toBeHidden();
+  await instructionToggle.click();
+  await expect(instructionToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(instructionBox).toBeVisible();
+
+  // 4. Switch between Run Once and Install MCP tabs & verify sandbox-safe offline instructions
   await expect(instructionBox).toContainText("tai-wrapped.mjs");
   await expect(instructionBox).toContainText("install.sh");
   await expect(instructionBox).toContainText('"mcp"');
@@ -956,7 +964,7 @@ test("year-end announcement banner and /so-cong page render interactive story an
   await expect(instructionBox).toContainText("--html ./tai-wrapped-2026.html");
   await expect(page.getByTestId("wrapped-copy-instruction")).toBeVisible();
 
-  // 4. Verify Spotify-style Light Cobalt default theme, theme switcher, and interactive slide progression
+  // 5. Verify Spotify-style Light Cobalt default theme, theme switcher, and interactive slide progression
   const storyPreview = page.getByTestId("wrapped-story-preview");
   await storyPreview.getByRole("button", { name: "Pause autoplay" }).click();
   await storyPreview.getByRole("tab", { name: "Slide 1" }).click();
@@ -973,7 +981,7 @@ test("year-end announcement banner and /so-cong page render interactive story an
   await page.getByTestId("wrapped-slide-next").click();
   await expect(indicator).toHaveText("3 / 6");
 
-  // 5. Switch Desktop <-> Mobile views and inspect Finale 2 interactive employee badges
+  // 6. Switch Desktop <-> Mobile views and inspect Finale 2 interactive employee badges
   await page.getByTestId("wrapped-device-mobile").click();
   await expect(storyPreview).toHaveAttribute("data-wrapped-device", "mobile");
   await page.getByTestId("wrapped-device-desktop").click();

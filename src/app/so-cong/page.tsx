@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   Check,
+  ChevronDown,
   Copy,
   ExternalLink,
   PlugZap,
@@ -25,6 +26,7 @@ export default function WrappedPage() {
 
   const [promptMode, setPromptMode] = useState<"once" | "mcp">("once");
   const [copied, setCopied] = useState(false);
+  const [instructionOpen, setInstructionOpen] = useState(false);
 
   const instructionText =
     promptMode === "once"
@@ -111,12 +113,36 @@ export default function WrappedPage() {
           </div>
         </div>
 
-        <pre
-          data-testid="wrapped-instruction-text"
-          className="rounded-xl bg-[#050609] border border-white/[0.08] p-4 sm:p-5 font-mono text-xs leading-relaxed text-neutral-200 whitespace-pre-wrap overflow-x-auto"
+        <button
+          type="button"
+          data-testid="wrapped-instruction-toggle"
+          aria-expanded={instructionOpen}
+          aria-controls="wrapped-instruction-body"
+          onClick={() => setInstructionOpen((open) => !open)}
+          className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#050609] border border-white/[0.08] font-mono text-xs font-semibold text-neutral-300 hover:text-white cursor-pointer transition-colors"
         >
-          {instructionText}
-        </pre>
+          <span className="inline-flex items-center gap-2 min-w-0">
+            <Terminal className="w-3.5 h-3.5 text-[#7dd3fc] shrink-0" />
+            <span className="truncate">
+              {isVi ? "Xem Agent Instruction đầy đủ" : "View full Agent Instruction"}
+            </span>
+            <span className="hidden sm:inline text-neutral-500 shrink-0">
+              · {instructionText.split("\n").length} {isVi ? "dòng" : "lines"}
+            </span>
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 shrink-0 transition-transform ${instructionOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        <div id="wrapped-instruction-body" hidden={!instructionOpen}>
+          <pre
+            data-testid="wrapped-instruction-text"
+            className="rounded-xl bg-[#050609] border border-white/[0.08] p-4 sm:p-5 font-mono text-xs leading-relaxed text-neutral-200 whitespace-pre-wrap overflow-x-auto"
+          >
+            {instructionText}
+          </pre>
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-neutral-400">
           <div className="inline-flex items-center gap-2 text-emerald-300">
