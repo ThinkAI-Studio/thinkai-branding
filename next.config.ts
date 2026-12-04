@@ -23,8 +23,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/vault/:path*",
-        destination: "/moc-ban/:path*",
+        source: "/vault/preview/:path*",
+        destination: "/moc-ban/preview/:path*",
         permanent: true,
       },
       {

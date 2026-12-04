@@ -150,7 +150,9 @@ export default function OfflinePage() {
         ctx.font = "bold 9px ui-monospace,monospace";
         ctx.fillText(obstacle.label, obstacle.x + 3, ground - obstacle.height + 15);
       }
-      raf = requestAnimationFrame(frame);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        raf = requestAnimationFrame(frame);
+      }
     };
 
     const onKey = (event: KeyboardEvent) => {

@@ -205,10 +205,13 @@ test("legacy product URLs permanently redirect to their renamed routes", async (
     expect(response.status(), legacy).toBe(308);
     expect(response.headers().location, legacy).toContain(current);
   }
+  const legacyPublicAsset = await request.get("/vault/thinkai-orbital-radar.png", { maxRedirects: 0 });
+  expect(legacyPublicAsset.status()).toBe(200);
+  expect(legacyPublicAsset.headers()["content-type"]).toContain("image/png");
 });
 
 test("coming-soon actions show a ThinkAI notice and launch the offline runner", async ({ page }) => {
-  await page.goto("/courses");
+  await page.goto("/customers");
   await page.locator("[data-coming-soon]").first().click();
   await expect(page.getByRole("status")).toBeVisible();
   await page.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
@@ -1031,6 +1034,11 @@ test("year-end announcement banner and /so-cong page render interactive story an
   // 6. Switch Desktop <-> Mobile views and inspect Finale 2 interactive employee badges
   await page.getByTestId("wrapped-device-mobile").click();
   await expect(storyPreview).toHaveAttribute("data-wrapped-device", "mobile");
+  await storyPreview.getByRole("tab", { name: "Slide 6" }).click();
+  for (const badge of [page.getByTestId("wrapped-badge-ai"), page.getByTestId("wrapped-badge-user")]) {
+    const fits = await badge.evaluate((element) => element.scrollWidth <= element.clientWidth + 1);
+    expect(fits, "badge contents should fit the mobile card width").toBe(true);
+  }
   await page.getByTestId("wrapped-device-desktop").click();
   await expect(storyPreview).toHaveAttribute("data-wrapped-device", "desktop");
   await storyPreview.getByRole("tab", { name: "Slide 6" }).click();
@@ -1040,6 +1048,3 @@ test("year-end announcement banner and /so-cong page render interactive story an
 
   expect(errors).toEqual([]);
 });
-
-
-

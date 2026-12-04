@@ -16,23 +16,27 @@ import { useLanguage } from "@/context/LanguageContext";
 const COURSE_TRACKS = [
   {
     code: "01",
-    level: "SYSTEMS",
+    level: "UNREAL · MCP",
     endpoint: "/v1/courses",
+    available: true,
+    href: process.env.NEXT_PUBLIC_COURSE_URL || "http://localhost:3002",
     en: {
-      title: "Production Systems & K3s",
-      desc: "Container hardening, Cloudflare Tunnel routing, Go API architecture, and PostgreSQL RLS.",
-      cta: "Preview Track",
+      title: "Build a Game with Unreal MCP",
+      desc: "A beginner path from a first Unreal project to a playable Windows puzzle game, guided by an AI agent.",
+      cta: "Open Course",
     },
     vi: {
-      title: "Hệ Thống Production & K3s",
-      desc: "Hardening container, định tuyến Cloudflare Tunnel, Go API và phân quyền PostgreSQL RLS.",
-      cta: "Xem lộ trình",
+      title: "Làm game cùng Unreal MCP",
+      desc: "Lộ trình cho người mới: từ project Unreal đầu tiên đến game puzzle Windows, có AI agent hỗ trợ.",
+      cta: "Mở course",
     },
   },
   {
     code: "02",
     level: "AGENTS",
     endpoint: "/v1/courses",
+    available: false,
+    href: "#",
     en: {
       title: "AI Agent Skills & MCP",
       desc: "Author portable SKILL.md playbooks, verification gates, and deterministic multi-agent flows.",
@@ -48,6 +52,8 @@ const COURSE_TRACKS = [
     code: "03",
     level: "SPATIAL",
     endpoint: "/v1/courses",
+    available: false,
+    href: "#",
     en: {
       title: "Spatial Web & Three.js GLSL",
       desc: "Custom vertex/fragment ocean shaders, ordered dithering, and GPU-composited motion.",
@@ -102,8 +108,8 @@ export function HomeCoursesPreview() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between font-mono text-[11px]">
                         <span className="text-neutral-400 tai-tabular">{track.code}</span>
-                        <span className="px-2 py-0.5 rounded bg-[#2985b8]/15 border border-[#2985b8]/35 text-[#7dd3fc]">
-                          {track.level} · {isVi ? "SẮP TRIỂN KHAI" : "COMING SOON"}
+                        <span className={`px-2 py-0.5 rounded border ${track.available ? "bg-emerald-500/10 border-emerald-400/30 text-emerald-300" : "bg-[#2985b8]/15 border-[#2985b8]/35 text-[#7dd3fc]"}`}>
+                          {track.level} · {track.available ? (isVi ? "ĐANG MỞ" : "AVAILABLE") : (isVi ? "SẮP TRIỂN KHAI" : "COMING SOON")}
                         </span>
                       </div>
                       <div className="space-y-2">
@@ -120,13 +126,19 @@ export function HomeCoursesPreview() {
                       <span className="font-mono text-[11px] text-neutral-500">
                         {isVi ? "BẢN STUDIO" : "STUDIO EDITION"}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setModalOpen(true)}
-                        className="px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-white cursor-pointer transition-colors active:scale-95"
-                      >
-                        {copyTrack.cta}
-                      </button>
+                      {track.available ? (
+                        <a href={track.href} className="px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-white cursor-pointer transition-colors active:scale-95">
+                          {copyTrack.cta}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setModalOpen(true)}
+                          className="px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-white cursor-pointer transition-colors active:scale-95"
+                        >
+                          {copyTrack.cta}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </StaggerCard>
@@ -267,6 +279,8 @@ export function HomeVaultPreview() {
                           pattern={
                             liveItem
                               ? "+ . : LIVE PREVIEW"
+                            : isVi
+                              ? "+ . : = - . [SẮP PHÁT HÀNH]"
                               : "+ . : = - . [AWAITING RELEASE]"
                           }
                         />

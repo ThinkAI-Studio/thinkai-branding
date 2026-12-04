@@ -343,13 +343,17 @@ export default function VaultPage() {
                   <span className="font-mono text-xs font-semibold text-white">
                     {isVi ? item.titleVi : item.titleEn}
                   </span>
-                  <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">[COMING SOON]</span>
+                  <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">
+                    {isVi ? "[SẮP RA MẮT]" : "[COMING SOON]"}
+                  </span>
                 </div>
                 <PonytailTextLine pattern=":: + / THINKAI VAULT · MIT" />
               </div>
 
               <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                <span className="font-mono text-[10px] text-neutral-500">OPEN-SOURCE EDITION</span>
+                <span className="font-mono text-[10px] text-neutral-500">
+                  {isVi ? "ẤN BẢN MÃ NGUỒN MỞ" : "OPEN-SOURCE EDITION"}
+                </span>
                 <button
                   type="button"
                   data-coming-soon={isVi ? item.titleVi : item.titleEn}

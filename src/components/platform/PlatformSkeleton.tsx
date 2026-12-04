@@ -87,6 +87,7 @@ export function SkeletonCardGrid({
   onAction: () => void;
   actionLabel?: string;
 }) {
+  const { language } = useLanguage();
   return (
     <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       {Array.from({ length: count }).map((_, i) => (
@@ -99,7 +100,9 @@ export function SkeletonCardGrid({
               <PonytailCanvasFrame code={`MOD-0${i + 1}`} label="SPECIMEN PREVIEW" heightClass="h-36" rows={5} />
               <div className="flex items-center justify-between gap-2">
                 <PonytailTextLine pattern=":: + / MODULE-NAME" />
-                <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">[COMING SOON]</span>
+                <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">
+                  {language === "vi" ? "[SẮP RA MẮT]" : "[COMING SOON]"}
+                </span>
               </div>
               <div className="space-y-1.5">
                 <PonytailTextLine pattern=". : + / = - . : + / = - . : +" />
