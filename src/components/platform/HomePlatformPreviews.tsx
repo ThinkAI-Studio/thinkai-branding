@@ -174,8 +174,8 @@ export function HomeVaultPreview() {
 
             <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
               {isVi
-                ? "Kho tài nguyên 100% Free & Open-Source (MIT): Next.js templates, shader backgrounds, Master Prompt chuẩn hóa từ REA và gói SKILL.md."
-                : "100% Free & Open-Source (MIT): production Next.js UI specimens, WebGL backgrounds, REA-extracted Master Prompts, and portable SKILL.md bundles."}
+                ? "Kho tài nguyên 100% Free & Open-Source (MIT): Next.js templates, shader backgrounds, Master Prompt chuẩn ThinkAI v2 và gói SKILL.md."
+                : "100% Free & Open-Source (MIT): production Next.js UI modules, WebGL backgrounds, ThinkAI v2 Master Prompts, and portable SKILL.md bundles."}
             </p>
 
             {/* Spring-Animated Tab Switcher */}
@@ -236,7 +236,13 @@ export function HomeVaultPreview() {
                   { slug: "thinkai-topographic-contours", title: "TOPO-CONTOURS (MIT)" },
                   { slug: "thinkai-bento-telemetry", title: "BENTO-TELEMETRY (MIT)" },
                 ] as const;
-                const liveItem = tab === "templates" ? liveSpecimenSlugs[i] : undefined;
+                const liveSkillSlugs = [
+                  { slug: "thinkai-orbital-satellite-beam", title: "SATELLITE-BEAM (SKILL)" },
+                  { slug: "thinkai-alpine-3d-peaks", title: "3D-ALPINE-PEAKS (SKILL)" },
+                  { slug: "thinkai-homelab-3d-rack", title: "HOMELAB-3D-RACK (SKILL)" },
+                  { slug: "thinkai-four-seasons-atmosphere", title: "4-SEASON-UI (SKILL)" },
+                ] as const;
+                const liveItem = tab === "templates" ? liveSpecimenSlugs[i] : liveSkillSlugs[i];
                 return (
                   <StaggerCard key={`${tab}-${i}`}>
                     <div
@@ -257,7 +263,7 @@ export function HomeVaultPreview() {
                             {liveItem ? "FREE · MIT" : tab === "templates" ? "NEXT.JS" : "SKILL.MD"}
                           </span>
                         </div>
-                        <PonytailTextLine pattern={liveItem ? "+ . : REA RUNTIME VERIFIED" : "+ . : = - . [AWAITING RELEASE]"} />
+                        <PonytailTextLine pattern={liveItem ? "+ . : RUNTIME VERIFIED" : "+ . : = - . [AWAITING RELEASE]"} />
                       </div>
 
                       <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
@@ -268,10 +274,10 @@ export function HomeVaultPreview() {
                         </span>
                         {liveItem ? (
                           <Link
-                            href={`/vault?specimen=${liveItem.slug}`}
+                            href={`/vault/preview/${liveItem.slug}`}
                             className="px-3 py-1.5 rounded-lg bg-[#ededed] hover:bg-white border border-white/20 font-mono text-[11px] font-bold text-[#05070a] transition-colors"
                           >
-                            {isVi ? "Mở Prompt" : "View Prompt"}
+                            {isVi ? "Xem Demo" : "Live Demo"}
                           </Link>
                         ) : (
                           <button

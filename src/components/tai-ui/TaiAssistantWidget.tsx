@@ -159,11 +159,13 @@ export function TaiAssistantWidget() {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const isAdminRoute = Boolean(pathname?.startsWith("/admin"));
+  const isHiddenRoute = Boolean(
+    pathname?.startsWith("/admin") || pathname?.startsWith("/vault/preview")
+  );
 
   // Load assistant status & restore session messages
   useEffect(() => {
-    if (isAdminRoute) return;
+    if (isHiddenRoute) return;
     let cancelled = false;
 
     fetch("/api/assistant/status", { cache: "no-store" })
@@ -192,7 +194,7 @@ export function TaiAssistantWidget() {
     return () => {
       cancelled = true;
     };
-  }, [isAdminRoute]);
+  }, [isHiddenRoute]);
 
   // Cleanup active fetch on unmount
   useEffect(() => {
@@ -254,7 +256,7 @@ export function TaiAssistantWidget() {
 
   // Global keyboard shortcuts: Cmd/Ctrl + J toggles drawer, Esc closes
   useEffect(() => {
-    if (isAdminRoute) return;
+    if (isHiddenRoute) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
         e.preventDefault();
@@ -265,7 +267,7 @@ export function TaiAssistantWidget() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isAdminRoute, open]);
+  }, [isHiddenRoute, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -442,7 +444,7 @@ export function TaiAssistantWidget() {
     router.push(href);
   };
 
-  if (isAdminRoute || (status && !status.enabled)) {
+  if (isHiddenRoute || (status && !status.enabled)) {
     return null;
   }
 

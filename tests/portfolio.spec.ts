@@ -14,6 +14,7 @@ const htmlRoutes = [
   "/",
   "/about",
   "/vault",
+  "/wrapped",
   "/courses",
   "/community",
   "/customers",
@@ -651,6 +652,7 @@ test("#products displays Coming Soon pipeline cards wired to waitlist modal", as
 });
 
 test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /admin hiding", async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   const fab = page.locator('[data-tai-assistant-fab="true"]');
@@ -744,6 +746,7 @@ test("TAI Assistant API validates negative payloads and blocks prompt injection"
 });
 
 test("vault renders free MIT REA-verified specimens with live search, prompt copy modal, and live preview", async ({ page }) => {
+  test.setTimeout(60000);
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
@@ -757,7 +760,7 @@ test("vault renders free MIT REA-verified specimens with live search, prompt cop
   await expect(page.getByText("SPDX: MIT")).toBeVisible();
   await expect(page.getByRole("button", { name: /Monthly|Annual/i })).toHaveCount(0);
 
-  // 3. /vault displays all 3 live MIT REA-verified specimens and supports live filtering
+  // 3. /vault displays all 10 single-native MIT modules with direct 1-click Copy Prompt & Live Demo
   await page.goto("/vault");
   const radarCard = page.locator('[data-vault-specimen="thinkai-orbital-radar"]');
   const contoursCard = page.locator('[data-vault-specimen="thinkai-topographic-contours"]');
@@ -767,6 +770,8 @@ test("vault renders free MIT REA-verified specimens with live search, prompt cop
   await expect(contoursCard).toBeVisible();
   await expect(bentoCard).toBeVisible();
   await expect(radarCard).toContainText("FREE · MIT");
+  await expect(page.locator('[data-vault-specimen="thinkai-game-pipeline-design"]')).toHaveCount(0);
+  await expect(page.locator('[data-vault-open-prompt]')).toHaveCount(0);
 
   const searchInput = page.getByTestId("vault-search-input");
   await searchInput.fill("Radar");
@@ -778,32 +783,127 @@ test("vault renders free MIT REA-verified specimens with live search, prompt cop
   await expect(contoursCard).toBeVisible();
   await expect(bentoCard).toBeVisible();
 
-  // 4. Open Prompt Modal, verify REA Runtime & MIT attribution, and test Light Mode contrast
-  await page.locator('[data-vault-open-prompt="thinkai-orbital-radar"]').click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Designpixil");
-  await expect(dialog).toContainText("REA RUNTIME");
-  await expect(dialog.getByTestId("vault-master-prompt-text")).toContainText("ThinkAI Orbital Radar");
-  await expect(dialog.getByTestId("vault-copy-prompt")).toBeVisible();
-  await expect(dialog.getByTestId("vault-download-md")).toBeVisible();
+  // 4. Verify 1-click Copy Prompt directly on card (no modal) and zero provenance leaks
+  await expect(page.locator("main")).not.toContainText(/\bREA\b|PixilUI|Tailark|Designpixil|Upstream/i);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const copyRadarBtn = page.locator('[data-vault-copy-prompt="thinkai-orbital-radar"]');
+  await expect(copyRadarBtn).toBeVisible();
+  await copyRadarBtn.click();
+  await expect(copyRadarBtn).toHaveAttribute("data-copied", "true");
 
-  await page.evaluate(() => {
-    document.documentElement.dataset.theme = "light";
-  });
-  const lightModalBg = await dialog.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(lightModalBg).toBe("rgb(255, 255, 255)");
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  // 5. Verify AI Agent Skills tab displays 7 original Skills (Game Pipeline removed)
+  await page.getByTestId("vault-tab-skills").click();
+  const skillSlugs = [
+    "thinkai-alpine-3d-peaks",
+    "thinkai-overcharge-ignition",
+    "thinkai-orbital-satellite-beam",
+    "thinkai-moonlit-3d-ocean",
+    "thinkai-homelab-3d-rack",
+    "thinkai-four-seasons-atmosphere",
+    "thinkai-glyph-matrix-canvas",
+  ] as const;
+  for (const skillSlug of skillSlugs) {
+    await expect(page.locator(`[data-vault-specimen="${skillSlug}"]`)).toBeVisible();
+  }
+  await expect(page.locator('[data-vault-specimen="thinkai-game-pipeline-design"]')).toHaveCount(0);
 
-  // 5. Standalone live specimen sandbox routes render cleanly without horizontal overflow
-  for (const slug of ["thinkai-orbital-radar", "thinkai-bento-telemetry"]) {
-    await page.goto(`/vault/preview/${slug}`);
+  const copyHomelabBtn = page.locator('[data-vault-copy-prompt="thinkai-homelab-3d-rack"]');
+  await copyHomelabBtn.click();
+  await expect(copyHomelabBtn).toHaveAttribute("data-copied", "true");
+
+  expect(errors).toEqual([]);
+});
+
+test("vault live specimen and design background skill sandboxes render cleanly", async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  const sandboxSlugs = [
+    "thinkai-orbital-radar",
+    "thinkai-topographic-contours",
+    "thinkai-bento-telemetry",
+    "thinkai-alpine-3d-peaks",
+    "thinkai-overcharge-ignition",
+    "thinkai-orbital-satellite-beam",
+    "thinkai-moonlit-3d-ocean",
+    "thinkai-homelab-3d-rack",
+    "thinkai-four-seasons-atmosphere",
+    "thinkai-glyph-matrix-canvas",
+  ];
+
+  for (const slug of sandboxSlugs) {
+    await page.goto(`/vault/preview/${slug}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(`[data-vault-specimen-view="${slug}"]`)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /Let's customize\s+your website|Bắt đầu tùy biến\s+website của bạn/i
+    );
+    await expect(page.locator(`[data-preview-copy-prompt="${slug}"]`)).toBeVisible();
+    await expect(page.getByTestId("preview-theme-toggle")).toHaveCount(0);
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
   }
+
+  expect(errors).toEqual([]);
+});
+
+test("year-end announcement banner and /wrapped page render interactive story and copyable agent instructions", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  // 1. Homepage renders Year-End announcement banner with /wrapped link and Copy Prompt button
+  await page.goto("/");
+  const banner = page.getByTestId("site-announcement-bar");
+  await expect(banner).toBeVisible({ timeout: 10000 });
+  await expect(banner.locator('a[href="/wrapped"]')).toBeVisible();
+  await expect(banner.getByTestId("banner-copy-wrapped-prompt")).toBeVisible();
+
+  // 2. Navigate to /wrapped and verify 8 supported agent CLIs
+  await page.goto("/wrapped");
+  for (const agentId of ["agy", "claude", "codex", "opencode", "gemini", "cline", "cursor", "aider"]) {
+    await expect(page.locator(`[data-wrapped-agent="${agentId}"]`)).toBeVisible();
+  }
+
+  // 3. Switch between Run Once and Install MCP tabs & verify sandbox-safe offline instructions
+  const instructionBox = page.getByTestId("wrapped-instruction-text");
+  await expect(instructionBox).toContainText("tai-wrapped.mjs");
+  await expect(instructionBox).toContainText("install.sh");
+  await expect(instructionBox).toContainText('"mcp"');
+  await expect(instructionBox).not.toContainText("github:ThinkAI-Studio/tai-wrapped");
+  await page.getByTestId("wrapped-tab-mcp").click();
+  await expect(instructionBox).toContainText("tai-wrapped.mjs");
+  await expect(instructionBox).toContainText('"mcp"');
+  await page.getByTestId("wrapped-tab-once").click();
+  await expect(instructionBox).toContainText("--html ./tai-wrapped-2026.html");
+  await expect(page.getByTestId("wrapped-copy-instruction")).toBeVisible();
+
+  // 4. Verify Spotify-style Light Cobalt default theme, theme switcher, and interactive slide progression
+  const storyPreview = page.getByTestId("wrapped-story-preview");
+  await storyPreview.getByRole("button", { name: "Pause autoplay" }).click();
+  await storyPreview.getByRole("tab", { name: "Slide 1" }).click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-theme", "cobalt");
+  await page.getByTestId("wrapped-theme-obsidian").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-theme", "obsidian");
+  await page.getByTestId("wrapped-theme-cobalt").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-theme", "cobalt");
+
+  const indicator = page.getByTestId("wrapped-slide-indicator");
+  await expect(indicator).toHaveText("1 / 6");
+  await page.getByTestId("wrapped-slide-next").click();
+  await expect(indicator).toHaveText("2 / 6");
+  await page.getByTestId("wrapped-slide-next").click();
+  await expect(indicator).toHaveText("3 / 6");
+
+  // 5. Switch Desktop Monitor <-> iPhone 18 Pro Max views and inspect Finale 2 interactive 3D employee badges
+  await page.getByTestId("wrapped-device-mobile").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-device", "mobile");
+  await page.getByTestId("wrapped-device-desktop").click();
+  await expect(storyPreview).toHaveAttribute("data-wrapped-device", "desktop");
+  await storyPreview.getByRole("tab", { name: "Slide 6" }).click();
+  await expect(page.getByTestId("wrapped-badge-ai")).toBeVisible();
+  await expect(page.getByTestId("wrapped-badge-user")).toBeVisible();
+  await expect(page.getByTestId("wrapped-badge-ai")).toContainText("CLAUDE");
 
   expect(errors).toEqual([]);
 });

@@ -153,12 +153,12 @@ export function createStudioSeedData(): StudioStoreData {
   const nowIso = new Date().toISOString();
   return {
     announcement: {
-      enabled: false,
-      badgeEn: "STUDIO",
-      badgeVi: "STUDIO",
-      textEn: "Veron Group & ThinkAI Studio — Direct technical sync slots open this week.",
-      textVi: "Veron Group & ThinkAI Studio — Đã mở lịch trao đổi kỹ thuật trực tiếp tuần này.",
-      href: "/#calendar",
+      enabled: true,
+      badgeEn: "2026 WRAPPED",
+      badgeVi: "TỔNG KẾT 2026",
+      textEn: "2026 is almost over — see how you & your AI coding agents shipped all year with tai-wrapped.",
+      textVi: "Sắp hết năm 2026 — xem cả năm qua bạn & AI Agent đã code cùng nhau thế nào với tai-wrapped.",
+      href: "/wrapped",
     },
     profile: {
       name: "Nguyễn Bình Minh",
@@ -241,10 +241,10 @@ export function createStudioSeedData(): StudioStoreData {
       {
         id: "cat_vault_prompts",
         module: "vault",
-        titleEn: "MIT UI -> REA Master Prompt Packs",
-        titleVi: "Kho UI MIT -> Master Prompt Qua REA",
-        summaryEn: "Free open-source MIT UI specimens transformed with ThinkAI v2 rules and verified runtime specs.",
-        summaryVi: "Kho UI mã nguồn mở MIT chuẩn hoá theo rule ThinkAI v2 kèm Master Prompt kiểm chứng bằng REA.",
+        titleEn: "ThinkAI UI & Shader Master Prompts",
+        titleVi: "Kho UI & Shader Master Prompts",
+        summaryEn: "Free open-source MIT UI components, WebGL2 shaders, and 6-layer reproducible Master Prompts.",
+        summaryVi: "Kho UI mã nguồn mở MIT, WebGL2 shaders và Master Prompt 6 tầng sẵn sàng áp dụng cho dự án thực tế.",
         status: "live",
         badge: "MIT",
         priceLabel: "Free · MIT",

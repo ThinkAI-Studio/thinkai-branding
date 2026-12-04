@@ -16,8 +16,8 @@ const MIT_PRINCIPLES = [
     vi: "Toàn bộ UI specimens, WebGL shaders và Master Prompts trong Vault phát hành theo giấy phép MIT.",
   },
   {
-    en: "Upstream MIT attributions and REA runtime verification metrics stay transparent on every item.",
-    vi: "Mọi mục đều giữ nguyên ghi nhận bản quyền MIT nguồn gốc và số liệu kiểm chứng runtime từ REA.",
+    en: "Runtime-verified UI components, zero third-party asset bloat, and Dark/Light Paper contrast checks stay transparent on every module.",
+    vi: "Mọi module đều công khai thông số kiểm chứng runtime, không phụ thuộc asset bên thứ ba và đạt chuẩn tương phản Dark/Light Paper.",
   },
 ] as const;
 
@@ -32,8 +32,8 @@ export default function FreeOpenSourcePage() {
       title={isVi ? "Miễn phí & Mã nguồn mở hoàn toàn" : "100% Free & Open-Source under MIT"}
       subtitle={
         isVi
-          ? "ThinkAI Studio không còn cung cấp các gói trả phí. Toàn bộ kho UI specimens, Master Prompt đúc kết qua REA và tài liệu hệ thống đều mở miễn phí cho cộng đồng."
-          : "ThinkAI Studio has removed paid membership tiers. All UI specimens, REA-distilled Master Prompts, and systems playbooks are open and free to copy, fork, and ship."
+          ? "ThinkAI Studio không còn cung cấp các gói trả phí. Toàn bộ kho UI, WebGL shaders, Master Prompt 6 tầng và tài liệu hệ thống đều mở miễn phí cho cộng đồng."
+          : "ThinkAI Studio has removed paid membership tiers. All UI components, WebGL shaders, 6-layer Master Prompts, and systems playbooks are open and free to copy, fork, and ship."
       }
     >
       <div className="tai-surface-card tai-micro-bevel rounded-2xl bg-[#090b10] border border-white/[0.1] p-6 sm:p-8 space-y-6">

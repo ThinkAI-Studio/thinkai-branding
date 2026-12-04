@@ -247,6 +247,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           </button>
           {[
             { href: "/vault", label: "Vault" },
+            { href: "/wrapped", label: "Wrapped" },
             { href: "/courses", label: "Courses" },
             { href: "/customers", label: "Customers" },
             { href: "/community", label: "Community" },
@@ -437,6 +438,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 },
                 { label: t.nav.work, action: () => handleNavClick("products") },
                 { label: "Vault", action: () => router.push("/vault") },
+                { label: "Wrapped", action: () => router.push("/wrapped") },
                 { label: "Courses", action: () => router.push("/courses") },
                 {
                   label: t.nav.contact,

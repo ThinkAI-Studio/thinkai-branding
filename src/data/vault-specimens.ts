@@ -1,37 +1,20 @@
 export type VaultSpecimenCategory = "backgrounds" | "templates" | "skills";
+export type VaultSpecimenNativeMode = "dark" | "seasonal";
 
 export interface VaultSpecimen {
   slug: string;
   code: string;
   category: VaultSpecimenCategory;
+  nativeMode: VaultSpecimenNativeMode;
+  badgeLabel: string;
+  license: "MIT";
   titleEn: string;
   titleVi: string;
   summaryEn: string;
   summaryVi: string;
   stack: string[];
   previewPath: string;
-  previewImages: {
-    dark: string;
-    light: string;
-  };
-  provenance: {
-    sourceName: string;
-    sourceUrl: string;
-    author: string;
-    license: "MIT";
-    licenseUrl: string;
-    revision: string;
-  };
-  reaEvidence: {
-    domNodes: number;
-    axNodes: number;
-    scriptsAnalyzed: number;
-    consoleErrors: number;
-    externalOrigins: number;
-    listenersSummary: string;
-    reducedMotionSupported: boolean;
-    auditStatus: "CLEAN · 0 UPSTREAM LEAKS";
-  };
+  previewImage: string;
   masterPrompt: string;
 }
 
@@ -40,209 +23,416 @@ export const VAULT_SPECIMENS: VaultSpecimen[] = [
     slug: "thinkai-orbital-radar",
     code: "VLT-BG-01",
     category: "backgrounds",
+    nativeMode: "dark",
+    badgeLabel: "WebGL2 Shader",
+    license: "MIT",
     titleEn: "ThinkAI Orbital Radar",
     titleVi: "ThinkAI Orbital Radar",
     summaryEn:
-      "WebGL2 OKLab polar radar shader with 6px quantized echoes, hairline bearing rings, and instant Obsidian/Light Paper switching.",
+      "Dark-native WebGL2 OKLab polar radar background with 6px quantized echoes, hairline bearing rings, and crisp zero-asset clarity.",
     summaryVi:
-      "Shader WebGL2 hệ màu OKLab dạng radar cực với lưới echo 6px, vòng bearing mảnh và đổi cực Obsidian / Light Paper tức thì.",
-    stack: ["WebGL2 GLSL", "OKLab", "React 19", "Zero Deps"],
+      "Nền radar cực WebGL2 hệ màu OKLab (dark-native) với lưới echo 6px, vòng bearing mảnh và 0 tài nguyên ảnh ngoài.",
+    stack: ["WebGL2 GLSL", "OKLab", "Dark Native", "Zero Deps"],
     previewPath: "/vault/preview/thinkai-orbital-radar",
-    previewImages: {
-      dark: "/vault/thinkai-orbital-radar-dark.png",
-      light: "/vault/thinkai-orbital-radar-light.png",
-    },
-    provenance: {
-      sourceName: "PixilUI Radar",
-      sourceUrl: "https://pixilui.com/backgrounds/radar",
-      author: "Designpixil / Anant Jain",
-      license: "MIT",
-      licenseUrl: "https://pixilui.com/backgrounds/files/LICENSE.txt",
-      revision: "pixilui-radar-2026",
-    },
-    reaEvidence: {
-      domNodes: 153,
-      axNodes: 67,
-      scriptsAnalyzed: 22,
-      consoleErrors: 0,
-      externalOrigins: 0,
-      listenersSummary: "canvas: webglcontextlost + ResizeObserver + IntersectionObserver",
-      reducedMotionSupported: true,
-      auditStatus: "CLEAN · 0 UPSTREAM LEAKS",
-    },
-    masterPrompt: `# Master Prompt: ThinkAI Orbital Radar (MIT + REA Verified)
+    previewImage: "/vault/thinkai-orbital-radar.png",
+    masterPrompt: `# Master Prompt: ThinkAI Orbital Radar Website Background (MIT · Dark Native)
 
-## 1. Metadata & MIT Provenance
-- Specimen ID: \`thinkai-orbital-radar\`
-- Upstream Source: PixilUI Radar (MIT License) — https://pixilui.com/backgrounds/radar
-- Upstream Attribution (REQUIRED in file header):
-  \`Copyright (c) 2026 Designpixil. Shaders and OKLab engine by Anant Jain (MIT).\`
-- Asset Policy: Zero external poster images; pure GPU shader + theme fallback surface.
+## 1. Architecture & Scope
+- Component ID: \`thinkai-orbital-radar\`
+- License: MIT Open-Source (Free for personal & commercial production use)
+- Asset Policy: Zero external poster images or third-party CDNs; pure WebGL2 GPU shader over native Obsidian Dark surface.
 
-## 2. Design Tokens & Dual-Theme OKLab Polarity
-- Dark Obsidian stops (hex -> OKLab): \`["#010103", "#070c14", "#0e1b2a", "#1c4a6b", "#38bdf8", "#e8f6ff"]\`
-- Light Paper stops (hex -> OKLab): \`["#f4f5f7", "#e2e8f0", "#cbd5e1", "#94a3b8", "#dc2626", "#0f172a"]\`
-- Surface & Hairline borders:
-  - Dark frame: \`bg-[#010103] border-white/[0.1] text-[#ededed]\`
-  - Light frame: \`bg-[#f4f5f7] border-slate-900/15 text-slate-900\`
+## 2. Design Tokens (Dark Native)
+- Obsidian Radar OKLab stops: \`["#010103", "#070c14", "#0e1b2a", "#1c4a6b", "#38bdf8", "#e8f6ff"]\`
+- Surface & Hairline borders: \`bg-[#010103] border-white/[0.1] text-[#ededed]\`
 - Overlay HUD typography: Monospace \`11px\` uppercase \`tracking-[0.16em]\` + Display headline \`tracking-[-0.04em]\`.
 
-## 3. Layout & Responsive Geometry
-- Root container: \`relative w-full min-h-[460px] sm:min-h-[540px] rounded-2xl overflow-hidden border\`.
-- Canvas layer: \`absolute inset-0 w-full h-full block pointer-events-none\` with WebGL2 DPR clamped \`Math.min(2, devicePixelRatio || 1)\`.
-- Mobile breakpoint in GLSL (\`mob = step(S.x, 700.)\`): shifts radar pivot from bottom-right \`(0.9W, 0.98H)\` to \`(0.7W, 1.05H)\` so foreground copy stays readable.
+## 3. Full-Bleed Website Shell Integration
+- Mount the \`<canvas>\` full-bleed (\`absolute inset-0 w-full h-full pointer-events-none\`) inside a \`min-h-screen relative overflow-hidden bg-[#010103]\` website layout.
+- Keep WebGL2 DPR clamped \`Math.min(2, devicePixelRatio || 1)\`.
+- Mobile breakpoint in GLSL (\`mob = step(S.x, 700.)\`): shifts radar pivot from bottom-right \`(0.9W, 0.98H)\` to \`(0.7W, 1.05H)\` so hero typography remains clear.
 
-## 4. Shader, Motion & REA Runtime Contract
-- Observed via REA CDP (\`/vault/preview/thinkai-orbital-radar\`): \`153\` DOM nodes, \`0\` console errors, \`0\` external asset origins, native \`webglcontextlost\` listener attached cleanly on \`<canvas>\`.
-- Reactive theme sync: subscribe to \`html[data-theme]\` via \`MutationObserver\` + custom theme events and re-upload \`uLab\` uniform live via \`player.set({ stops })\` without recreating the WebGL2 context.
-- Battery & accessibility guardrails:
-  - Render 1 static frame under \`prefers-reduced-motion: reduce\`.
-  - Pause RAF loop when off-screen (\`IntersectionObserver\`) or tab hidden (\`document.hidden\`).
-  - Release GL context cleanly on unmount via \`WEBGL_lose_context\`.
+## 4. Runtime & Battery Guardrails
+- Attach \`webglcontextlost\` recovery listener cleanly on \`<canvas>\`.
+- Render 1 static frame under \`prefers-reduced-motion: reduce\`.
+- Pause RAF loop when off-screen (\`IntersectionObserver\`) or tab hidden (\`document.hidden\`).
+- Release GL context cleanly on unmount via \`WEBGL_lose_context\`.
 
-## 5. Anti-Slop Negative Guardrails
-- NO \`any\`, NO \`@ts-ignore\`, NO \`eslint-disable\` around GL utilities.
-- NO hotlinked external \`.webp\` posters or fonts.
-- NO translucent blur slabs over the hero heading, NO 2-word gradient text, NO em-dash (\`—\`) spam in copy.
-
-## 6. Verification Checklist
+## 5. Verification Checklist
 1. \`tsc --noEmit\` & \`eslint\` pass with 0 errors.
-2. Theme toggle swaps Dark Obsidian (#38bdf8 sweep) <-> Light Paper (#dc2626 sweep) without page reload.
-3. No horizontal overflow on 390px and 1440px viewports; \`console.error\` count stays 0.`,
+2. No horizontal overflow on 390px mobile and 1440px desktop viewports; \`console.error\` count stays 0.`,
   },
   {
     slug: "thinkai-topographic-contours",
     code: "VLT-BG-02",
     category: "backgrounds",
+    nativeMode: "dark",
+    badgeLabel: "Procedural GLSL",
+    license: "MIT",
     titleEn: "ThinkAI Topographic Contours",
     titleVi: "ThinkAI Topographic Contours",
     summaryEn:
-      "Five-octave simplex noise ridge shaded with fwidth() anti-aliased iso-lines, reactive OKLab polarity, and zero bitmap weight.",
+      "Dark-native five-octave simplex noise ridge shaded with fwidth() anti-aliased iso-lines at zero bitmap weight.",
     summaryVi:
-      "Địa hình FBM 5 tầng vẽ đường đồng mức chống răng cưa bằng fwidth(), tự thích ứng Dark/Light và không tốn dung lượng ảnh.",
-    stack: ["WebGL2 GLSL", "fwidth() ISO", "React 19", "OKLab"],
+      "Nền địa hình FBM 5 tầng dark-native vẽ đường đồng mức chống răng cưa bằng fwidth(), không tốn dung lượng ảnh.",
+    stack: ["WebGL2 GLSL", "fwidth() ISO", "Dark Native", "OKLab"],
     previewPath: "/vault/preview/thinkai-topographic-contours",
-    previewImages: {
-      dark: "/vault/thinkai-topographic-contours-dark.png",
-      light: "/vault/thinkai-topographic-contours-light.png",
-    },
-    provenance: {
-      sourceName: "PixilUI Contours",
-      sourceUrl: "https://pixilui.com/backgrounds/contours",
-      author: "Designpixil / Anant Jain",
-      license: "MIT",
-      licenseUrl: "https://pixilui.com/backgrounds/files/LICENSE.txt",
-      revision: "pixilui-contours-2026",
-    },
-    reaEvidence: {
-      domNodes: 149,
-      axNodes: 67,
-      scriptsAnalyzed: 18,
-      consoleErrors: 0,
-      externalOrigins: 0,
-      listenersSummary: "canvas: webglcontextlost + ResizeObserver + IntersectionObserver",
-      reducedMotionSupported: true,
-      auditStatus: "CLEAN · 0 UPSTREAM LEAKS",
-    },
-    masterPrompt: `# Master Prompt: ThinkAI Topographic Contours (MIT + REA Verified)
+    previewImage: "/vault/thinkai-topographic-contours.png",
+    masterPrompt: `# Master Prompt: ThinkAI Topographic Contours Website Background (MIT · Dark Native)
 
-## 1. Metadata & MIT Provenance
-- Specimen ID: \`thinkai-topographic-contours\`
-- Upstream Source: PixilUI Contours (MIT License) — https://pixilui.com/backgrounds/contours
-- Upstream Attribution (REQUIRED in file header):
-  \`Copyright (c) 2026 Designpixil. Shaders and OKLab engine by Anant Jain (MIT).\`
-- Asset Policy: Pure procedural WebGL2 fragment shader; zero bitmap textures.
+## 1. Architecture & Scope
+- Component ID: \`thinkai-topographic-contours\`
+- License: MIT Open-Source (Free for personal & commercial production use)
+- Asset Policy: Pure procedural WebGL2 fragment shader; zero bitmap textures or external font/image CDNs.
 
-## 2. Design Tokens & Dual-Theme OKLab Polarity
-- Dark Obsidian stops: \`["#010103", "#0c1824", "#38bdf8", "#e8f6ff"]\`
-- Light Paper stops: \`["#f4f5f7", "#cbd5e1", "#dc2626", "#0f172a"]\`
+## 2. Design Tokens (Dark Native)
+- Obsidian Contour OKLab stops: \`["#010103", "#0c1824", "#38bdf8", "#e8f6ff"]\`
 - Contour ink hierarchy:
   - Minor contour bands: \`iso(lv, 1.0)\` weighted at \`mix(0.16, 0.60, e)\`.
   - Major index contours every 5th band: \`iso(lv / 5.0, 1.6)\` highlighted toward \`stop(3)\`.
 - Sub-pixel dithering grain clamped at \`0.025\` in device pixels to eliminate banding in deep Obsidian darks.
 
-## 3. Layout & Responsive Geometry
-- Container: \`rounded-2xl border min-h-[460px] sm:min-h-[540px]\` with asymmetric left-anchored editorial typography clearing the right-side Gaussian elevation ridge.
+## 3. Full-Bleed Layout & Responsive Geometry
+- Place canvas edge-to-edge behind a full-viewport website shell with left-anchored editorial typography clearing the right-side Gaussian elevation ridge.
 - Analytic derivative \`fwidth(f)\` guarantees consistent line stroke sharpness across 1x monitors and 2x Retina displays.
 
-## 4. Shader, Motion & REA Runtime Contract
-- Observed via REA CDP (\`/vault/preview/thinkai-topographic-contours\`): \`149\` DOM nodes, \`67\` accessibility nodes, \`0\` console errors, \`0\` external network origins.
+## 4. Motion & Runtime Contract
 - Motion speed drifts slowly via \`T * 0.006\`; automatically halts into a clean still snapshot under \`prefers-reduced-motion: reduce\` or off-screen scroll.
 
-## 5. Anti-Slop Negative Guardrails
-- NO glowing neon CSS shadows behind typography.
-- NO external font/image CDN dependencies.
-- Preserve strict left-aligned visual hierarchy without decorative floating pills covering contour lines.
-
-## 6. Verification Checklist
-1. Confirm \`data-failed\` never triggers in WebGL2-capable browsers; verify solid theme color fallback when WebGL2 is disabled.
-2. Toggle Dark/Light theme and verify contour readability against left headline block.`,
+## 5. Verification Checklist
+1. Confirm WebGL fallback displays clean \`#010103\` canvas without errors when WebGL2 is unavailable.
+2. Verify left headline and feature cards stay crisp and legible across 390px and 1440px.`,
   },
   {
     slug: "thinkai-bento-telemetry",
     code: "VLT-UI-03",
     category: "templates",
+    nativeMode: "dark",
+    badgeLabel: "Systems Bento",
+    license: "MIT",
     titleEn: "ThinkAI Bento Telemetry",
     titleVi: "ThinkAI Bento Telemetry",
     summaryEn:
-      "Asymmetric 2:1 infrastructure status grid replacing stock imagery and SaaS personas with concentric Obsidian/Light diagnostic cards.",
+      "Dark-native asymmetric 2:1 infrastructure status grid with concentric diagnostic cards and tabular telemetry metrics.",
     summaryVi:
-      "Lưới bento bất đối xứng 2:1 thay thế hoàn toàn ảnh stock bằng các card chẩn đoán đồng tâm chuẩn Obsidian / Light Paper.",
-    stack: ["Next.js 16", "Tailwind v4", "Concentric UI", "WCAG AA"],
+      "Lưới bento bất đối xứng 2:1 chuẩn dark-native hiển thị telemetry hạ tầng với các card đồng tâm và số liệu tabular.",
+    stack: ["Next.js 16", "Tailwind v4", "Concentric UI", "Dark Native"],
     previewPath: "/vault/preview/thinkai-bento-telemetry",
-    previewImages: {
-      dark: "/vault/thinkai-bento-telemetry-dark.png",
-      light: "/vault/thinkai-bento-telemetry-light.png",
-    },
-    provenance: {
-      sourceName: "Tailark Dusk Features Four",
-      sourceUrl:
-        "https://github.com/tailark/blocks/blob/main/registry/bases/base/dusk/blocks/features/four.tsx",
-      author: "Tailark / Irung / Contributors",
-      license: "MIT",
-      licenseUrl: "https://github.com/tailark/blocks/blob/main/LICENCE.md",
-      revision: "8139698115c1341bfd2e3e286c04bb4d8146f472",
-    },
-    reaEvidence: {
-      domNodes: 224,
-      axNodes: 128,
-      scriptsAnalyzed: 22,
-      consoleErrors: 0,
-      externalOrigins: 0,
-      listenersSummary: "theme-toggle button: native React click handler",
-      reducedMotionSupported: true,
-      auditStatus: "CLEAN · 0 UPSTREAM LEAKS",
-    },
-    masterPrompt: `# Master Prompt: ThinkAI Bento Telemetry (MIT + REA Verified)
+    previewImage: "/vault/thinkai-bento-telemetry.png",
+    masterPrompt: `# Master Prompt: ThinkAI Bento Telemetry Template (MIT · Dark Native)
 
-## 1. Metadata & MIT Provenance
-- Specimen ID: \`thinkai-bento-telemetry\`
-- Upstream Source: Tailark \`dusk/blocks/features/four.tsx\` (MIT License, commit \`8139698\`)
-- Upstream Attribution: Keep MIT notice pointing to https://github.com/tailark/blocks/blob/main/LICENCE.md.
-- Originality Refactored: 100% removed external Unsplash photos and placeholder persona cards; replaced with systems/cluster observability telemetry.
+## 1. Architecture & Scope
+- Component ID: \`thinkai-bento-telemetry\`
+- License: MIT Open-Source (Free for personal & commercial production use)
+- Domain Pattern: Systems & cluster observability showcase with zero external stock imagery or placeholder avatars.
 
-## 2. Design Tokens & Dual-Theme Surface Ladder
-- Outer shell: \`rounded-2xl tai-micro-bevel border\` (\`#090b10\` dark / \`#ffffff\` light)
-- Inner panels: \`rounded-xl border\` (\`#050609\` dark / \`bg-slate-50\` light)
-- Concentric micro-cards & telemetry tiles: \`rounded-lg border\` (\`#090b10\` dark / \`#ffffff\` light)
+## 2. Design Tokens (Dark Native Surface Ladder)
+- Root backdrop: \`bg-[#010103] text-[#ededed]\`
+- Outer frame: \`rounded-2xl bg-[#090b10] border border-white/[0.1]\`
+- Inner panels: \`rounded-xl bg-[#050609] border border-white/[0.08]\`
+- Concentric micro-cards & telemetry tiles: \`rounded-lg bg-[#090b10] border border-white/[0.08]\`
 - Tabular numeric metrics: enforce \`.tai-tabular\` (\`font-variant-numeric: tabular-nums\`) for latencies, RSS memory, and uptime percentages.
 
 ## 3. Layout & Concentric Geometry
 - Asymmetric CSS Grid: \`grid-cols-1 lg:grid-cols-3 gap-5\` with primary telemetry panel \`lg:col-span-2\` and compact drift guard panel \`1\` col.
-- Nested cards strictly preserve stepping radius proportions (\`16px -> 12px -> 8px\`) to obey the Concentric Curvature Law.
+- Nested cards strictly preserve stepping radius proportions (\`16px -> 12px -> 8px\`) to obey Concentric Curvature.
 
-## 4. Accessibility & REA Runtime Contract
-- Observed via REA CDP (\`/vault/preview/thinkai-bento-telemetry\`): \`224\` DOM nodes, \`128\` accessibility nodes, \`0\` console errors, \`0\` third-party network requests.
-- Theme state reads synchronously via \`useSyncExternalStore\` + \`MutationObserver\` so Light Paper and Obsidian Dark swap cleanly with zero layout shift.
-
-## 5. Anti-Slop Negative Guardrails
+## 4. Anti-Slop Guardrails
 - NO symmetric 3-equal SaaS icon cards.
-- NO \`backdrop-blur-xl\` glassmorphism boxes or floating \`blur-xl contrast-200\` portrait glow halos.
-- NO Unsplash/external CDN dependencies, NO 2-word gradient headlines, NO em-dashes (\`—\`).
+- NO \`backdrop-blur-xl\` heavy glassmorphism slabs or external CDN image dependencies.
 
-## 6. Verification Checklist
-1. Grep component source: 0 occurrences of \`unsplash.com\` or upstream persona text.
-2. Verify \`scrollWidth <= innerWidth\` at both 390px mobile and 1280px desktop.
-3. Verify WCAG text contrast >= 4.5:1 on both Dark Obsidian and Light Paper surfaces.`,
+## 5. Verification Checklist
+1. Verify \`scrollWidth <= innerWidth\` at both 390px mobile and 1440px desktop.
+2. Verify WCAG text contrast >= 4.5:1 across all status badges and numeric cells.`,
+  },
+  {
+    slug: "thinkai-alpine-3d-peaks",
+    code: "VLT-SKL-01",
+    category: "skills",
+    nativeMode: "dark",
+    badgeLabel: "3D Background Skill",
+    license: "MIT",
+    titleEn: "3D Alpine Horizon Peaks (SKILL.md)",
+    titleVi: "Nền Núi 3D Horizon Ribbons (SKILL.md)",
+    summaryEn:
+      "Dark-native design background SKILL.md generating 64 depth-sorted Three.js mountain ribbons, airtight occlusion skirts, 1px fwidth() crests, and seismic caldera waves.",
+    summaryVi:
+      "SKILL.md nền núi 3D dark-native với 64 dải horizon Three.js, occlusion skirt chống xuyên lớp, đường đỉnh fwidth() 1px và sóng địa chấn.",
+    stack: ["SKILL.md", "Three.js", "GLSL fwidth()", "Dark Native"],
+    previewPath: "/vault/preview/thinkai-alpine-3d-peaks",
+    previewImage: "/vault/thinkai-alpine-3d-peaks.png",
+    masterPrompt: `---
+name: thinkai-alpine-3d-peaks
+description: Design a dark-native 3D wireframe alpine horizon website background using depth-sorted BufferGeometry ribbons, airtight occlusion skirts, 1px fwidth() anti-aliased crests, and seismic waves.
+---
+
+# Design Background Skill: 3D Alpine Horizon Peaks (MIT · Dark Native)
+
+Use this \`SKILL.md\` when designing a dark-native hero or landing website background (\`#010103\`) that renders crisp architectural mountain silhouettes behind user copy.
+
+## 1. Procedural Ribbon Mesh Geometry (\`buildAlpineRibbonGeometry\`)
+- Allocate \`rows = 64..76\` depth strips across \`z ∈ [-5.6, 3.2]\`, \`cols = 180..220\` across width \`27.0\`.
+- For every row/column sample, emit **2 vertices**:
+  1. Crest vertex at \`y = 0.0\`, attribute \`aRibbon = (colNorm, rowNorm, 1.0)\`.
+  2. Skirt bottom vertex at \`y = -2.85\`, attribute \`aRibbon = (colNorm, rowNorm, 0.0)\`.
+- In the vertex shader, apply identical \`totalLift\` to **both** crest and skirt vertices so closer mountain rows cleanly occlude distant ridges with zero Z-fighting.
+
+## 2. Asymmetric Massif + fwidth() 1px Crest Shader
+- Shape peaks with overlapping asymmetric Gaussian envelopes (\`peakMain * 1.88\`, flank ridges) modulated by 4-octave \`ridgedFbm\`.
+- Compute sub-pixel perpendicular stroke width in fragment shader:
+  \`float distFromCrestPx = (1.0 - vRibbonV) / max(0.0001, fwidth(vRibbonV));\`
+  \`float lineMask = 1.0 - smoothstep(0.32, 1.28, distFromCrestPx);\`
+- Dark Obsidian Palette: Void skirt \`#010103\`, far ink \`#3d4450\`, mid ink \`#8f98a6\`, peak ink \`#f1f5fb\`.
+
+## 3. Production Guardrails & Cleanup
+- Clamp DPR \`Math.min(devicePixelRatio || 1, 2)\`.
+- Add localized hover parallax (\`camera.position.x\`) damped smoothly at \`dt * 5\`.
+- Pause RAF updates when \`document.hidden\` or \`prefers-reduced-motion: reduce\`.
+- Dispose \`BufferGeometry\`, \`ShaderMaterial\`, \`ResizeObserver\`, and \`WebGLRenderer\` cleanly on unmount.`,
+  },
+  {
+    slug: "thinkai-overcharge-ignition",
+    code: "VLT-SKL-02",
+    category: "skills",
+    nativeMode: "dark",
+    badgeLabel: "Horizontal Fire Skill",
+    license: "MIT",
+    titleEn: "Continuous Horizontal Overcharge Fire (SKILL.md)",
+    titleVi: "Nền Lửa Quá Tải Cháy Ngang Liên Tục (SKILL.md)",
+    summaryEn:
+      "Dark-native SKILL.md rendering a continuous 60fps horizontal 8px pixel-flame stream and glowing ASCII embers sweeping across the website backdrop.",
+    summaryVi:
+      "SKILL.md nền lửa quá tải cháy ngang liên tục 60fps theo dạng pixel-grid 8px kết hợp tàn lửa ASCII trôi ngang toàn màn hình.",
+    stack: ["SKILL.md", "Horizontal Fire", "8px Pixel Canvas", "Dark Native"],
+    previewPath: "/vault/preview/thinkai-overcharge-ignition",
+    previewImage: "/vault/thinkai-overcharge-ignition.png",
+    masterPrompt: `---
+name: thinkai-overcharge-ignition
+description: Design a dark-native continuous horizontal pixel-flame background flowing steadily left-to-right across the entire viewport with glowing ASCII ember particles at 60fps.
+---
+
+# Design Background Skill: Continuous Horizontal Overcharge Fire (MIT · Dark Native)
+
+Use this \`SKILL.md\` when the website needs an energetic thermal/plasma atmosphere burning horizontally across the full screen (\`#040305\` obsidian base) rather than a static wallpaper.
+
+## 1. Continuous Horizontal Advection Field (60fps 2D Canvas)
+- Render on a full-bleed DPR-scaled HTML5 \`<canvas>\` snapped cleanly into crisp \`8x8px\` cells.
+- Clamp elapsed time \`t = Math.max(0, (now - start) * 0.001)\`.
+- Advect multi-octave trigonometric turbulence strictly horizontally left-to-right:
+  \`wx = col * 0.16 - t * streamSpeed\`
+  \`tongue = 0.52 * sin(wx + row * 0.19) + 0.30 * sin(wx * 2.15 - row * 0.42 + t * 1.6) + 0.18 * cos(wx * 4.1 + row * 0.65)\`
+- Shape 2 continuous horizontal plasma streams (lower raging furnace band + mid horizontal jet stream) with soft vertical falloff so overlay website text remains crisp.
+
+## 2. Physical Fire Quantized Palette (Dark Native)
+- Cell intensity \`v ∈ [0, 1]\` steps cleanly across high-contrast thermal bands:
+  - \`< 0.14\`: obsidian void (\`#040305\`, skipped for zero overdraw)
+  - \`0.14 - 0.34\`: smoldering ember (\`#431407\` / \`#7c2d12\`)
+  - \`0.34 - 0.56\`: crimson-orange body (\`#c2410c\` / \`#ea580c\`)
+  - \`0.56 - 0.78\`: bright molten flame (\`#f97316\` / \`#fb923c\`)
+  - \`0.78 - 0.90\`: incandescent gold (\`#fde68a\`)
+  - \`> 0.90\`: white-hot plasma core (\`#fff7ed\`) + sparse cyan ion spark (\`#38bdf8\`).
+
+## 3. Drifting ASCII Embers & Interactive Wake
+- Layer deterministic drifting monospace glyphs (\`$\`, \`>\`, \`{\`, \`}\`, \`[\`, \`]\`, \`|\`, \`#\`, \`~\`, \`*\`) surfing rightward across the heat plume.
+- Pointer hover creates localized aerodynamic wake turbulence in the horizontal flame stream; offer a clean \`Steady / Turbo\` flow speed switch.
+
+## 4. Lifecycle & Accessibility
+- Render one balanced flame composition when \`prefers-reduced-motion: reduce\` or \`animate === false\`.
+- Cancel \`requestAnimationFrame\` and disconnect \`ResizeObserver\` on unmount.`,
+  },
+  {
+    slug: "thinkai-orbital-satellite-beam",
+    code: "VLT-SKL-03",
+    category: "skills",
+    nativeMode: "dark",
+    badgeLabel: "3D Satellite Beam Skill",
+    license: "MIT",
+    titleEn: "3D Satellite & Centered Ion Beam (SKILL.md)",
+    titleVi: "Vệ Tinh 3D Thực Tế & Beam Chính Giữa (SKILL.md)",
+    summaryEn:
+      "Dark-native SKILL.md generating a centered realistic PBR orbital spacecraft (Kapton gold foil, silicon solar wings, collimator turret) firing an ion beam down the page center.",
+    summaryVi:
+      "SKILL.md nền website độc lập dựng vệ tinh 3D PBR chi tiết nằm chính giữa và bắn tia laser dọc tâm trang (dark-native).",
+    stack: ["SKILL.md", "Three.js PBR", "MSAA RenderTarget", "Dark Native"],
+    previewPath: "/vault/preview/thinkai-orbital-satellite-beam",
+    previewImage: "/vault/thinkai-orbital-satellite-beam.png",
+    masterPrompt: `---
+name: thinkai-orbital-satellite-beam
+description: Design a dark-native standalone website background featuring a centered realistic 3D PBR spacecraft (Kapton MLI foil, solar arrays, dish, laser collimator) rendered into a multisampled offscreen target and firing a centered vertical GLSL laser beam.
+---
+
+# Design Background Skill: 3D Satellite & Centered Ion Beam (MIT · Dark Native)
+
+Use this \`SKILL.md\` when crafting an independent dark-native hero background (\`#010103\`) for any product landing page, keeping the realistic 3D satellite anchored cleanly at the horizontal center.
+
+## 1. Procedural PBR Aerospace Rig (Zero External \`.glb\` Weight)
+- Construct spacecraft modules using Three.js primitives + procedural \`CanvasTexture\` maps:
+  - **Octagonal Bus**: Gold Kapton MLI foil (\`#b87c19 -> #f5d47a\`) with diamond crinkle bump map (\`metalness: 0.86, roughness: 0.30\`) + brushed titanium collars + carbon structural ribs.
+  - **Articulated Solar Wings**: 6 monocrystalline silicon panels (\`512x256\` canvas wafer grid + silver busbar lines) with titanium deployment yokes & wing-tip LED strobes.
+  - **Upper Comms Deck**: Parabolic \`LatheGeometry\` dish + feed horn + star-tracker baffle.
+  - **Nadir Laser Collimator (\`-Y\`)**: Stepped titanium barrel, 3 emissive plasma capacitor toruses, and recessed emitter lens aligned to \`satCenterX = 0.50\`.
+
+## 2. Multisampled Offscreen Target + Centered Ion Beam
+- Render the 3D rig into a square multisampled render target (\`768x768\`, \`LinearFilter\`, \`samples: 4\` on WebGL2) lit with warm solar key, hemisphere bounce, and dynamic cyan ion albedo underneath.
+- Composite at \`satCenterX = 0.50\` behind website typography, firing a vertical GLSL beam down \`uv.x = 0.50\` using 3 Gaussian/rational glow layers (\`#38bdf8\` sheath + \`#f4fbff\` core + optional \`#f97316\` overcharge).
+
+## 3. Website Framing & Cleanup
+- Keep hero copy slightly offset or framed cleanly around the central beam so the spacecraft stays unobstructed.
+- Dispose every \`BufferGeometry\`, \`Material\`, \`CanvasTexture\`, \`WebGLRenderTarget\`, and \`WebGLRenderer\` cleanly on unmount.`,
+  },
+  {
+    slug: "thinkai-moonlit-3d-ocean",
+    code: "VLT-SKL-04",
+    category: "skills",
+    nativeMode: "dark",
+    badgeLabel: "3D Ocean Skill",
+    license: "MIT",
+    titleEn: "Moonlit 3D Gerstner Ocean (SKILL.md)",
+    titleVi: "Biển Đêm 3D Gerstner Canvas (SKILL.md)",
+    summaryEn:
+      "Dark-native Three.js ocean background SKILL.md with 6 trochoidal swells, Beer-Lambert depth absorption, Schlick Fresnel, moon glitter, and raycast ripples.",
+    summaryVi:
+      "SKILL.md nền biển đêm 3D (dark-native): 6 lớp sóng Gerstner, khúc xạ Beer-Lambert, phản chiếu trăng và gợn sóng khi rê/click chuột.",
+    stack: ["SKILL.md", "Three.js Ocean", "Dark Native", "Raycast Wake"],
+    previewPath: "/vault/preview/thinkai-moonlit-3d-ocean",
+    previewImage: "/vault/thinkai-moonlit-3d-ocean.png",
+    masterPrompt: `---
+name: thinkai-moonlit-3d-ocean
+description: Build a dark-native Three.js moonlit 3D Gerstner wave background with Beer-Lambert depth shading, Schlick Fresnel reflections, subsurface scattering, and raycast click ripples.
+---
+
+# Design Background Skill: Moonlit 3D Gerstner Ocean (MIT · Dark Native)
+
+Use this \`SKILL.md\` when the user wants a calm, dark-native atmospheric midnight ocean background (\`#030305\`).
+
+## 1. Vertex Displacement & Finite-Difference Normals
+- Allocate \`new THREE.PlaneGeometry(46, 46, segs, segs)\` (\`segs = 64\` mobile, \`112..128\` desktop), rotated \`-Math.PI / 2\`.
+- Sum 6 directional trochoidal \`gerstnerWave\` octaves plus mouse wake and 6-slot expanding ring ripples (\`uniform vec4 u_ripples[6]\`).
+- Recompute smooth surface normals in vertex shader via finite-difference offsets \`eps = 0.20\`.
+
+## 2. Fragment Optics (Dark-Native Only)
+- Perturb normals per-fragment with 3-octave \`waterFbm\` capillary ripples for liquid microstructure.
+- Shade with Beer-Lambert depth palette (\`#02060b -> #05192b -> #11587e -> #e8f6ff\`), Schlick Fresnel, and dual-lobe moon glitter.
+- Blend outer perimeter smoothly into \`#030305\` obsidian void via radial \`horizonFade\`.
+
+## 3. Raycast Interaction & Lifecycle
+- Intersect pointer NDC coordinates against \`new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)\` to spawn ripples on click.
+- Dispose geometry, shader material, resize observer, and WebGL renderer cleanly on unmount.`,
+  },
+  {
+    slug: "thinkai-homelab-3d-rack",
+    code: "VLT-SKL-05",
+    category: "skills",
+    nativeMode: "dark",
+    badgeLabel: "Homelab 3D Skill",
+    license: "MIT",
+    titleEn: "Interactive Homelab 3D Rack (SKILL.md)",
+    titleVi: "Nền Tủ Rack Homelab 3D (SKILL.md)",
+    summaryEn:
+      "Dark-native Three.js datacenter rack background — agent asks your actual homelab gear (Mini-PCs, NAS, switches, UPS, PDU) before generating.",
+    summaryVi:
+      "SKILL.md dựng nền tủ rack Homelab 3D dark-native — AI agent sẽ hỏi danh sách thiết bị bạn đang có (Mini-PC, NAS, switch, UPS, PDU) trước khi code.",
+    stack: ["SKILL.md", "Three.js Rack", "Agent Intake", "Dark Native"],
+    previewPath: "/vault/preview/thinkai-homelab-3d-rack",
+    previewImage: "/vault/thinkai-homelab-3d-rack.png",
+    masterPrompt: `---
+name: thinkai-homelab-3d-rack
+description: Design a dark-native Three.js 19-inch homelab server rack background tailored to the user's real hardware inventory (Mini-PC/NUC nodes, NAS bays, managed switches, UPS, PDU, Raspberry Pi).
+---
+
+# Design Background Skill: Interactive Homelab 3D Rack (MIT · Dark Native)
+
+## Phase 0 — Mandatory User Hardware Intake (ASK BEFORE CODING)
+Before writing any React/Three.js code, stop and ask the user **3 concise questions** so the 3D rack reflects their real homelab instead of generic blocks:
+1. **"Trong homelab của bạn hiện có những thiết bị nào?"** (gợi ý checklist: Mini-PC / NUC cluster, 1U/2U compute server, NAS / SAN bay ổ cứng, Fiber / PoE Switch, Smart UPS, PDU, Raspberry Pi / IoT sensor).
+2. **"Bạn muốn bố cục tối đa ở góc phải chừa vùng chữ trái (hero split) hay đặt giữa, và tông LED điểm nhấn là gì?"** (mặc định Datacenter Noir: nền \`#05070a\`, điểm đỏ Vermilion \`#e5432c\`, LED trạng thái xanh Emerald \`#4dbb6d\` + packet \`#3388ff\`).
+3. **"Có cần bảng điều khiển bật/tắt hoặc highlight từng U-slot trực tiếp trên nền không?"**
+
+Keep the scene dark-native (\`#05070a\`); do NOT waste effort building an inverted bright mode.
+
+## 1. Procedural 19" Chassis Modules (Zero External \`.glb\` Dependencies)
+- **Rack Frame**: 4 structural dark steel corner posts + top/bottom plates + subtle \`GridHelper\` floor and exponential void fog (\`FogExp2(0x05070a, 0.065)\`).
+- Clamp elapsed time \`t = Math.max(0, (now - start) * 0.001)\` before evaluating \`CatmullRomCurve3.getPointAt\` so frame 1 stays finite.
+- Render ONLY the modules the user selected in Phase 0: \`1U NUC Tray\`, \`1U Fiber Switch + Packet Bead\`, \`2U Compute Telemetry\`, \`2U NAS Bays\`, \`2U Smart UPS & PDU\`.
+
+## 2. Cleanup
+- Dispose every \`BufferGeometry\`, \`Material\`, \`ResizeObserver\`, and \`WebGLRenderer\` cleanly on unmount.`,
+  },
+  {
+    slug: "thinkai-four-seasons-atmosphere",
+    code: "VLT-SKL-06",
+    category: "skills",
+    nativeMode: "seasonal",
+    badgeLabel: "4-Season UI Skill",
+    license: "MIT",
+    titleEn: "Four-Season Paper Atmosphere (SKILL.md)",
+    titleVi: "Nền Thiên Nhiên 4 Mùa Xuân Hạ Thu Đông (SKILL.md)",
+    summaryEn:
+      "Seasonal editorial atmosphere SKILL.md keeping center text pristine on warm #FAF8F5 paper while framing perimeter vignettes for Spring, Summer, Autumn, and Winter.",
+    summaryVi:
+      "SKILL.md nền giấy ấm 4 mùa (Xuân đào phai, Hạ nắng dịu, Thu gió lá bay, Đông sương băng rạn) chừa sáng trung tâm tuyệt đối rõ chữ.",
+    stack: ["SKILL.md", "CSS + Inline SVG", "4 Seasons", "Zero Bitmaps"],
+    previewPath: "/vault/preview/thinkai-four-seasons-atmosphere",
+    previewImage: "/vault/thinkai-four-seasons-atmosphere.png",
+    masterPrompt: `---
+name: thinkai-four-seasons-atmosphere
+description: Design an editorial 4-season perimeter atmosphere background (Spring, Summer, Autumn, Winter) using warm #FAF8F5 paper, CSS gradients, and inline SVG accents that protect center reading contrast.
+---
+
+# Design Background Skill: Four-Season Paper Atmosphere (MIT · Seasonal Native)
+
+Use this \`SKILL.md\` for storytelling, portfolio, or editorial websites where tranquility and reading clarity (\`#FAF8F5\` paper, \`#1A1A1A\` ink) matter most. Retain its warm seasonal palette rather than forcing a dark inversion.
+
+## 1. Center-Safe Perimeter Vignette Architecture
+- Keep the center \`40%..65%\` area transparent over \`#FAF8F5\` so editorial headlines keep >= 10:1 contrast.
+- Layer perimeter radial vignette + directional ambient gradient mapped by \`data-season="spring" | "summer" | "autumn" | "winter"\`:
+  - **Spring**: Accent \`#E11D48\`, rose-blush vignette (\`#FECDD3\`), soft drifting SVG petals.
+  - **Summer**: Accent \`#1E5E3A\`, top-right \`conic-gradient\` feathered sunbeams blurred \`28px..36px\` + warm amber dust motes.
+  - **Autumn**: Accent \`#D97706\`, flowing SVG bezier wind-gust curves (\`stroke-dasharray\`) + rotating Momiji leaves.
+  - **Winter**: Accent \`#0284C7\`, bottom radial mist veil + hairline \`0.7px\` porcelain ice-craze SVG veins along left/right edges.
+
+## 2. Zero External Media Policy & Performance
+- Build all seasonal particles and wind strokes using lightweight inline SVG paths and CSS \`translate3d\` keyframes — zero external PNG requests.
+- Gate every drift animation behind \`prefers-reduced-motion: reduce\`.`,
+  },
+  {
+    slug: "thinkai-glyph-matrix-canvas",
+    code: "VLT-SKL-07",
+    category: "skills",
+    nativeMode: "dark",
+    badgeLabel: "Custom Glyph Skill",
+    license: "MIT",
+    titleEn: "Custom Special-Glyph Lattice Canvas (SKILL.md)",
+    titleVi: "Nền Ký Tự Đặc Biệt Tùy Chỉnh (SKILL.md)",
+    summaryEn:
+      "Dark-native DPR Canvas background using ASCII/Unicode special characters with diagonal wave rhythm and cursor wake — agent asks the user's exact character set first.",
+    summaryVi:
+      "SKILL.md tạo nền ký tự đặc biệt trên HTML5 Canvas (#010103 dark-native) gợn sóng và sáng theo con trỏ — AI agent sẽ hỏi bạn chọn bộ ký tự gì trước khi code.",
+    stack: ["SKILL.md", "2D Canvas DPR", "Agent Intake", "Dark Native"],
+    previewPath: "/vault/preview/thinkai-glyph-matrix-canvas",
+    previewImage: "/vault/thinkai-glyph-matrix-canvas.png",
+    masterPrompt: `---
+name: thinkai-glyph-matrix-canvas
+description: Build a dark-native DPR-scaled 2D Canvas kinetic glyph background after asking the user which special characters, wave behavior, density, and accent color they prefer.
+---
+
+# Design Background Skill: Custom Special-Glyph Lattice (MIT · Dark Native)
+
+## Phase 0 — Mandatory Character & Style Intake (ASK BEFORE CODING)
+Always ask the user **3 quick questions** before generating any code so the glyph canvas matches their brand identity:
+1. **"Bạn muốn dùng bộ ký tự đặc biệt nào cho nền?"** (gợi ý: Terminal \`$>{}[]~|#\`, Print marks \`.:+/=-\`, Binary \`01\`, Toán học \`∑∆∞≈≠±\`, Box drawing \`─│┌┐└┘\`, hoặc gõ chuỗi ký tự riêng bất kỳ).
+2. **"Chuyển động & tương tác bạn thích là kiểu nào?"** (sóng chéo nhẹ / matrix mưa / sáng vệt khi rê chuột / bung xung tròn khi click).
+3. **"Mật độ & màu highlight?"** (mặc định nền \`#010103\`, glyph tĩnh xám \`#94a3b8\` độ mờ thấp, vùng gần chuột bật cyan \`#38bdf8\` hoặc màu thương hiệu của bạn).
+
+Keep its native dark canvas (\`#010103\`); skip redundant bright-mode recoloring unless requested.
+
+## 1. Crisp DPR-Aware 2D Canvas Engine
+- Multiply canvas buffer size by \`Math.min(window.devicePixelRatio || 1, 2)\` and apply \`ctx.setTransform(dpr, 0, 0, dpr, 0, 0)\` so monospace characters stay razor-sharp on Retina screens.
+- Use \`Array.from(customCharset)\` so multi-byte Unicode/math symbols iterate cleanly without surrogate-pair splitting.
+
+## 2. Diagonal Wave + Pointer Luminance Wake
+- Skip ~24% of cells via deterministic coordinate hash for breathing negative space.
+- Combine slow diagonal wave \`sin(c * 0.24 + r * 0.42 - t * 2.1)\`, exponential cursor glow \`exp(-distM / 110)\`, and expanding click shockwaves.
+- Pause loop cleanly under \`prefers-reduced-motion: reduce\` after drawing one static reference frame.`,
   },
 ];

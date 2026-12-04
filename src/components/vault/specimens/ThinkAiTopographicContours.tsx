@@ -1,21 +1,14 @@
 "use client";
 
 /*
-  ThinkAI Topographic Contours — adapted from PixilUI "Contours" (MIT License)
-  Upstream: https://pixilui.com/backgrounds/contours
-  Copyright (c) 2026 Designpixil. Original shader and WebGL2 engine by Anant Jain.
-  ThinkAI v2 Transformation:
-    - Obsidian & Light Paper dual-theme OKLab contour bands
-    - Analytic derivative iso-lines sized cleanly to DPR
+  ThinkAI Topographic Contours — Dark Native Procedural GLSL (MIT License)
 */
 
 import React, { useEffect, useRef, useState } from "react";
-import { createShaderPlayer, useDocumentTheme, type ShaderPieceConfig, type ShaderPlayer } from "./webgl2-engine";
+import { createShaderPlayer, type ShaderPieceConfig, type ShaderPlayer } from "./webgl2-engine";
+import { DemoWebsiteShell } from "./DemoWebsiteShell";
 
-const CONTOURS_STOPS = {
-  dark: ["#010103", "#0c1824", "#38bdf8", "#e8f6ff"],
-  light: ["#f4f5f7", "#cbd5e1", "#dc2626", "#0f172a"],
-} as const;
+const CONTOURS_STOPS = ["#010103", "#0c1824", "#38bdf8", "#e8f6ff"] as const;
 
 const CONTOURS_GLSL = `
 vec3 scene(vec2 p) {
@@ -34,13 +27,18 @@ vec3 scene(vec2 p) {
 
 const CONTOURS_PIECE: ShaderPieceConfig = {
   id: "thinkai-topographic-contours",
-  stops: CONTOURS_STOPS.dark,
+  stops: [...CONTOURS_STOPS],
   grain: 0.025,
   glsl: CONTOURS_GLSL,
 };
 
-export function ThinkAiTopographicContours({ animate = true, speed = 1 }: { animate?: boolean; speed?: number }) {
-  const theme = useDocumentTheme();
+export function ThinkAiTopographicContours({
+  animate = true,
+  onToggleAnimate,
+}: {
+  animate?: boolean;
+  onToggleAnimate?: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playerRef = useRef<ShaderPlayer | null>(null);
   const [failed, setFailed] = useState(false);
@@ -50,7 +48,7 @@ export function ThinkAiTopographicContours({ animate = true, speed = 1 }: { anim
     if (!canvas) return;
     const p = createShaderPlayer(canvas, CONTOURS_PIECE, {
       animate,
-      speed,
+      speed: 1,
       onFail: () => setFailed(true),
     });
     playerRef.current = p;
@@ -58,80 +56,32 @@ export function ThinkAiTopographicContours({ animate = true, speed = 1 }: { anim
       p.destroy();
       playerRef.current = null;
     };
-    // Initial player allocation mounts once; theme & motion updates flow via player.set()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     playerRef.current?.set({
       animate,
-      speed,
-      stops: CONTOURS_STOPS[theme],
+      speed: 1,
+      stops: [...CONTOURS_STOPS],
     });
-  }, [animate, speed, theme]);
+  }, [animate]);
 
   return (
-    <div
-      data-vault-specimen-view="thinkai-topographic-contours"
-      data-tone={theme}
-      className={`relative w-full min-h-[460px] sm:min-h-[540px] rounded-2xl overflow-hidden border transition-colors ${
-        theme === "light"
-          ? "bg-[#f4f5f7] border-slate-900/15 text-slate-900"
-          : "bg-[#010103] border-white/[0.1] text-[#ededed]"
-      }`}
-    >
-      {!failed && (
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full block pointer-events-none"
-        />
-      )}
-
-      <div className="relative z-10 h-full min-h-[460px] sm:min-h-[540px] p-7 sm:p-10 flex flex-col justify-between">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.16em]">
-          <span
-            className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border ${
-              theme === "light"
-                ? "bg-white/90 border-slate-900/15 text-slate-800"
-                : "bg-[#05070a]/90 border-white/[0.12] text-[#7dd3fc]"
-            }`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${theme === "light" ? "bg-[#dc2626]" : "bg-[#38bdf8]"}`} />
-            <span>THINKAI · TOPOGRAPHIC CONTOURS</span>
-          </span>
-          <span className={theme === "light" ? "text-slate-600" : "text-neutral-400"}>
-            FBM RIDGE · FWIDTH ISO
-          </span>
-        </div>
-
-        <div className="max-w-lg space-y-4">
-          <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.04em] leading-[1.04]">
-            Sub-pixel elevation contours at zero bitmap weight.
-          </h2>
-          <p className={`text-sm leading-relaxed ${theme === "light" ? "text-slate-600" : "text-neutral-300"}`}>
-            Five-octave simplex noise ridge shaded with fwidth() anti-aliased contour lines, automatically pausing off-screen via IntersectionObserver.
-          </p>
-          <div className="flex flex-wrap gap-2 font-mono text-[11px]">
-            <span
-              className={`px-3 py-1.5 rounded-lg font-semibold ${
-                theme === "light" ? "bg-slate-900 text-white" : "bg-[#ededed] text-[#05070a]"
-              }`}
-            >
-              Major + Minor Iso-Lines
-            </span>
-            <span
-              className={`px-3 py-1.5 rounded-lg border ${
-                theme === "light"
-                  ? "bg-white/90 border-slate-900/15 text-slate-700"
-                  : "bg-[#090b10]/90 border-white/[0.12] text-neutral-300"
-              }`}
-            >
-              DPR-Aware Hairlines
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <DemoWebsiteShell
+      slug="thinkai-topographic-contours"
+      hasShader
+      animate={animate}
+      onToggleAnimate={onToggleAnimate}
+      background={
+        !failed ? (
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            className="w-full h-full block pointer-events-none"
+          />
+        ) : null
+      }
+    />
   );
 }

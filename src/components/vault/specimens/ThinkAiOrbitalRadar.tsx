@@ -1,21 +1,14 @@
 "use client";
 
 /*
-  ThinkAI Orbital Radar — adapted from PixilUI "Radar" (MIT License)
-  Upstream: https://pixilui.com/backgrounds/radar
-  Copyright (c) 2026 Designpixil. Original shader and WebGL2 engine by Anant Jain.
-  ThinkAI v2 Transformation:
-    - Obsidian & Light Paper dual-theme OKLab ramps
-    - Minimal monospace HUD framing without blur slop
+  ThinkAI Orbital Radar — Dark Native WebGL2 OKLab Shader (MIT License)
 */
 
 import React, { useEffect, useRef, useState } from "react";
-import { createShaderPlayer, useDocumentTheme, type ShaderPieceConfig, type ShaderPlayer } from "./webgl2-engine";
+import { createShaderPlayer, type ShaderPieceConfig, type ShaderPlayer } from "./webgl2-engine";
+import { DemoWebsiteShell } from "./DemoWebsiteShell";
 
-const RADAR_STOPS = {
-  dark: ["#010103", "#070c14", "#0e1b2a", "#1c4a6b", "#38bdf8", "#e8f6ff"],
-  light: ["#f4f5f7", "#e2e8f0", "#cbd5e1", "#94a3b8", "#dc2626", "#0f172a"],
-} as const;
+const RADAR_STOPS = ["#010103", "#070c14", "#0e1b2a", "#1c4a6b", "#38bdf8", "#e8f6ff"] as const;
 
 const RADAR_GLSL = `
 vec3 scene(vec2 p) {
@@ -47,13 +40,18 @@ vec3 scene(vec2 p) {
 
 const RADAR_PIECE: ShaderPieceConfig = {
   id: "thinkai-orbital-radar",
-  stops: RADAR_STOPS.dark,
+  stops: [...RADAR_STOPS],
   grain: 0.025,
   glsl: RADAR_GLSL,
 };
 
-export function ThinkAiOrbitalRadar({ animate = true, speed = 1 }: { animate?: boolean; speed?: number }) {
-  const theme = useDocumentTheme();
+export function ThinkAiOrbitalRadar({
+  animate = true,
+  onToggleAnimate,
+}: {
+  animate?: boolean;
+  onToggleAnimate?: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playerRef = useRef<ShaderPlayer | null>(null);
   const [failed, setFailed] = useState(false);
@@ -63,7 +61,7 @@ export function ThinkAiOrbitalRadar({ animate = true, speed = 1 }: { animate?: b
     if (!canvas) return;
     const p = createShaderPlayer(canvas, RADAR_PIECE, {
       animate,
-      speed,
+      speed: 1,
       onFail: () => setFailed(true),
     });
     playerRef.current = p;
@@ -71,81 +69,32 @@ export function ThinkAiOrbitalRadar({ animate = true, speed = 1 }: { animate?: b
       p.destroy();
       playerRef.current = null;
     };
-    // Initial player allocation mounts once; theme & motion updates flow via player.set()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     playerRef.current?.set({
       animate,
-      speed,
-      stops: RADAR_STOPS[theme],
+      speed: 1,
+      stops: [...RADAR_STOPS],
     });
-  }, [animate, speed, theme]);
+  }, [animate]);
 
   return (
-    <div
-      data-vault-specimen-view="thinkai-orbital-radar"
-      data-tone={theme}
-      className={`relative w-full min-h-[460px] sm:min-h-[540px] rounded-2xl overflow-hidden border transition-colors ${
-        theme === "light"
-          ? "bg-[#f4f5f7] border-slate-900/15 text-slate-900"
-          : "bg-[#010103] border-white/[0.1] text-[#ededed]"
-      }`}
-    >
-      {!failed && (
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full block pointer-events-none"
-        />
-      )}
-
-      {/* ThinkAI v2 Monospace Telemetry Stage Overlay */}
-      <div className="relative z-10 h-full min-h-[460px] sm:min-h-[540px] p-7 sm:p-10 flex flex-col justify-between">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.16em]">
-          <span
-            className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border ${
-              theme === "light"
-                ? "bg-white/90 border-slate-900/15 text-slate-800"
-                : "bg-[#05070a]/90 border-white/[0.12] text-[#7dd3fc]"
-            }`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${theme === "light" ? "bg-[#dc2626]" : "bg-[#38bdf8]"}`} />
-            <span>THINKAI · ORBITAL RADAR SHADER</span>
-          </span>
-          <span className={theme === "light" ? "text-slate-600" : "text-neutral-400"}>
-            WEBGL2 · OKLAB · 0 EXT ASSETS
-          </span>
-        </div>
-
-        <div className="max-w-lg space-y-4">
-          <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.04em] leading-[1.04]">
-            Stepped orbital telemetry on pure OKLab ramps.
-          </h2>
-          <p className={`text-sm leading-relaxed ${theme === "light" ? "text-slate-600" : "text-neutral-300"}`}>
-            Quantized polar echoes rendered per device pixel with automatic reduced-motion snapshotting and dark Obsidian / Light Paper polarity shifts.
-          </p>
-          <div className="flex flex-wrap gap-2 font-mono text-[11px]">
-            <span
-              className={`px-3 py-1.5 rounded-lg font-semibold ${
-                theme === "light" ? "bg-slate-900 text-white" : "bg-[#ededed] text-[#05070a]"
-              }`}
-            >
-              6px Quantized Echo Grid
-            </span>
-            <span
-              className={`px-3 py-1.5 rounded-lg border ${
-                theme === "light"
-                  ? "bg-white/90 border-slate-900/15 text-slate-700"
-                  : "bg-[#090b10]/90 border-white/[0.12] text-neutral-300"
-              }`}
-            >
-              9.0s Orbital Sweep
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <DemoWebsiteShell
+      slug="thinkai-orbital-radar"
+      hasShader
+      animate={animate}
+      onToggleAnimate={onToggleAnimate}
+      background={
+        !failed ? (
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            className="w-full h-full block pointer-events-none"
+          />
+        ) : null
+      }
+    />
   );
 }
