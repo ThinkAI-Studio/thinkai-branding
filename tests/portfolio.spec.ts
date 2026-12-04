@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { VAULT_SPECIMENS } from "../src/data/vault-specimens";
 
 const E2E_ADMIN_TOKEN = process.env.ADMIN_API_TOKEN || "e2e-test-admin-token";
 const ADMIN_AUTH_HEADERS = { Authorization: `Bearer ${E2E_ADMIN_TOKEN}` };
@@ -183,6 +184,52 @@ test("i18n guard: no placeholder ternaries or leftover brand names in source", a
   }
 
   expect(offenders).toEqual([]);
+});
+
+test("Woodblock master prompts are fixed, deterministic specifications", () => {
+  expect(VAULT_SPECIMENS).toHaveLength(10);
+  for (const item of VAULT_SPECIMENS) {
+    expect(item.masterPrompt, item.slug).toContain("Deterministic Delivery Contract");
+    expect(item.masterPrompt, item.slug).toContain("390px and 1440px");
+    expect(item.masterPrompt, item.slug).not.toMatch(/ASK BEFORE CODING|ask the user|hỏi người dùng/i);
+  }
+});
+
+test("legacy product URLs permanently redirect to their renamed routes", async ({ request }) => {
+  for (const [legacy, current] of [
+    ["/vault", "/moc-ban"],
+    ["/vault/preview/thinkai-orbital-radar", "/moc-ban/preview/thinkai-orbital-radar"],
+    ["/wrapped", "/so-cong"],
+  ]) {
+    const response = await request.get(legacy, { maxRedirects: 0 });
+    expect(response.status(), legacy).toBe(308);
+    expect(response.headers().location, legacy).toContain(current);
+  }
+});
+
+test("coming-soon actions show a ThinkAI notice and launch the offline runner", async ({ page }) => {
+  await page.goto("/courses");
+  await page.locator("[data-coming-soon]").first().click();
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
+  await expect(page).toHaveURL(/\/offline\?from=/);
+  await expect(page.getByRole("heading", { name: /Ship it anyway|Vẫn ship thôi/i })).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+});
+
+test("Work Ledger Studio parses a selected JSONL file locally", async ({ page }) => {
+  await page.goto("/so-cong/studio");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "session.jsonl",
+    mimeType: "application/json",
+    buffer: Buffer.from([
+      JSON.stringify({ role: "assistant", timestamp: "2026-02-01T12:00:00Z", input_tokens: 12, output_tokens: 8, agent: "codex" }),
+      JSON.stringify({ role: "user", timestamp: "2026-02-01T12:01:00Z" }),
+    ].join("\n")),
+  });
+  await expect(page.getByRole("heading", { name: "Local summary" })).toBeVisible();
+  await expect(page.getByText("20", { exact: true })).toBeVisible();
+  await expect(page.getByText(/codex/)).toBeVisible();
 });
 
 test("i18n guard: navigation and chrome translate across every public route", async ({ page, isMobile }) => {
@@ -993,9 +1040,6 @@ test("year-end announcement banner and /so-cong page render interactive story an
 
   expect(errors).toEqual([]);
 });
-
-
-
 
 
 
