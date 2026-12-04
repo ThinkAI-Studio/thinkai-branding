@@ -160,6 +160,21 @@ export default function WrappedPage() {
       {/* 2. Interactive 6-Slide Story Preview */}
       <WrappedStoryPreview />
 
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#090b10] p-5">
+        <div>
+          <h2 className="font-semibold">{isVi ? "Chạy trực tiếp trong trình duyệt" : "Run directly in your browser"}</h2>
+          <p className="mt-1 text-sm text-neutral-400">
+            {isVi ? "Chọn log cục bộ — không cần cài MCP và không tải dữ liệu lên." : "Select local logs — no MCP install and no data upload."}
+          </p>
+        </div>
+        <Link
+          href="/so-cong/studio"
+          className="rounded-lg border border-sky-300/35 bg-sky-300/10 px-4 py-2.5 font-mono text-xs font-bold text-sky-100 hover:bg-sky-300/20"
+        >
+          {isVi ? "Mở Studio cục bộ" : "Open Local Studio"}
+        </Link>
+      </div>
+
       {/* 3. Supported 8 Coding Agent CLIs */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
