@@ -16,8 +16,8 @@ const MIT_PRINCIPLES = [
     vi: "Toàn bộ UI specimens, WebGL shaders và Master Prompts trong Mộc Bản phát hành theo giấy phép MIT.",
   },
   {
-    en: "Runtime-verified UI components, zero third-party asset bloat, and Dark/Light Paper contrast checks stay transparent on every module.",
-    vi: "Mọi module đều công khai thông số kiểm chứng runtime, không phụ thuộc asset bên thứ ba và đạt chuẩn tương phản Dark/Light Paper.",
+    en: "Open-source UI components, zero third-party asset bloat, and clear implementation notes stay transparent on every module.",
+    vi: "UI mã nguồn mở, không phụ thuộc asset bên thứ ba và ghi chú triển khai rõ ràng cho từng module.",
   },
 ] as const;
 

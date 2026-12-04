@@ -440,6 +440,8 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 { label: t.nav.woodblock, action: () => router.push("/moc-ban") },
                 { label: t.nav.ledger, action: () => router.push("/so-cong") },
                 { label: t.nav.courses, action: () => router.push("/courses") },
+                { label: t.nav.customers, action: () => router.push("/customers") },
+                { label: t.nav.community, action: () => router.push("/community") },
                 {
                   label: t.nav.contact,
                   action: () => {

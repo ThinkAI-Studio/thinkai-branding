@@ -11,7 +11,6 @@
     - Zero external hotlinked poster URLs; fallback uses pure theme surface colors
 */
 
-import { useSyncExternalStore } from "react";
 
 export interface ShaderPieceConfig {
   id: string;
@@ -325,26 +324,4 @@ export function createShaderPlayer(
       mounted = null;
     },
   };
-}
-
-function subscribeTheme(callback: () => void): () => void {
-  if (typeof document === "undefined") return () => {};
-  const observer = new MutationObserver(callback);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-  window.addEventListener("thinkai:theme-changed", callback);
-  return () => {
-    observer.disconnect();
-    window.removeEventListener("thinkai:theme-changed", callback);
-  };
-}
-
-export function useDocumentTheme(): "dark" | "light" {
-  return useSyncExternalStore(
-    subscribeTheme,
-    () => (document.documentElement.dataset.theme === "light" ? "light" : "dark"),
-    () => "dark"
-  );
 }
