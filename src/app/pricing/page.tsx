@@ -12,12 +12,12 @@ const MIT_PRINCIPLES = [
     vi: "Không paywall, không thu phí định kỳ, không khoá tính năng.",
   },
   {
-    en: "All Vault UI specimens, shaders, and Master Prompts are published under the MIT License.",
-    vi: "Toàn bộ UI specimens, WebGL shaders và Master Prompts trong Vault phát hành theo giấy phép MIT.",
+    en: "All Woodblock UI specimens, shaders, and Master Prompts are published under the MIT License.",
+    vi: "Toàn bộ UI specimens, WebGL shaders và Master Prompts trong Mộc Bản phát hành theo giấy phép MIT.",
   },
   {
-    en: "Runtime-verified UI components, zero third-party asset bloat, and Dark/Light Paper contrast checks stay transparent on every module.",
-    vi: "Mọi module đều công khai thông số kiểm chứng runtime, không phụ thuộc asset bên thứ ba và đạt chuẩn tương phản Dark/Light Paper.",
+    en: "Open-source UI components, zero third-party asset bloat, and clear implementation notes stay transparent on every module.",
+    vi: "UI mã nguồn mở, không phụ thuộc asset bên thứ ba và ghi chú triển khai rõ ràng cho từng module.",
   },
 ] as const;
 
@@ -58,10 +58,10 @@ export default function FreeOpenSourcePage() {
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
-            href="/vault"
+            href="/moc-ban"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#ededed] hover:bg-white text-[#05070a] font-mono text-xs font-bold transition-colors"
           >
-            <span>{isVi ? "Mở ThinkAI Vault (MIT)" : "Explore Free Vault (MIT)"}</span>
+            <span>{isVi ? "Mở ThinkAI Mộc Bản (MIT)" : "Explore Free Woodblock (MIT)"}</span>
             <ArrowUpRight className="w-4 h-4" />
           </Link>
           <Link

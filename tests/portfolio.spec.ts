@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { VAULT_SPECIMENS } from "../src/data/vault-specimens";
 
 const E2E_ADMIN_TOKEN = process.env.ADMIN_API_TOKEN || "e2e-test-admin-token";
 const ADMIN_AUTH_HEADERS = { Authorization: `Bearer ${E2E_ADMIN_TOKEN}` };
@@ -13,8 +14,8 @@ async function loginAdmin(page: Page) {
 const htmlRoutes = [
   "/",
   "/about",
-  "/vault",
-  "/wrapped",
+  "/moc-ban",
+  "/so-cong",
   "/courses",
   "/community",
   "/customers",
@@ -156,6 +157,135 @@ test("defaults to Vietnamese when browser system language is vi-VN", async ({ br
   await expect(page.locator("text=Bắt đầu dự án").first()).toBeVisible();
 
   await context.close();
+});
+
+test("i18n guard: no placeholder ternaries or leftover brand names in source", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const { join } = await import("node:path");
+
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) files.push(full);
+    }
+  };
+  walk("src");
+
+  const placeholderTernary = /isVi\s*\?\s*"([^"]*)"\s*:\s*"\1"/;
+  const offenders: string[] = [];
+
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    const match = source.match(placeholderTernary);
+    if (match && match[1] !== "ThinkAI Course") {
+      offenders.push(`${file} → isVi ? "${match[1]}" : "${match[1]}"`);
+    }
+    if (/GUMROAD|Gumroad/.test(source)) offenders.push(`${file} → leftover "Gumroad" brand label`);
+  }
+
+  expect(offenders).toEqual([]);
+});
+
+test("Woodblock master prompts are fixed, deterministic specifications", () => {
+  expect(VAULT_SPECIMENS).toHaveLength(10);
+  for (const item of VAULT_SPECIMENS) {
+    expect(item.masterPrompt, item.slug).toContain("Deterministic Delivery Contract");
+    expect(item.masterPrompt, item.slug).toContain("390px and 1440px");
+    expect(item.masterPrompt, item.slug).not.toMatch(/ASK BEFORE CODING|ask the user|hỏi người dùng/i);
+  }
+});
+
+test("legacy product URLs permanently redirect to their renamed routes", async ({ request }) => {
+  for (const [legacy, current] of [
+    ["/vault", "/moc-ban"],
+    ["/vault/preview/thinkai-orbital-radar", "/moc-ban/preview/thinkai-orbital-radar"],
+    ["/wrapped", "/so-cong"],
+  ]) {
+    const response = await request.get(legacy, { maxRedirects: 0 });
+    expect(response.status(), legacy).toBe(308);
+    expect(response.headers().location, legacy).toContain(current);
+  }
+  const legacyPublicAsset = await request.get("/vault/thinkai-orbital-radar.png", { maxRedirects: 0 });
+  expect(legacyPublicAsset.status()).toBe(200);
+  expect(legacyPublicAsset.headers()["content-type"]).toContain("image/png");
+});
+
+test("coming-soon actions show a ThinkAI notice and launch the offline runner", async ({ page }) => {
+  await page.goto("/customers");
+  await page.locator("[data-coming-soon]").first().click();
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
+  await expect(page).toHaveURL(/\/offline\?from=/);
+  await expect(page.getByRole("heading", { name: /Ship it anyway|Vẫn ship thôi/i })).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+});
+
+test("Work Ledger Studio parses a selected JSONL file locally", async ({ page }) => {
+  await page.goto("/so-cong/studio");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "session.jsonl",
+    mimeType: "application/json",
+    buffer: Buffer.from([
+      JSON.stringify({ role: "assistant", timestamp: "2026-02-01T12:00:00Z", input_tokens: 12, output_tokens: 8, agent: "codex" }),
+      JSON.stringify({ role: "user", timestamp: "2026-02-01T12:01:00Z" }),
+    ].join("\n")),
+  });
+  await expect(page.getByRole("heading", { name: "Local summary" })).toBeVisible();
+  await expect(page.getByText("20", { exact: true })).toBeVisible();
+  await expect(page.getByText(/codex/)).toBeVisible();
+});
+
+test("i18n guard: navigation and chrome translate across every public route", async ({ page, isMobile }) => {
+  const routes = ["/", "/moc-ban", "/so-cong", "/courses", "/account", "/pricing"];
+
+  const headerText = async () => {
+    if (isMobile) {
+      await page.getByRole("button", { name: "Toggle navigation menu" }).click();
+      const drawer = page.getByTestId("mobile-nav-drawer");
+      const text = await drawer.innerText();
+      await page.keyboard.press("Escape");
+      return text;
+    }
+    return page.locator("header").innerText();
+  };
+
+  await page.addInitScript(() => localStorage.setItem("portfolio-language", "en"));
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    const englishNav = await headerText();
+    expect(englishNav, `${route} EN nav`).toContain("Woodblock");
+    expect(englishNav, `${route} EN nav`).toContain("Work Ledger");
+  }
+
+  await page.addInitScript(() => localStorage.setItem("portfolio-language", "vi"));
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    const vietnameseNav = await headerText();
+    expect(vietnameseNav, `${route} VI nav`).toContain("Mộc Bản");
+    expect(vietnameseNav, `${route} VI nav`).toContain("Sổ Công");
+  }
+});
+
+test("i18n guard: renamed sections translate their chrome instead of keeping English", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("portfolio-language", "vi"));
+
+  await page.goto("/moc-ban");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.getByRole("link", { name: /Xem demo/i }).first()).toBeVisible();
+  await expect(page.getByText("Live Demo", { exact: true })).toHaveCount(0);
+
+  await page.goto("/so-cong");
+  const story = page.getByTestId("wrapped-story-preview");
+  await expect(story).toBeVisible();
+  await expect(story.getByRole("button", { name: "Di động" })).toBeVisible();
+  await expect(story.getByRole("button", { name: "Màn hình" })).toBeVisible();
+
+  await page.goto("/account");
+  await expect(page.getByRole("button", { name: /Hồ sơ & Phiên/i })).toBeVisible();
 });
 
 test("architecture and case study product route is responsive and accessible", async ({ page }) => {
@@ -328,7 +458,7 @@ test("ponytail boxes animate continuously without hover frame jitter", async ({ 
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
-  await page.goto("/vault");
+  await page.goto("/moc-ban");
   const frame = page.locator("[data-ponytail-canvas-frame]").first();
   await expect(frame).toBeVisible();
   await frame.scrollIntoViewIfNeeded();
@@ -471,24 +601,22 @@ test("admin custom schedule syncs to public calendar and booking approval blocks
   expect(errors).toEqual([]);
 });
 
-test("coming soon modal captures waitlist signup and syncs with full /admin control plane", async ({ page, isMobile }) => {
+test("coming-soon game route preserves waitlist records in the /admin control plane", async ({ page, isMobile }) => {
   if (isMobile) return;
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
   await loginAdmin(page);
   await page.request.patch("/api/studio", { data: { action: "reset" } });
-  await page.goto("/vault");
+  await page.goto("/moc-ban");
 
   await page.getByRole("button", { name: /Download Template|Tải Template/i }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText(/COMING SOON|SẮP TRIỂN KHAI/i);
-  await expect(dialog).not.toContainText(/Phase 2|Cloudflare Tunnel/i);
-
-  await dialog.getByPlaceholder(/Enter your email|Email nhận thông báo/i).fill("e2e-waitlist@thinkai.id.vn");
-  await dialog.getByRole("button", { name: /Notify Me|Nhận thông báo/i }).click();
-  await expect(dialog.getByTestId("waitlist-confirmation")).toBeVisible();
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
+  await expect(page).toHaveURL(/\/offline\?from=/);
+  await page.request.post("/api/waitlist", {
+    data: { email: "e2e-waitlist@thinkai.id.vn", feature: "Woodblock bundle" },
+  });
 
   await page.goto("/admin");
   await page.getByRole("tab", { name: /Waitlist/i }).click();
@@ -760,8 +888,8 @@ test("vault renders free MIT REA-verified specimens with live search, prompt cop
   await expect(page.getByText("SPDX: MIT")).toBeVisible();
   await expect(page.getByRole("button", { name: /Monthly|Annual/i })).toHaveCount(0);
 
-  // 3. /vault displays all 10 single-native MIT modules with direct 1-click Copy Prompt & Live Demo
-  await page.goto("/vault");
+  // 3. /moc-ban displays all 10 single-native MIT modules with direct 1-click Copy Prompt & Live Demo
+  await page.goto("/moc-ban");
   const radarCard = page.locator('[data-vault-specimen="thinkai-orbital-radar"]');
   const contoursCard = page.locator('[data-vault-specimen="thinkai-topographic-contours"]');
   const bentoCard = page.locator('[data-vault-specimen="thinkai-bento-telemetry"]');
@@ -833,7 +961,7 @@ test("vault live specimen and design background skill sandboxes render cleanly",
   ];
 
   for (const slug of sandboxSlugs) {
-    await page.goto(`/vault/preview/${slug}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/moc-ban/preview/${slug}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(`[data-vault-specimen-view="${slug}"]`)).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       /Let's customize\s+your website|Bắt đầu tùy biến\s+website của bạn/i
@@ -848,25 +976,33 @@ test("vault live specimen and design background skill sandboxes render cleanly",
   expect(errors).toEqual([]);
 });
 
-test("year-end announcement banner and /wrapped page render interactive story and copyable agent instructions", async ({ page }) => {
+test("year-end announcement banner and /so-cong page render interactive story and copyable agent instructions", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
-  // 1. Homepage renders Year-End announcement banner with /wrapped link and Copy Prompt button
+  // 1. Homepage renders Year-End announcement banner with /so-cong link and Copy Prompt button
   await page.goto("/");
   const banner = page.getByTestId("site-announcement-bar");
   await expect(banner).toBeVisible({ timeout: 10000 });
-  await expect(banner.locator('a[href="/wrapped"]')).toBeVisible();
+  await expect(banner.locator('a[href="/so-cong"]')).toBeVisible();
   await expect(banner.getByTestId("banner-copy-wrapped-prompt")).toBeVisible();
 
-  // 2. Navigate to /wrapped and verify 8 supported agent CLIs
-  await page.goto("/wrapped");
+  // 2. Navigate to /so-cong and verify 8 supported agent CLIs
+  await page.goto("/so-cong");
   for (const agentId of ["agy", "claude", "codex", "opencode", "gemini", "cline", "cursor", "aider"]) {
     await expect(page.locator(`[data-wrapped-agent="${agentId}"]`)).toBeVisible();
   }
 
-  // 3. Switch between Run Once and Install MCP tabs & verify sandbox-safe offline instructions
+  // 3. Agent instruction is collapsed by default and expands on demand
+  const instructionToggle = page.getByTestId("wrapped-instruction-toggle");
   const instructionBox = page.getByTestId("wrapped-instruction-text");
+  await expect(instructionToggle).toHaveAttribute("aria-expanded", "false");
+  await expect(instructionBox).toBeHidden();
+  await instructionToggle.click();
+  await expect(instructionToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(instructionBox).toBeVisible();
+
+  // 4. Switch between Run Once and Install MCP tabs & verify sandbox-safe offline instructions
   await expect(instructionBox).toContainText("tai-wrapped.mjs");
   await expect(instructionBox).toContainText("install.sh");
   await expect(instructionBox).toContainText('"mcp"');
@@ -878,7 +1014,7 @@ test("year-end announcement banner and /wrapped page render interactive story an
   await expect(instructionBox).toContainText("--html ./tai-wrapped-2026.html");
   await expect(page.getByTestId("wrapped-copy-instruction")).toBeVisible();
 
-  // 4. Verify Spotify-style Light Cobalt default theme, theme switcher, and interactive slide progression
+  // 5. Verify Spotify-style Light Cobalt default theme, theme switcher, and interactive slide progression
   const storyPreview = page.getByTestId("wrapped-story-preview");
   await storyPreview.getByRole("button", { name: "Pause autoplay" }).click();
   await storyPreview.getByRole("tab", { name: "Slide 1" }).click();
@@ -895,9 +1031,14 @@ test("year-end announcement banner and /wrapped page render interactive story an
   await page.getByTestId("wrapped-slide-next").click();
   await expect(indicator).toHaveText("3 / 6");
 
-  // 5. Switch Desktop Monitor <-> iPhone 18 Pro Max views and inspect Finale 2 interactive 3D employee badges
+  // 6. Switch Desktop <-> Mobile views and inspect Finale 2 interactive employee badges
   await page.getByTestId("wrapped-device-mobile").click();
   await expect(storyPreview).toHaveAttribute("data-wrapped-device", "mobile");
+  await storyPreview.getByRole("tab", { name: "Slide 6" }).click();
+  for (const badge of [page.getByTestId("wrapped-badge-ai"), page.getByTestId("wrapped-badge-user")]) {
+    const fits = await badge.evaluate((element) => element.scrollWidth <= element.clientWidth + 1);
+    expect(fits, "badge contents should fit the mobile card width").toBe(true);
+  }
   await page.getByTestId("wrapped-device-desktop").click();
   await expect(storyPreview).toHaveAttribute("data-wrapped-device", "desktop");
   await storyPreview.getByRole("tab", { name: "Slide 6" }).click();
@@ -907,9 +1048,3 @@ test("year-end announcement banner and /wrapped page render interactive story an
 
   expect(errors).toEqual([]);
 });
-
-
-
-
-
-

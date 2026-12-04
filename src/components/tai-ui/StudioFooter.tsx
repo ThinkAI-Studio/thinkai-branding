@@ -143,51 +143,51 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
             {/* Col 1: Platform */}
             <div className="space-y-3">
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
-                Platform
+                {isVi ? "Nền tảng" : "Platform"}
               </h3>
               <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
-                  <Link href="/wrapped" className="hover:text-white transition-colors">
-                    2026 Wrapped
+                  <Link href="/so-cong" className="hover:text-white transition-colors">
+                    {isVi ? "Sổ Công 2026" : "2026 Work Ledger"}
                   </Link>
                 </li>
                 <li>
                   <Link href="/courses" className="hover:text-white transition-colors">
-                    Courses
+                    {isVi ? "Khóa học" : "Courses"}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/vault" className="hover:text-white transition-colors">
-                    MIT Open-Source
+                  <Link href="/moc-ban" className="hover:text-white transition-colors">
+                    {isVi ? "Mã nguồn mở MIT" : "MIT Open-Source"}
                   </Link>
                 </li>
                 <li>
                   <Link href="/affiliates" className="hover:text-white transition-colors">
-                    Affiliates
+                    {isVi ? "Cộng tác viên" : "Affiliates"}
                   </Link>
                 </li>
                 <li>
                   <Link href="/account" className="hover:text-white transition-colors">
-                    Account
+                    {isVi ? "Tài khoản" : "Account"}
                   </Link>
                 </li>
               </ul>
             </div>
 
-            {/* Col 2: Vault */}
+            {/* Col 2: Woodblock */}
             <div className="space-y-3">
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
-                Vault
+                {isVi ? "Mộc Bản" : "Woodblock"}
               </h3>
               <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
-                  <Link href="/vault?tab=templates" className="hover:text-white transition-colors">
-                    Design Templates
+                  <Link href="/moc-ban?tab=templates" className="hover:text-white transition-colors">
+                    {isVi ? "Mẫu thiết kế" : "Design Templates"}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/vault?tab=skills" className="hover:text-white transition-colors">
-                    AI Agent Skills
+                  <Link href="/moc-ban?tab=skills" className="hover:text-white transition-colors">
+                    {isVi ? "Skill cho AI Agent" : "AI Agent Skills"}
                   </Link>
                 </li>
                 <li>
@@ -206,22 +206,22 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
             {/* Col 3: Community */}
             <div className="space-y-3">
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
-                Community
+                {isVi ? "Cộng đồng" : "Community"}
               </h3>
               <ul className="space-y-2 text-xs font-mono text-neutral-400">
                 <li>
                   <Link href="/community" className="hover:text-white transition-colors">
-                    Community Hub
+                    {isVi ? "Trung tâm cộng đồng" : "Community Hub"}
                   </Link>
                 </li>
                 <li>
                   <Link href="/customers" className="hover:text-white transition-colors">
-                    Customers
+                    {isVi ? "Khách hàng" : "Customers"}
                   </Link>
                 </li>
                 <li>
                   <Link href="/about" className="hover:text-white transition-colors">
-                    Studio Dossier
+                    {isVi ? "Hồ sơ studio" : "Studio Dossier"}
                   </Link>
                 </li>
                 <li>
@@ -230,7 +230,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                     onClick={onOpenAbout}
                     className="hover:text-white transition-colors cursor-pointer text-left"
                   >
-                    Quick Bio ↳
+                    {isVi ? "Tiểu sử nhanh ↳" : "Quick Bio ↳"}
                   </button>
                 </li>
               </ul>

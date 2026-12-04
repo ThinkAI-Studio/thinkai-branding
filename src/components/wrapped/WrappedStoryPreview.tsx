@@ -30,7 +30,7 @@ const THEME_TOKENS: Record<
   }
 > = {
   cobalt: {
-    label: "Cobalt Light",
+    label: "Cobalt",
     ink: "#06122B",
     bezelBg: "#FFFFFF",
     chinBg: "#E2ECFF",
@@ -131,7 +131,7 @@ function CountUpNumber({
   );
 }
 
-function AcrylicLanyardBadge({
+function RusticLanyardBadge({
   testId,
   serial,
   brandTitle,
@@ -142,6 +142,7 @@ function AcrylicLanyardBadge({
   admitLabel,
   footerLine,
   serialCode,
+  strapLabel,
   compact,
   delayMs,
 }: {
@@ -155,6 +156,7 @@ function AcrylicLanyardBadge({
   admitLabel: string;
   footerLine: string;
   serialCode: string;
+  strapLabel: string;
   compact: boolean;
   delayMs: number;
 }) {
@@ -186,122 +188,159 @@ function AcrylicLanyardBadge({
           : { animation: `tai-lanyard-drop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) ${delayMs}ms both` }
       }
     >
-      {/* Woven V-straps & Brushed Silver Clip */}
+      {/* Cotton V-straps & Brass Clamp */}
       <div className={`relative flex justify-center ${compact ? "w-14 h-5" : "w-20 h-8"}`} aria-hidden="true">
         <div
-          className={`absolute -top-1 border-x border-white/15 bg-gradient-to-b from-[#252834] to-[#3c4152] flex items-center justify-center overflow-hidden ${
+          className={`absolute -top-1 flex items-center justify-center overflow-hidden border-x border-[#1C1917]/70 ${
             compact ? "left-2 w-2.5 h-6 -rotate-[20deg]" : "left-3 w-4 h-9 -rotate-[20deg]"
           }`}
+          style={{ backgroundImage: "repeating-linear-gradient(90deg, #6B7250 0 2px, #818a60 2px 4px)" }}
         >
-          <span className="font-mono text-[4px] font-bold tracking-wider text-white/55 whitespace-nowrap rotate-90">
+          <span className="font-mono text-[4px] font-bold tracking-wider text-[#F4EDE4] whitespace-nowrap rotate-90">
             THINKAI · 2026
           </span>
         </div>
         <div
-          className={`absolute -top-1 border-x border-white/15 bg-gradient-to-b from-[#252834] to-[#3c4152] flex items-center justify-center overflow-hidden ${
+          className={`absolute -top-1 flex items-center justify-center overflow-hidden border-x border-[#1C1917]/70 ${
             compact ? "right-2 w-2.5 h-6 rotate-[20deg]" : "right-3 w-4 h-9 rotate-[20deg]"
           }`}
+          style={{ backgroundImage: "repeating-linear-gradient(90deg, #6B7250 0 2px, #818a60 2px 4px)" }}
         >
-          <span className="font-mono text-[4px] font-bold tracking-wider text-white/55 whitespace-nowrap rotate-90">
-            2026 · WRAPPED
+          <span className="font-mono text-[4px] font-bold tracking-wider text-[#F4EDE4] whitespace-nowrap rotate-90">
+            {strapLabel}
           </span>
         </div>
         <div
-          className={`absolute -bottom-0.5 z-10 rounded border border-white/40 bg-gradient-to-b from-slate-200 via-slate-400 to-slate-600 shadow-md ${
-            compact ? "w-7 h-2" : "w-9 h-3"
-          }`}
+          className={`absolute -bottom-0.5 z-10 rounded-[2px] border-2 border-[#1C1917] ${compact ? "w-7 h-2" : "w-9 h-3"}`}
+          style={{ background: "linear-gradient(180deg, #E3C48B 0%, #B08A4A 55%, #8A6A34 100%)" }}
         />
       </div>
 
-      {/* 3D Frosted Translucent Acrylic Card */}
+      {/* Kraft Paper ID Card */}
       <div
         onPointerMove={onMove}
         onPointerLeave={reset}
-        className={`relative w-full overflow-hidden border border-white/25 text-slate-200 cursor-pointer flex flex-col justify-between transition-transform duration-150 ease-out ${
-          compact ? "rounded-xl p-2.5 gap-1.5" : "rounded-2xl p-4 gap-2"
+        className={`relative w-full cursor-pointer flex flex-col justify-between transition-transform duration-150 ease-out ${
+          compact ? "rounded-lg p-2.5 gap-1.5" : "rounded-xl p-4 gap-2"
         }`}
         style={{
-          background:
-            "linear-gradient(150deg, rgba(255,255,255,0.12) 0%, rgba(28,32,44,0.78) 38%, rgba(12,14,20,0.92) 100%)",
-          boxShadow:
-            "inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -2px 6px rgba(255,255,255,0.12), 0 16px 32px rgba(0,0,0,0.65)",
+          background: "linear-gradient(178deg, #FBF6EE 0%, #F4EDE4 52%, #EADFCD 100%)",
+          border: "2px solid #1C1917",
+          boxShadow: "4px 4px 0 #1C1917, inset 0 1px 0 rgba(255,255,255,0.7)",
+          color: "#1C1917",
           transform: `perspective(760px) rotateX(${tilt.rx.toFixed(1)}deg) rotateY(${tilt.ry.toFixed(1)}deg)`,
         }}
       >
         <div
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none rounded-[inherit]"
           style={{
-            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.24), transparent 58%)`,
+            backgroundImage:
+              "radial-gradient(rgba(28,25,23,0.14) 0.55px, transparent 0.65px)",
+            backgroundSize: "3px 3px",
+            opacity: 0.5,
           }}
         />
-        <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px bg-white/20 pointer-events-none" />
         <div
           aria-hidden="true"
-          className={`mx-auto rounded-full bg-[#040508] border border-white/20 shadow-inner ${
-            compact ? "w-7 h-1.5" : "w-11 h-2"
-          }`}
+          className="absolute inset-0 pointer-events-none rounded-[inherit]"
+          style={{
+            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.5), transparent 62%)`,
+            mixBlendMode: "soft-light",
+          }}
         />
         <div
           aria-hidden="true"
-          className={`absolute right-2 font-black leading-none text-white/[0.06] pointer-events-none select-none ${
-            compact ? "bottom-10 text-5xl" : "bottom-12 text-8xl"
+          className={`mx-auto shrink-0 rounded-full ${compact ? "w-8 h-1.5" : "w-12 h-2"}`}
+          style={{ background: "#1C1917", boxShadow: "inset 0 1px 2px rgba(255,255,255,0.35)" }}
+        />
+        <div
+          aria-hidden="true"
+          className={`absolute right-2 font-black leading-none pointer-events-none select-none ${
+            compact ? "bottom-9 text-5xl" : "bottom-11 text-8xl"
           }`}
+          style={{ color: "rgba(28,25,23,0.06)" }}
         >
           26
         </div>
-
-        <div className={`relative z-10 flex items-center justify-between gap-1 font-mono font-bold tracking-wider ${compact ? "text-[8px]" : "text-[10px]"}`}>
-          <span className="inline-flex items-center gap-1.5 text-white truncate">
-            <span className="w-2 h-2 rounded-full bg-gradient-to-br from-white to-[#70D6FF] shrink-0" />
-            <span className="truncate">{brandTitle}</span>
-          </span>
-          <span className="text-slate-300/70 shrink-0">NO {serial}</span>
+        <div
+          aria-hidden="true"
+          className={`absolute rounded-full flex items-center justify-center font-black pointer-events-none ${
+            compact ? "right-1.5 top-7 w-8 h-8 text-[6px]" : "right-2 top-12 w-12 h-12 text-[8px]"
+          }`}
+          style={{
+            border: "1.5px solid rgba(180,85,58,0.5)",
+            color: "rgba(180,85,58,0.5)",
+            transform: "rotate(-14deg)",
+          }}
+        >
+          2026
         </div>
 
-        <div className={`relative z-10 font-mono tracking-[0.12em] text-slate-300/70 ${compact ? "text-[7px]" : "text-[8px]"}`}>
+        <div className={`relative z-10 flex items-center justify-between gap-1 font-mono font-bold tracking-wider ${compact ? "text-[8px]" : "text-[10px]"}`}>
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <span
+              className="w-2 h-2 shrink-0"
+              style={{ background: "#B4553A", border: "1.5px solid #1C1917" }}
+            />
+            <span className="truncate">{brandTitle}</span>
+          </span>
+          <span className="shrink-0 opacity-60">NO {serial}</span>
+        </div>
+
+        <div className={`relative z-10 font-mono tracking-[0.12em] opacity-70 ${compact ? "text-[6.5px] leading-tight" : "text-[8px]"}`}>
           {subtitle}
         </div>
 
-        <div className={compact ? "h-2" : "h-5"} />
+        <div className={compact ? "h-1.5" : "h-4"} />
 
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-1.5 font-mono">
-          <div>
-            <div className={`text-slate-100 tracking-wider ${compact ? "text-[7px]" : "text-[9px]"}`}>
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-x-2 gap-y-1 font-mono">
+          <div className="min-w-0">
+            <div className={`tracking-wider ${compact ? "text-[6.5px]" : "text-[9px]"}`}>
               COMPANY: {companyLine}
             </div>
             <div
-              className={`mt-1 inline-block rounded border border-white/35 font-bold text-white ${
-                compact ? "px-1.5 py-0.5 text-[7px]" : "px-2 py-0.5 text-[8px]"
+              className={`mt-1 inline-block max-w-full font-bold uppercase ${
+                compact ? "px-1.5 py-0.5 text-[6.5px]" : "px-2 py-0.5 text-[8px]"
               }`}
+              style={{
+                background: "#B4553A",
+                color: "#F4EDE4",
+                border: "1.5px solid #1C1917",
+                boxShadow: "1.5px 1.5px 0 #1C1917",
+              }}
             >
               {roleTag}
             </div>
           </div>
-          <div className={`text-slate-300/75 ${compact ? "text-[7px]" : "text-[8px]"}`}>
+          <div className={`opacity-75 break-words ${compact ? "text-[6.5px] leading-tight" : "text-[8px]"}`}>
             TRACK: {trackLine}
           </div>
         </div>
 
-        <div className="relative z-10 pt-2 border-t border-white/15 font-mono space-y-1">
+        <div
+          className="relative z-10 pt-2 mt-0.5 font-mono space-y-1"
+          style={{ borderTop: "2px dashed rgba(28,25,23,0.4)" }}
+        >
           <div className="flex items-center justify-between gap-1">
             <svg
               viewBox="0 0 116 26"
               aria-hidden="true"
-              className={`text-slate-200/85 ${compact ? "w-14 h-3.5" : "w-24 h-5"}`}
+              className={`shrink-0 ${compact ? "w-14 h-3.5" : "w-24 h-5"}`}
+              style={{ color: "rgba(28,25,23,0.82)" }}
             >
               {BARCODE_BARS.map(([x, w], idx) => (
                 <rect key={idx} x={x} y={0} width={w} height={26} fill="currentColor" rx={0.5} />
               ))}
             </svg>
-            <span className={`tracking-widest text-slate-200/80 ${compact ? "text-[6.5px]" : "text-[8px]"}`}>
+            <span className={`tracking-widest opacity-70 ${compact ? "text-[6px]" : "text-[8px]"}`}>
               {admitLabel}
             </span>
           </div>
-          <div className={`tracking-[0.14em] text-slate-300/55 ${compact ? "text-[6.5px]" : "text-[8px]"}`}>
+          <div className={`tracking-[0.14em] opacity-60 ${compact ? "text-[6px]" : "text-[8px]"}`}>
             {serialCode}
           </div>
-          <div className={`tracking-[0.12em] text-center text-slate-300/65 ${compact ? "text-[6px]" : "text-[7px]"}`}>
+          <div className={`tracking-[0.12em] text-center opacity-70 ${compact ? "text-[5.5px] leading-tight" : "text-[7px]"}`}>
             {footerLine}
           </div>
         </div>
@@ -442,7 +481,7 @@ export function WrappedStoryPreview() {
         }
       `}</style>
 
-      {/* Top Gumroad Toolbar: Device Mode + Style Switcher + User Name */}
+      {/* Top Toolbar: Device Mode + Style Switcher + User Name */}
       <div
         className={`rounded-2xl border-2 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 ${tok.outerCard}`}
         style={{ borderColor: tok.ink, boxShadow: `5px 5px 0 ${tok.ink}` }}
@@ -450,7 +489,7 @@ export function WrappedStoryPreview() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-black uppercase tracking-wider mr-1">
             <Sparkles className="w-3.5 h-3.5" style={{ color: tok.accentHex }} />
-            <span>{isVi ? "GUMROAD STORY" : "GUMROAD STORY"}</span>
+            <span>{isVi ? "TÂN THỔ MỘC STORY" : "NEO-RUSTIC STORY"}</span>
           </div>
 
           <button
@@ -473,7 +512,7 @@ export function WrappedStoryPreview() {
             }}
           >
             <Monitor className="w-3.5 h-3.5" />
-            <span>Desktop Monitor</span>
+            <span>{isVi ? "Màn hình" : "Desktop"}</span>
           </button>
 
           <button
@@ -496,7 +535,7 @@ export function WrappedStoryPreview() {
             }}
           >
             <Smartphone className="w-3.5 h-3.5" />
-            <span>iPhone 18 Pro Max</span>
+            <span>{isVi ? "Di động" : "Mobile"}</span>
           </button>
         </div>
 
@@ -531,11 +570,11 @@ export function WrappedStoryPreview() {
             className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border-2 font-mono text-[10px] font-bold"
             style={{ borderColor: tok.ink }}
           >
-            <span className="opacity-70">USER:</span>
+            <span className="opacity-70">{isVi ? "TÊN:" : "NAME:"}</span>
             <input
               type="text"
               data-testid="wrapped-badge-username-input"
-              aria-label="Company founder badge name"
+              aria-label={isVi ? "Tên trên thẻ nhân viên" : "Company founder badge name"}
               value={userName}
               maxLength={20}
               onChange={(e) => setUserName(e.target.value)}
@@ -552,7 +591,7 @@ export function WrappedStoryPreview() {
         </div>
       </div>
 
-      {/* Dual Hardware Model Frame: Desktop Studio Monitor vs iPhone 18 Pro Max */}
+      {/* Dual Hardware Model Frame: Desktop Studio Monitor vs Mobile */}
       <div className="flex flex-col items-center">
         <div
           className={`transition-all duration-300 ${
@@ -579,7 +618,7 @@ export function WrappedStoryPreview() {
               </div>
             )}
 
-            {/* iPhone 18 Pro Max Dynamic Island & Status Bar */}
+            {/* Mobile Dynamic Island & Status Bar */}
             {isMobile && (
               <div
                 className="flex items-center justify-between px-3 pb-2.5 pt-0.5 font-mono text-[11px] font-black"
@@ -597,8 +636,8 @@ export function WrappedStoryPreview() {
             )}
 
             <div className={isMobile ? "space-y-2.5" : "p-4 space-y-3"}>
-              {/* Segmented Gumroad Progress Rail */}
-              <div className="grid grid-cols-6 gap-1.5" role="tablist" aria-label="Wrapped preview slides">
+              {/* Segmented Progress Rail */}
+              <div className="grid grid-cols-6 gap-1.5" role="tablist" aria-label={isVi ? "Các trang Sổ Công" : "Work Ledger preview slides"}>
                 {[0, 1, 2, 3, 4, 5].map((i) => {
                   const isDone = i < slide;
                   const isActive = i === slide;
@@ -608,7 +647,7 @@ export function WrappedStoryPreview() {
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      aria-label={`Slide ${i + 1}`}
+                      aria-label={isVi ? `Trang ${i + 1}` : `Slide ${i + 1}`}
                       onClick={() => setSlide(i)}
                       className="relative h-2 rounded-full overflow-hidden border-2 cursor-pointer"
                       style={{ borderColor: tok.ink, backgroundColor: tok.bezelBg }}
@@ -671,7 +710,7 @@ export function WrappedStoryPreview() {
                       {[
                         { k: isVi ? "CHUỖI DÀI NHẤT" : "LONGEST STREAK", v: d.longestStreak, suffix: "d" },
                         { k: isVi ? "NGÀY ACTIVE" : "ACTIVE DAYS", v: d.activeDays, suffix: "" },
-                        { k: "GIT COMMITS", v: d.gitCommits, suffix: "" },
+                        { k: isVi ? "COMMIT GIT" : "GIT COMMITS", v: d.gitCommits, suffix: "" },
                         { k: isVi ? "HIỆN TẠI" : "CURRENT", v: d.currentStreak, suffix: "d" },
                       ].map((s, idx) => (
                         <div
@@ -860,19 +899,21 @@ export function WrappedStoryPreview() {
                       </span>
                     </div>
 
-                    {/* Dark Acrylic Lanyard Badges Studio Stage */}
+                    {/* Kraft Paper Lanyard Badges Workbench */}
                     <div
-                      className={`rounded-2xl border-2 bg-[#050609] grid justify-center overflow-hidden ${
+                      className={`rounded-2xl border-2 grid justify-center ${
                         isMobile ? "grid-cols-2 gap-2 px-2 py-2.5" : "grid-cols-2 gap-6 px-6 py-4 max-w-xl mx-auto"
                       }`}
                       style={{
-                        ...gumCardStyle,
+                        borderColor: "#1C1917",
+                        backgroundColor: "#E9DFCF",
+                        boxShadow: "3px 3px 0 #1C1917",
                         backgroundImage:
-                          "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)",
-                        backgroundSize: "40px 40px",
+                          "radial-gradient(rgba(28,25,23,0.16) 0.6px, transparent 0.7px)",
+                        backgroundSize: "14px 14px",
                       }}
                     >
-                      <AcrylicLanyardBadge
+                      <RusticLanyardBadge
                         testId="wrapped-badge-ai"
                         serial="00001"
                         brandTitle="CLAUDE"
@@ -883,11 +924,12 @@ export function WrappedStoryPreview() {
                         admitLabel="ADMIT ONE"
                         footerLine="24/7 SHIPPING · ZERO PTO"
                         serialCode="4 127 0806 22619"
+                        strapLabel={isVi ? "SỔ CÔNG · 2026" : "LEDGER · 2026"}
                         compact={isMobile}
                         delayMs={80}
                       />
 
-                      <AcrylicLanyardBadge
+                      <RusticLanyardBadge
                         testId="wrapped-badge-user"
                         serial="00002"
                         brandTitle={cleanUser}
@@ -898,6 +940,7 @@ export function WrappedStoryPreview() {
                         admitLabel="BOSS PASS"
                         footerLine="LOCAL TELEMETRY · 100% PRIVATE"
                         serialCode="8 826 2026 00148"
+                        strapLabel={isVi ? "SỔ CÔNG · 2026" : "LEDGER · 2026"}
                         compact={isMobile}
                         delayMs={180}
                       />
@@ -928,7 +971,7 @@ export function WrappedStoryPreview() {
                   <button
                     type="button"
                     onClick={() => setPlaying((p) => !p)}
-                    aria-label={playing ? "Pause autoplay" : "Play autoplay"}
+                    aria-label={playing ? (isVi ? "Dừng tự động chuyển" : "Pause autoplay") : (isVi ? "Bật tự động chuyển" : "Play autoplay")}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 font-mono text-[11px] font-extrabold cursor-pointer transition-transform active:translate-y-0.5"
                     style={{
                       borderColor: tok.ink,
@@ -975,8 +1018,8 @@ export function WrappedStoryPreview() {
                   color: theme === "obsidian" ? "#F8FAFC" : "#06122B",
                 }}
               >
-                <span>TAI-WRAPPED STUDIO DISPLAY</span>
-                <span>GUMROAD · NEO-BRUTAL EDITION</span>
+                <span>{isVi ? "SỔ CÔNG · MÀN HÌNH STUDIO" : "WORK LEDGER · STUDIO DISPLAY"}</span>
+                <span>{isVi ? "TÂN THỔ MỘC · ẤN BẢN THỦ CÔNG" : "NEO-RUSTIC · HANDMADE EDITION"}</span>
               </div>
             )}
           </div>

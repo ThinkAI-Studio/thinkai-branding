@@ -87,6 +87,7 @@ export function SkeletonCardGrid({
   onAction: () => void;
   actionLabel?: string;
 }) {
+  const { language } = useLanguage();
   return (
     <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       {Array.from({ length: count }).map((_, i) => (
@@ -99,7 +100,9 @@ export function SkeletonCardGrid({
               <PonytailCanvasFrame code={`MOD-0${i + 1}`} label="SPECIMEN PREVIEW" heightClass="h-36" rows={5} />
               <div className="flex items-center justify-between gap-2">
                 <PonytailTextLine pattern=":: + / MODULE-NAME" />
-                <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">[COMING SOON]</span>
+                <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">
+                  {language === "vi" ? "[SẮP RA MẮT]" : "[COMING SOON]"}
+                </span>
               </div>
               <div className="space-y-1.5">
                 <PonytailTextLine pattern=". : + / = - . : + / = - . : +" />
@@ -110,6 +113,8 @@ export function SkeletonCardGrid({
               <span className="font-mono text-[10px] text-neutral-500">STUDIO EDITION</span>
               <button
                 type="button"
+                data-coming-soon="Platform module"
+                data-coming-soon-slug="platform-module"
                 onClick={onAction}
                 className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 transition-[transform,background-color,border-color] cursor-pointer active:scale-95"
               >
@@ -155,6 +160,8 @@ export function SkeletonCourseList({
           </div>
           <button
             type="button"
+            data-coming-soon="Course preview"
+            data-coming-soon-slug="course-preview"
             onClick={onAction}
             className="px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-xs font-semibold text-white transition-colors cursor-pointer shrink-0"
           >

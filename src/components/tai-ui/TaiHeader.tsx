@@ -246,11 +246,11 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             </span>
           </button>
           {[
-            { href: "/vault", label: "Vault" },
-            { href: "/wrapped", label: "Wrapped" },
-            { href: "/courses", label: "Courses" },
-            { href: "/customers", label: "Customers" },
-            { href: "/community", label: "Community" },
+            { href: "/moc-ban", label: t.nav.woodblock },
+            { href: "/so-cong", label: t.nav.ledger },
+            { href: "/courses", label: t.nav.courses },
+            { href: "/customers", label: t.nav.customers },
+            { href: "/community", label: t.nav.community },
           ].map((item) => (
             <Link
               key={item.href}
@@ -437,9 +437,11 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                   },
                 },
                 { label: t.nav.work, action: () => handleNavClick("products") },
-                { label: "Vault", action: () => router.push("/vault") },
-                { label: "Wrapped", action: () => router.push("/wrapped") },
-                { label: "Courses", action: () => router.push("/courses") },
+                { label: t.nav.woodblock, action: () => router.push("/moc-ban") },
+                { label: t.nav.ledger, action: () => router.push("/so-cong") },
+                { label: t.nav.courses, action: () => router.push("/courses") },
+                { label: t.nav.customers, action: () => router.push("/customers") },
+                { label: t.nav.community, action: () => router.push("/community") },
                 {
                   label: t.nav.contact,
                   action: () => {

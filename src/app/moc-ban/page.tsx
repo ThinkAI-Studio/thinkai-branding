@@ -28,7 +28,7 @@ const UPCOMING_VAULT_BUNDLES = [
     code: "MOD-01",
     kind: "templates" as const,
     labelEn: "NEXT.JS CONTROL PLANE",
-    labelVi: "NEXT.JS CONTROL PLANE",
+    labelVi: "BẢNG ĐIỀU KHIỂN NEXT.JS",
     titleEn: "Go + Rust Gateway Starter Kit",
     titleVi: "Go + Rust Gateway Starter Kit",
   },
@@ -119,9 +119,9 @@ export default function VaultPage() {
 
   return (
     <PlatformPageShell
-      eyebrow="ThinkAI Vault"
+      eyebrow={isVi ? "ThinkAI Mộc Bản" : "ThinkAI Woodblock"}
       statusBadge={isVi ? "100% MIỄN PHÍ · MÃ NGUỒN MỞ (MIT)" : "100% FREE · OPEN-SOURCE (MIT)"}
-      title={isVi ? "Kho Background & UI Skill Chuẩn Sản Xuất" : "Open-Source Background & UI Skill Vault"}
+      title={isVi ? "Mộc Bản · Background & UI Skill Chuẩn Sản Xuất" : "Woodblock · Open-Source Background & UI Skill Library"}
       subtitle={
         isVi
           ? "Bấm Copy Prompt dùng ngay cho agent CLI, hoặc mở Live Demo để xem background vận hành trên website mẫu toàn màn hình."
@@ -150,7 +150,7 @@ export default function VaultPage() {
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>{isVi ? "Backgrounds & UI" : "Backgrounds & UI"}</span>
+            <span>{isVi ? "Nền & UI" : "Backgrounds & UI"}</span>
           </button>
           <button
             type="button"
@@ -161,7 +161,7 @@ export default function VaultPage() {
             }`}
           >
             <Terminal className="w-3.5 h-3.5" />
-            <span>AI Agent Skills</span>
+            <span>{isVi ? "Skill cho AI Agent" : "AI Agent Skills"}</span>
           </button>
         </div>
 
@@ -175,7 +175,7 @@ export default function VaultPage() {
             placeholder={
               isVi ? "Tìm shader, background, skill..." : "Filter shaders, backgrounds, skills..."
             }
-            aria-label={isVi ? "Lọc danh mục Vault" : "Filter vault items"}
+            aria-label={isVi ? "Lọc danh mục Mộc Bản" : "Filter Woodblock items"}
             className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#050609] border border-white/[0.1] text-xs font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#38bdf8]"
           />
         </div>
@@ -234,7 +234,7 @@ export default function VaultPage() {
                           {specimen.badgeLabel}
                         </span>
                         <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-neutral-300">
-                          {specimen.nativeMode === "seasonal" ? "4 SEASONS NATIVE" : "DARK NATIVE"}
+                          {specimen.nativeMode === "seasonal" ? (isVi ? "4 MÙA" : "4 SEASONS NATIVE") : isVi ? "NỀN TỐI" : "DARK NATIVE"}
                         </span>
                       </div>
 
@@ -277,7 +277,7 @@ export default function VaultPage() {
                             ? "Đã copy ✓"
                             : "Copied ✓"
                           : isVi
-                            ? "Copy Prompt"
+                            ? "Sao chép prompt"
                             : "Copy Prompt"}
                       </span>
                     </button>
@@ -286,7 +286,7 @@ export default function VaultPage() {
                       href={specimen.previewPath}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 hover:text-white transition-colors"
                     >
-                      <span>Live Demo</span>
+                      <span>{isVi ? "Xem demo" : "Live Demo"}</span>
                       <ExternalLink className="w-3 h-3" />
                     </Link>
                   </div>
@@ -303,7 +303,7 @@ export default function VaultPage() {
                   : "Original AI Agent SKILL.md packs are currently queued in the pipeline below."
                 : isVi
                   ? "Không tìm thấy specimen phù hợp với từ khóa."
-                  : "No Vault specimens matched your current filter."}
+                  : "No Woodblock specimens matched your current filter."}
             </p>
             {query.trim() && (
               <button
@@ -322,7 +322,7 @@ export default function VaultPage() {
       <div className="pt-8 mt-8 border-t border-white/[0.08] space-y-4">
         <div className="flex items-center justify-between font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
           <span>{isVi ? "SẮP PHÁT HÀNH MIỄN PHÍ (MIT)" : "NEXT IN PIPELINE · FREE MIT"}</span>
-          <span>WAITLIST OPEN</span>
+          <span>{isVi ? "ĐANG NHẬN ĐĂNG KÝ" : "WAITLIST OPEN"}</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -343,15 +343,21 @@ export default function VaultPage() {
                   <span className="font-mono text-xs font-semibold text-white">
                     {isVi ? item.titleVi : item.titleEn}
                   </span>
-                  <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">[COMING SOON]</span>
+                  <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">
+                    {isVi ? "[SẮP RA MẮT]" : "[COMING SOON]"}
+                  </span>
                 </div>
                 <PonytailTextLine pattern=":: + / THINKAI VAULT · MIT" />
               </div>
 
               <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                <span className="font-mono text-[10px] text-neutral-500">OPEN-SOURCE EDITION</span>
+                <span className="font-mono text-[10px] text-neutral-500">
+                  {isVi ? "ẤN BẢN MÃ NGUỒN MỞ" : "OPEN-SOURCE EDITION"}
+                </span>
                 <button
                   type="button"
+                  data-coming-soon={isVi ? item.titleVi : item.titleEn}
+                  data-coming-soon-slug={item.code.toLowerCase()}
                   onClick={() => setPendingModalOpen(true)}
                   className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] font-mono text-[11px] font-semibold text-neutral-200 transition-colors cursor-pointer active:scale-95"
                 >
@@ -372,7 +378,7 @@ export default function VaultPage() {
       <ApiPendingModal
         isOpen={pendingModalOpen}
         onClose={() => setPendingModalOpen(false)}
-        featureName="ThinkAI Open-Source Vault Bundle"
+        featureName={isVi ? "Bộ Mộc Bản Mã Nguồn Mở ThinkAI" : "ThinkAI Open-Source Woodblock Bundle"}
         endpointPath={PLATFORM_ENDPOINTS.vault}
       />
     </PlatformPageShell>

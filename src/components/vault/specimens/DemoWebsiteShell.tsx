@@ -82,7 +82,7 @@ export function DemoWebsiteShell({
       <header className="relative z-20 w-full max-w-6xl mx-auto px-6 sm:px-10 pt-6 pb-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">
           <Link
-            href="/vault"
+            href="/moc-ban"
             className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
           >
             <svg
@@ -113,35 +113,35 @@ export function DemoWebsiteShell({
           </Link>
 
           <nav
-            aria-label="Sample template navigation"
+            aria-label={isVi ? "Điều hướng trang mẫu" : "Sample template navigation"}
             className={`hidden sm:flex items-center gap-6 text-[13px] ${
               isSeasonal ? "text-neutral-500" : "text-neutral-400"
             }`}
           >
             <a href="#customize" className={isSeasonal ? "hover:text-black" : "hover:text-white"}>
-              Product
+              {isVi ? "Sản phẩm" : "Product"}
             </a>
             <a href="#customize" className={isSeasonal ? "hover:text-black" : "hover:text-white"}>
-              Customers
+              {isVi ? "Khách hàng" : "Customers"}
             </a>
             <a href="#customize" className={isSeasonal ? "hover:text-black" : "hover:text-white"}>
-              Pricing
+              {isVi ? "Bảng giá" : "Pricing"}
             </a>
             <a href="#customize" className={isSeasonal ? "hover:text-black" : "hover:text-white"}>
-              Docs
+              {isVi ? "Tài liệu" : "Docs"}
             </a>
           </nav>
         </div>
 
         <div className="flex items-center gap-4">
           <Link
-            href="/vault"
+            href="/moc-ban"
             className={`hidden sm:inline-flex items-center gap-1 text-[13px] transition-colors ${
               isSeasonal ? "text-neutral-600 hover:text-black" : "text-neutral-400 hover:text-white"
             }`}
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Vault</span>
+            <span>{isVi ? "Mộc Bản" : "Woodblock"}</span>
           </Link>
 
           <button
@@ -154,7 +154,7 @@ export function DemoWebsiteShell({
             }`}
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? (isVi ? "Đã copy ✓" : "Copied ✓") : "Copy Prompt"}</span>
+            <span>{copied ? (isVi ? "Đã sao chép ✓" : "Copied ✓") : isVi ? "Sao chép prompt" : "Copy Prompt"}</span>
           </button>
         </div>
       </header>
@@ -203,14 +203,14 @@ export function DemoWebsiteShell({
           </button>
 
           <Link
-            href="/vault"
+            href="/moc-ban"
             className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium border transition-colors ${
               isSeasonal
                 ? "border-black/15 text-[#141414] hover:bg-black/5"
                 : "border-white/20 text-neutral-200 hover:bg-white/10"
             }`}
           >
-            <span>{isVi ? "Quay lại Vault" : "Back to Vault"}</span>
+            <span>{isVi ? "Quay lại Mộc Bản" : "Back to Woodblock"}</span>
           </Link>
         </div>
       </main>

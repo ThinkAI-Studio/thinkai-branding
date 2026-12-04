@@ -30,10 +30,10 @@ export default function AccountPage() {
         <div className="lg:col-span-4 space-y-2">
           {(
             [
-              { id: "profile", label: "Profile & Session", icon: User },
-              { id: "plan", label: "Active Plan & Billing", icon: CreditCard },
-              { id: "saved", label: "Saved Vault Items", icon: Bookmark },
-              { id: "tokens", label: "CLI & API Tokens", icon: KeyRound },
+              { id: "profile", label: isVi ? "Hồ sơ & Phiên" : "Profile & Session", icon: User },
+              { id: "plan", label: isVi ? "Gói & Thanh toán" : "Active Plan & Billing", icon: CreditCard },
+              { id: "saved", label: isVi ? "Mục Mộc Bản đã lưu" : "Saved Woodblock Items", icon: Bookmark },
+              { id: "tokens", label: isVi ? "Token CLI & API" : "CLI & API Tokens", icon: KeyRound },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
