@@ -75,6 +75,7 @@ export function UnifiedOceanWaterfallCanvas({
     let satPivot: THREE.Group | null = null;
     let satLoadTimer: number | null = null;
     let scrollReleaseTimer: number | null = null;
+    let throttleTimer: number | null = null;
 
     try {
       const isCoarse = window.matchMedia("(pointer: coarse)").matches;
@@ -90,8 +91,17 @@ export function UnifiedOceanWaterfallCanvas({
         powerPreference: "high-performance",
         alpha: false,
       });
+      const gl = renderer.getContext();
+      const debugExt = gl.getExtension("WEBGL_debug_renderer_info");
+      const glRenderer = String(
+        (debugExt ? gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) ?? ""
+      );
+      const isSoftwareWebGL = /SwiftShader|llvmpipe|Software|Mesa OffScreen/i.test(glRenderer);
+      const isLowBudgetWebGL = isAutomated || isSoftwareWebGL;
+      const effectiveDpr = isLowBudgetWebGL ? 0.5 : dpr;
+
       renderer.autoClear = false;
-      renderer.setPixelRatio(dpr);
+      renderer.setPixelRatio(effectiveDpr);
       renderer.setSize(w, h, false);
       renderer.domElement.style.width = "100%";
       renderer.domElement.style.height = "100%";
@@ -192,7 +202,7 @@ export function UnifiedOceanWaterfallCanvas({
       const mainUniforms = {
         u_time: { value: 0 },
         u_resolution: { value: new THREE.Vector2(renderer.domElement.width, renderer.domElement.height) },
-        u_dpr: { value: dpr },
+        u_dpr: { value: effectiveDpr },
         u_scroll_y: { value: window.scrollY },
         u_viewport_h: { value: h },
         u_doc_h: { value: cachedDocH },
@@ -517,7 +527,7 @@ export function UnifiedOceanWaterfallCanvas({
         if (!renderer) return;
         const nw = Math.max(1, window.innerWidth);
         const nh = Math.max(1, window.innerHeight);
-        const ndpr = isCoarse || nw < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+        const ndpr = isLowBudgetWebGL ? 0.5 : isCoarse || nw < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         renderer.setPixelRatio(ndpr);
         renderer.setSize(nw, nh, false);
         mainUniforms.u_resolution.value.set(renderer.domElement.width, renderer.domElement.height);
@@ -531,6 +541,10 @@ export function UnifiedOceanWaterfallCanvas({
 
       const onContextLost = (e: Event) => {
         e.preventDefault();
+        if (throttleTimer !== null) {
+          window.clearTimeout(throttleTimer);
+          throttleTimer = null;
+        }
         if (rafId) window.cancelAnimationFrame(rafId);
       };
 
@@ -693,7 +707,14 @@ export function UnifiedOceanWaterfallCanvas({
           }
         }
 
-        rafId = window.requestAnimationFrame(renderLoop);
+        if (isLowBudgetWebGL) {
+          throttleTimer = window.setTimeout(() => {
+            throttleTimer = null;
+            if (!disposed) rafId = window.requestAnimationFrame(renderLoop);
+          }, 200);
+        } else {
+          rafId = window.requestAnimationFrame(renderLoop);
+        }
       };
 
       rafId = window.requestAnimationFrame(renderLoop);
@@ -703,6 +724,10 @@ export function UnifiedOceanWaterfallCanvas({
         docResizeObserver?.disconnect();
         if (satLoadTimer !== null) window.clearTimeout(satLoadTimer);
         if (scrollReleaseTimer !== null) window.clearTimeout(scrollReleaseTimer);
+        if (throttleTimer !== null) {
+          window.clearTimeout(throttleTimer);
+          throttleTimer = null;
+        }
         if (rafId) window.cancelAnimationFrame(rafId);
         if (variant === "home" && !isAutomated) {
           window.removeEventListener("wheel", onWheel);

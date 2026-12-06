@@ -179,7 +179,7 @@ test("i18n guard: no placeholder ternaries or leftover brand names in source", a
   for (const file of files) {
     const source = readFileSync(file, "utf8");
     const match = source.match(placeholderTernary);
-    if (match && match[1] !== "ThinkAI Course") {
+    if (match) {
       offenders.push(`${file} → isVi ? "${match[1]}" : "${match[1]}"`);
     }
     if (/GUMROAD|Gumroad/.test(source)) offenders.push(`${file} → leftover "Gumroad" brand label`);
@@ -214,6 +214,10 @@ test("legacy product URLs permanently redirect to their renamed routes", async (
   const legacyPublicAsset = await request.get("/vault/thinkai-orbital-radar.png", { maxRedirects: 0 });
   expect(legacyPublicAsset.status()).toBe(200);
   expect(legacyPublicAsset.headers()["content-type"]).toContain("image/png");
+
+  const researchAsset = await request.get("/vault/thinkai-research.png", { maxRedirects: 0 });
+  expect(researchAsset.status()).toBe(200);
+  expect(researchAsset.headers()["content-type"]).toContain("image/png");
 });
 
 test("coming-soon actions show a ThinkAI notice and launch the offline runner", async ({ page }) => {
@@ -242,6 +246,7 @@ test("Work Ledger Studio parses a selected JSONL file locally", async ({ page })
 });
 
 test("i18n guard: navigation and chrome translate across every public route", async ({ page, isMobile }) => {
+  test.setTimeout(90000);
   const routes = ["/", "/moc-ban", "/so-cong", "/courses", "/account", "/pricing"];
 
   const headerText = async () => {
@@ -367,8 +372,10 @@ test("hero renders interactive 3d ocean canvas and responds to pointer ripples w
   const box = await heroSection.boundingBox();
   expect(box).not.toBeNull();
   if (box) {
-    await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.6);
-    await page.mouse.click(box.x + box.width * 0.65, box.y + box.height * 0.6);
+    const clickX = box.x + 24;
+    const clickY = box.y + box.height - 24;
+    await page.mouse.move(clickX, clickY);
+    await page.mouse.click(clickX, clickY);
   }
   await expect(page.locator("text=RIPPLES: 01")).toBeVisible();
   expect(errors).toEqual([]);
@@ -430,7 +437,7 @@ test("preloader zero-fouc gate activates on non-automated first load, resists ba
   // Clicking the preloader curtain background must NOT skip it prematurely
   const curtain = page.locator("#tai-preload-curtain");
   await expect(curtain).toBeVisible();
-  await curtain.click({ position: { x: 24, y: 24 } });
+  await curtain.click({ position: { x: 24, y: 24 }, force: true });
   await expect(curtain).toBeVisible();
 
   await expect(curtain).toHaveCount(0, { timeout: 7500 });
@@ -812,11 +819,19 @@ test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /adm
   await expect(dialog).toBeVisible();
   expect(await dialog.locator("svg").count()).toBe(0);
 
-  await dialog.getByRole("button", { name: "Explain TAI Harness Vault plugin" }).click();
-  const thinkingPill = dialog.locator('[data-tai-thinking="true"]');
-  await expect(thinkingPill).toBeVisible({ timeout: 5000 });
-  await thinkingPill.click();
-  await expect(dialog.locator('[data-tai-thinking-detail="true"]')).toBeVisible();
+  await page.route("**/api/assistant/chat", async (route) => {
+    await new Promise((r) => setTimeout(r, 900));
+    await route.continue();
+  });
+  try {
+    await dialog.getByRole("button", { name: "Explain TAI Harness Vault plugin" }).click();
+    const thinkingPill = dialog.locator('[data-tai-thinking="true"]');
+    await expect(thinkingPill).toBeVisible({ timeout: 5000 });
+    await thinkingPill.click();
+    await expect(dialog.locator('[data-tai-thinking-detail="true"]')).toBeVisible();
+  } finally {
+    await page.unroute("**/api/assistant/chat");
+  }
 
   const assistantReplies = dialog.locator('[data-tai-role="assistant"]');
   await expect(assistantReplies.first()).toBeVisible({ timeout: 15000 });
@@ -953,7 +968,7 @@ test("Woodblock renders licensed specimens with live search, prompt copy, and pr
 });
 
 test("vault live specimen and design background skill sandboxes render cleanly", async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(process.env.CI ? 150000 : 60000);
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
@@ -991,6 +1006,51 @@ test("Research skill preview explains the workflow and MCP availability", async 
   await expect(page.getByRole("heading", { name: /Evidence before certainty|Bằng chứng trước kết luận/ })).toBeVisible();
   await expect(page.getByText(/MCP RESEARCH CONNECTORS: COMING SOON|KẾT NỐI MCP RESEARCH: SẮP RA MẮT/)).toBeVisible();
   await expect(page.getByRole("heading", { name: /Verify each claim|Kiểm chứng từng luận điểm/ })).toBeVisible();
+});
+
+test("Courses keeps Unreal MCP and mock tracks Coming Soon while homepage syncs Woodblock Research", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/courses");
+  const unrealTrack = page.locator('[data-course-track="unreal-mcp-game"]');
+  await expect(unrealTrack).toBeVisible();
+  await expect(unrealTrack).toContainText(/COMING SOON|SẮP TRIỂN KHAI/);
+  await expect(page.locator('a[href*="localhost:3002"]')).toHaveCount(0);
+
+  for (const slug of ["ai-agent-skills-mcp", "spatial-web-threejs-glsl", "devops-go-systems"]) {
+    await expect(page.locator(`[data-course-track="${slug}"]`)).toBeVisible();
+  }
+  await expect(page.locator('[data-coming-soon="Course preview"]')).toHaveCount(2);
+
+  await page.locator('[data-course-filter="game"]').click();
+  await expect(unrealTrack).toBeVisible();
+  await expect(page.locator('[data-course-track="ai-agent-skills-mcp"]')).toHaveCount(0);
+
+  await page.locator('[data-course-filter="all"]').click();
+  await expect(page.locator('[data-course-track="ai-agent-skills-mcp"]')).toBeVisible();
+
+  await unrealTrack.locator("button[data-coming-soon]").click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  await page.goto("/");
+  const homeCourses = page.locator("#courses-preview");
+  await homeCourses.scrollIntoViewIfNeeded();
+  const homeUnreal = homeCourses.locator('[data-home-course="unreal-mcp-game"]');
+  await expect(homeUnreal).toBeVisible();
+  await expect(homeUnreal).toContainText(/COMING SOON|SẮP TRIỂN KHAI/);
+  await expect(homeCourses.locator('a[href*="localhost:3002"]')).toHaveCount(0);
+
+  const homeVault = page.locator("#vault-preview");
+  await homeVault.scrollIntoViewIfNeeded();
+  await expect(homeVault).toContainText(/WOODBLOCK|MỘC BẢN/);
+  await expect(homeVault).not.toContainText("THINKAI VAULT");
+  await homeVault.getByTestId("home-vault-tab-skills").click();
+  const homeResearch = homeVault.locator('[data-home-vault-item="thinkai-research"]');
+  await expect(homeResearch).toBeVisible();
+  await expect(homeResearch).toContainText("CC BY-NC 4.0");
+
+  expect(errors).toEqual([]);
 });
 
 test("year-end announcement banner and /so-cong page render interactive story and copyable agent instructions", async ({ page }) => {

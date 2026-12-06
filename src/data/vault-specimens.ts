@@ -47,7 +47,7 @@ export const VAULT_SPECIMENS: VaultSpecimen[] = [
       "Quy trình nghiên cứu có cấu trúc: tìm nguồn đa dạng, kiểm chứng luận điểm, tổng hợp cân bằng và nêu rõ độ bất định. Kết nối MCP sẽ ra mắt sau.",
     stack: ["SKILL.md", "Source Verification", "Evidence Synthesis", "MCP Coming Soon"],
     previewPath: "/moc-ban/preview/thinkai-research",
-    previewImage: "/vault/thinkai-glyph-matrix-canvas.png",
+    previewImage: "/vault/thinkai-research.png",
     masterPrompt: deterministicPrompt(`---
 name: research
 description: >
