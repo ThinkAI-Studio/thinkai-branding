@@ -134,7 +134,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
             </div>
 
             <p className="font-mono text-[11px] text-neutral-500 pt-2">
-              © {new Date().getFullYear()} ThinkAI Studio · Ho Chi Minh City, Vietnam
+              © <span suppressHydrationWarning>{new Date().getFullYear()}</span> ThinkAI Studio · Ho Chi Minh City, Vietnam
             </p>
           </div>
 

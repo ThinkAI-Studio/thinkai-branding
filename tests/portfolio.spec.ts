@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { VAULT_SPECIMENS } from "../src/data/vault-specimens";
 
 const E2E_ADMIN_TOKEN = process.env.ADMIN_API_TOKEN || "e2e-test-admin-token";
@@ -819,10 +819,18 @@ test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /adm
   await expect(dialog).toBeVisible();
   expect(await dialog.locator("svg").count()).toBe(0);
 
-  await page.route("**/api/assistant/chat", async (route) => {
-    await new Promise((r) => setTimeout(r, 900));
-    await route.continue();
+  let releaseChat!: () => void;
+  const chatGate = new Promise<void>((resolve) => {
+    releaseChat = resolve;
   });
+  let routeHandled = Promise.resolve();
+  const chatHandler = (route: Route) => {
+    routeHandled = (async () => {
+      await chatGate;
+      await route.continue();
+    })();
+  };
+  await page.route("**/api/assistant/chat", chatHandler);
   try {
     await dialog.getByRole("button", { name: "Explain TAI Harness Vault plugin" }).click();
     const thinkingPill = dialog.locator('[data-tai-thinking="true"]');
@@ -830,7 +838,9 @@ test("TAI AI Assistant float widget, quick prompt, Light Mode contrast, and /adm
     await thinkingPill.click();
     await expect(dialog.locator('[data-tai-thinking-detail="true"]')).toBeVisible();
   } finally {
-    await page.unroute("**/api/assistant/chat");
+    releaseChat();
+    await routeHandled;
+    await page.unroute("**/api/assistant/chat", chatHandler);
   }
 
   const assistantReplies = dialog.locator('[data-tai-role="assistant"]');
