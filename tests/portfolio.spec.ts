@@ -189,12 +189,16 @@ test("i18n guard: no placeholder ternaries or leftover brand names in source", a
 });
 
 test("Woodblock master prompts are fixed, deterministic specifications", () => {
-  expect(VAULT_SPECIMENS).toHaveLength(10);
+  expect(VAULT_SPECIMENS).toHaveLength(11);
   for (const item of VAULT_SPECIMENS) {
     expect(item.masterPrompt, item.slug).toContain("Deterministic Delivery Contract");
     expect(item.masterPrompt, item.slug).toContain("390px and 1440px");
     expect(item.masterPrompt, item.slug).not.toMatch(/ASK BEFORE CODING|ask the user|hỏi người dùng/i);
   }
+  const research = VAULT_SPECIMENS.find((item) => item.slug === "thinkai-research");
+  expect(research?.license).toBe("CC BY-NC 4.0");
+  expect(research?.masterPrompt).toContain("MCP research connectors are **Coming soon**");
+  expect(research?.masterPrompt).toContain("Material factual claims cite sources actually checked");
 });
 
 test("legacy product URLs permanently redirect to their renamed routes", async ({ request }) => {
@@ -873,7 +877,7 @@ test("TAI Assistant API validates negative payloads and blocks prompt injection"
   expect(injJson.stage).toBe("guardrail");
 });
 
-test("vault renders free MIT REA-verified specimens with live search, prompt copy modal, and live preview", async ({ page }) => {
+test("Woodblock renders licensed specimens with live search, prompt copy, and preview", async ({ page }) => {
   test.setTimeout(60000);
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
@@ -888,7 +892,7 @@ test("vault renders free MIT REA-verified specimens with live search, prompt cop
   await expect(page.getByText("SPDX: MIT")).toBeVisible();
   await expect(page.getByRole("button", { name: /Monthly|Annual/i })).toHaveCount(0);
 
-  // 3. /moc-ban displays all 10 single-native MIT modules with direct 1-click Copy Prompt & Live Demo
+  // 3. /moc-ban displays licensed resources with direct Copy Prompt & Live Demo
   await page.goto("/moc-ban");
   const radarCard = page.locator('[data-vault-specimen="thinkai-orbital-radar"]');
   const contoursCard = page.locator('[data-vault-specimen="thinkai-topographic-contours"]');
@@ -898,6 +902,12 @@ test("vault renders free MIT REA-verified specimens with live search, prompt cop
   await expect(contoursCard).toBeVisible();
   await expect(bentoCard).toBeVisible();
   await expect(radarCard).toContainText("FREE · MIT");
+  await page.getByTestId("vault-tab-skills").click();
+  const researchCard = page.locator('[data-vault-specimen="thinkai-research"]');
+  await expect(researchCard).toBeVisible();
+  await expect(researchCard).toContainText("CC BY-NC 4.0");
+  await expect(researchCard).toContainText("MCP Coming Soon");
+  await page.getByRole("button", { name: "All Resources" }).click();
   await expect(page.locator('[data-vault-specimen="thinkai-game-pipeline-design"]')).toHaveCount(0);
   await expect(page.locator('[data-vault-open-prompt]')).toHaveCount(0);
 
@@ -974,6 +984,13 @@ test("vault live specimen and design background skill sandboxes render cleanly",
   }
 
   expect(errors).toEqual([]);
+});
+
+test("Research skill preview explains the workflow and MCP availability", async ({ page }) => {
+  await page.goto("/moc-ban/preview/thinkai-research");
+  await expect(page.getByRole("heading", { name: /Evidence before certainty|Bằng chứng trước kết luận/ })).toBeVisible();
+  await expect(page.getByText(/MCP RESEARCH CONNECTORS: COMING SOON|KẾT NỐI MCP RESEARCH: SẮP RA MẮT/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Verify each claim|Kiểm chứng từng luận điểm/ })).toBeVisible();
 });
 
 test("year-end announcement banner and /so-cong page render interactive story and copyable agent instructions", async ({ page }) => {

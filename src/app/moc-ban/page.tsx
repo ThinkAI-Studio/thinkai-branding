@@ -120,8 +120,8 @@ export default function VaultPage() {
   return (
     <PlatformPageShell
       eyebrow={isVi ? "ThinkAI Mộc Bản" : "ThinkAI Woodblock"}
-      statusBadge={isVi ? "100% MIỄN PHÍ · MÃ NGUỒN MỞ (MIT)" : "100% FREE · OPEN-SOURCE (MIT)"}
-      title={isVi ? "Mộc Bản · Background & UI Skill Chuẩn Sản Xuất" : "Woodblock · Open-Source Background & UI Skill Library"}
+      statusBadge={isVi ? "TÀI NGUYÊN MIỄN PHÍ · XEM GIẤY PHÉP TỪNG MỤC" : "FREE RESOURCES · PER-ITEM LICENSES"}
+      title={isVi ? "Mộc Bản · Background, UI & AI Agent Skills" : "Woodblock · Background, UI & AI Agent Skills"}
       subtitle={
         isVi
           ? "Bấm Copy Prompt dùng ngay cho agent CLI, hoặc mở Live Demo để xem background vận hành trên website mẫu toàn màn hình."
@@ -140,7 +140,7 @@ export default function VaultPage() {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{isVi ? "Tất cả (MIT)" : "All Specimens"}</span>
+            <span>{isVi ? "Tất cả tài nguyên" : "All Resources"}</span>
           </button>
           <button
             type="button"
@@ -186,8 +186,8 @@ export default function VaultPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-neutral-400">
           <span>
             {isVi
-              ? `HIỂN THỊ ${filteredSpecimens.length}/${VAULT_SPECIMENS.length} MODULE NGUYÊN BẢN (MIT)`
-              : `SHOWING ${filteredSpecimens.length}/${VAULT_SPECIMENS.length} NATIVE MIT MODULES`}
+              ? `HIỂN THỊ ${filteredSpecimens.length}/${VAULT_SPECIMENS.length} TÀI NGUYÊN`
+              : `SHOWING ${filteredSpecimens.length}/${VAULT_SPECIMENS.length} RESOURCES`}
           </span>
           {query.trim() && (
             <button
@@ -228,7 +228,9 @@ export default function VaultPage() {
                     <div className="p-5 space-y-3">
                       <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
                         <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold">
-                          FREE · MIT
+                          {specimen.license === "MIT"
+                            ? "FREE · MIT"
+                            : specimen.license}
                         </span>
                         <span className="px-2 py-0.5 rounded bg-[#2985b8]/15 border border-[#38bdf8]/30 text-[#7dd3fc]">
                           {specimen.badgeLabel}
@@ -299,7 +301,7 @@ export default function VaultPage() {
             <p>
               {tab === "skills"
                 ? isVi
-                  ? "Các gói AI Agent SKILL.md đang được đóng gói và sẽ phát hành miễn phí (MIT) bên dưới."
+                  ? "Các gói AI Agent SKILL.md đang được đóng gói và sẽ phát hành bên dưới."
                   : "Original AI Agent SKILL.md packs are currently queued in the pipeline below."
                 : isVi
                   ? "Không tìm thấy specimen phù hợp với từ khóa."
@@ -347,7 +349,7 @@ export default function VaultPage() {
                     {isVi ? "[SẮP RA MẮT]" : "[COMING SOON]"}
                   </span>
                 </div>
-                <PonytailTextLine pattern=":: + / THINKAI VAULT · MIT" />
+                <PonytailTextLine pattern=":: + / THINKAI WOODBLOCK" />
               </div>
 
               <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">

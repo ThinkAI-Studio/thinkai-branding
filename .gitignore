@@ -30,6 +30,13 @@ skills-lock.json
 
 # AI Agent Caches & Metadata (Except .github)
 .agents/
+!.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/research/
+.agents/skills/research/*
+!.agents/skills/research/SKILL.md
 .claude/
 .codex
 .codex/
