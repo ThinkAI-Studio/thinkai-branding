@@ -118,7 +118,7 @@ export default function AboutPage() {
               <div className="relative z-[1] w-28 h-28 sm:w-36 sm:h-36 rounded-xl overflow-hidden border-2 border-white/10 shadow-lg bg-[#18181c] shrink-0 group">
                 <Image
                   src="/images/binhminh-sketch.jpg"
-                  alt="Nguyen Binh Minh - Systems Engineer"
+                  alt="Nguyen Binh Minh - AI Engineer at VERON"
                   fill
                   sizes="(max-width: 640px) 112px, 144px"
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
@@ -129,7 +129,7 @@ export default function AboutPage() {
               <div className="relative z-[1] space-y-3 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="px-2.5 py-0.5 rounded-xl bg-white/10 text-white font-mono text-[11px] font-bold tracking-wider">
-                    SYSTEMS ENGINEER · THINKAI STUDIO
+                    AI ENGINEER · VERON · THINKAI STUDIO
                   </span>
                   <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-[11px] font-bold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 tai-led-glow" />
@@ -149,7 +149,7 @@ export default function AboutPage() {
                   <span>{t.founderStatus}</span>
                 </p>
 
-                <PonytailTextLine pattern="$ > { DOSSIER · VERON GROUP · SYSTEMS } | ~ #" className="pt-1" />
+                <PonytailTextLine pattern="$ > { DOSSIER · VERON · AI ENGINEER } | ~ #" className="pt-1" />
               </div>
             </section>
           </RevealBlock>

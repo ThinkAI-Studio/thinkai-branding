@@ -176,8 +176,8 @@ export function createStudioSeedData(): StudioStoreData {
     },
     profile: {
       name: "Nguyễn Bình Minh",
-      roleEn: "Systems Engineer",
-      roleVi: "Systems Engineer",
+      roleEn: "AI Engineer",
+      roleVi: "AI Engineer",
       company: "Veron Group",
       tenure: "Nov 2026 — Present",
       email: "binhminh.sysops@gmail.com",

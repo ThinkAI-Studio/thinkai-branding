@@ -62,8 +62,8 @@ export const FAQ_DATA: FAQItem[] = [
       vi: "Ai đứng sau ThinkAI Studio?",
     },
     answer: {
-      en: "Bình Minh, a DevOps and systems engineer. The studio stays small so the engineering does not get handed off.",
-      vi: "Bình Minh, kỹ sư DevOps và hệ thống. Studio giữ quy mô nhỏ để phần kỹ thuật không bị chuyển tay qua lại.",
+      en: "Bình Minh, an AI Engineer at VERON (Veron Group) with a DevOps and systems background. The studio stays small so the engineering does not get handed off.",
+      vi: "Bình Minh, AI Engineer tại VERON (Veron Group) với nền tảng DevOps và hệ thống. Studio giữ quy mô nhỏ để phần kỹ thuật không bị chuyển tay qua lại.",
     },
   },
 ];

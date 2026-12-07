@@ -608,13 +608,13 @@ test("overcharge hold triggers pixel detonation and reaches 404 sector vaporized
   expect(errors).toEqual([]);
 });
 
-test("about page and drawer display Veron Group Systems Engineer role and updated email", async ({ page, isMobile }) => {
+test("about page and drawer display VERON AI Engineer role and updated email", async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
 
   await page.goto("/about");
   await expect(page.locator("text=Veron Group").first()).toBeVisible();
-  await expect(page.locator("text=Systems Engineer").first()).toBeVisible();
+  await expect(page.locator("text=AI Engineer").first()).toBeVisible();
   await expect(page.locator("text=Nov 2026").first()).toBeVisible();
   await expect(page.locator("text=binhminh.sysops@gmail.com")).toBeVisible();
 
@@ -624,8 +624,61 @@ test("about page and drawer display Veron Group Systems Engineer role and update
     const dialog = page.getByRole("dialog", { name: "About ThinkAI Studio" });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Veron Group");
+    await expect(dialog).toContainText("AI Engineer");
     await expect(dialog).toContainText("binhminh.sysops@gmail.com");
   }
+  expect(errors).toEqual([]);
+});
+
+test("homepage about 3D lanyard badge renders before skills, drags cleanly, and opens about drawer", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/");
+  const aboutSection = page.locator("#about-badge");
+  const skillsSection = page.locator("#skills");
+  await aboutSection.scrollIntoViewIfNeeded();
+  await expect(aboutSection).toBeVisible();
+  await expect(skillsSection).toBeVisible();
+
+  const aboutBox = await aboutSection.boundingBox();
+  const skillsBox = await skillsSection.boundingBox();
+  expect(aboutBox).not.toBeNull();
+  expect(skillsBox).not.toBeNull();
+  expect((aboutBox?.y ?? 0)).toBeLessThan(skillsBox?.y ?? 0);
+
+  await expect(aboutSection).toContainText("AI Engineer");
+  await expect(aboutSection).toContainText("VERON");
+
+  const portrait = aboutSection.locator('img[src*="binhminh-sketch.jpg"]');
+  await expect(portrait).toBeVisible();
+  const portraitLoaded = await portrait.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
+  expect(portraitLoaded).toBe(true);
+
+  const badge = page.getByTestId("about-3d-badge");
+  const badgeBox = await badge.boundingBox();
+  expect(badgeBox).not.toBeNull();
+  if (badgeBox) {
+    const startX = badgeBox.x + badgeBox.width * 0.5;
+    const startY = badgeBox.y + badgeBox.height * 0.35;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX + 95, startY + 65, { steps: 6 });
+    const draggedTransform = await badge.evaluate((el) => el.style.transform);
+    expect(draggedTransform).not.toBe("translate3d(-50%, 0px, 0px)");
+    await page.mouse.up();
+  }
+
+  const fullPageLink = page.getByTestId("about-badge-full-page");
+  await expect(fullPageLink).toHaveAttribute("href", "/about");
+
+  await page.getByTestId("about-badge-open-drawer").click();
+  const dialog = page.getByRole("dialog", { name: "About ThinkAI Studio" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("AI Engineer");
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
   expect(errors).toEqual([]);
 });
 

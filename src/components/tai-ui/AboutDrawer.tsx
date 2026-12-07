@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Download } from "@/components/tai-ui/icons";
 import { PonytailFlipText } from "./PixelMotion";
@@ -91,20 +92,33 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                       <span>{t.headerLabel}</span>
                     </div>
 
-                    <button
-                      onClick={onClose}
-                      className="group flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#090b10]/80 text-white text-xs font-mono font-bold hover:bg-[#141824] border border-white/[0.14] transition-colors cursor-pointer select-none"
-                    >
-                      <PonytailFlipText
-                        text={t.close}
-                        className="font-mono text-xs font-bold leading-none"
-                      />
-                      <span className="text-[10px] text-neutral-400 font-mono">ESC</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href="/about"
+                        onClick={onClose}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#090b10]/80 text-[#7dd3fc] text-xs font-mono font-bold hover:bg-[#141824] border border-[#38bdf8]/25 transition-colors cursor-pointer select-none"
+                      >
+                        <PonytailFlipText
+                          text={lang === "vi" ? "Toàn trang" : "Full Page"}
+                          className="font-mono text-xs font-bold leading-none"
+                        />
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <button
+                        onClick={onClose}
+                        className="group flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#090b10]/80 text-white text-xs font-mono font-bold hover:bg-[#141824] border border-white/[0.14] transition-colors cursor-pointer select-none"
+                      >
+                        <PonytailFlipText
+                          text={t.close}
+                          className="font-mono text-xs font-bold leading-none"
+                        />
+                        <span className="text-[10px] text-neutral-400 font-mono">ESC</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="relative z-10 pt-8">
-                    <PonytailTextLine pattern="$ > { SYSTEMS · VERON GROUP · SPEC } | ~ #" />
+                    <PonytailTextLine pattern="$ > { AI ENGINEER · VERON · SPEC } | ~ #" />
                   </div>
                 </motion.div>
 
@@ -113,7 +127,7 @@ export function AboutDrawer({ isOpen, onClose, lang }: AboutDrawerProps) {
                   <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-white/[0.14] shadow-xl bg-[#050609] shrink-0 group">
                     <Image
                       src="/images/binhminh-sketch.jpg"
-                      alt="Nguyen Binh Minh - Systems Engineer"
+                      alt="Nguyen Binh Minh - AI Engineer at VERON"
                       fill
                       sizes="(max-width: 640px) 96px, 112px"
                       className="object-cover object-top group-hover:scale-105 transition-transform duration-500"

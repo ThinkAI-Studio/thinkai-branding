@@ -1007,6 +1007,10 @@ html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-\[\#
   color: #7dd3fc !important;
 }
 
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .text-\[\#38bdf8\] {
+  color: #38bdf8 !important;
+}
+
 html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-\[\#0a0d12\]\/90,
 html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-\[\#101318\],
 html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-black\/45 {
@@ -1019,6 +1023,16 @@ html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] [class*="b
 
 html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] [class*="bg-white/\[0.0"] {
   background-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-white {
+  background-color: #ffffff !important;
+  color: #05070b !important;
+  border-color: #ffffff !important;
+}
+
+html[data-theme="light"] .tai-studio-root [data-preserve-dark="true"] .bg-white * {
+  color: #05070b !important;
 }
 
 /* TAI AI Assistant Floating Widget — High-Contrast Light Mode (WCAG AA/AAA, no blur over WebGL) */

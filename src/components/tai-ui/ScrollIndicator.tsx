@@ -13,6 +13,7 @@ const SECTIONS: SectionItem[] = [
   { id: "products", label: "PRODUCTS" },
   { id: "vault-preview", label: "VAULT" },
   { id: "terminal", label: "CLI" },
+  { id: "about-badge", label: "ABOUT" },
   { id: "skills", label: "STACK" },
   { id: "courses-preview", label: "COURSES" },
   { id: "faq", label: "FAQ" },

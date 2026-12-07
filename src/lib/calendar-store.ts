@@ -127,8 +127,8 @@ export function createSeedData(): CalendarStoreData {
     settings: {
       sectionVisible: true,
       acceptingBookings: true,
-      statusHeadlineEn: "Systems Engineer @ Veron Group · Open for Technical Syncs",
-      statusHeadlineVi: "Systems Engineer @ Veron Group · Sẵn sàng trao đổi kỹ thuật",
+      statusHeadlineEn: "AI Engineer @ VERON (Veron Group) · Open for Technical Syncs",
+      statusHeadlineVi: "AI Engineer @ VERON (Veron Group) · Sẵn sàng trao đổi kỹ thuật",
       workingHoursStart: "09:00",
       workingHoursEnd: "21:00",
       slotDurationMin: 60,

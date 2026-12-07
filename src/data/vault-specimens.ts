@@ -472,25 +472,24 @@ Use this \`SKILL.md\` when crafting an independent dark-native hero background (
     previewImage: "/vault/thinkai-halftone-ocean-canvas.png",
     masterPrompt: deterministicPrompt(`---
 name: thinkai-halftone-ocean-canvas
-description: Build a dark-native flat 2D WebGL2 canvas ocean shader featuring multi-wave swells, dual-octave simplex caustics, cursor wake, click ripples, and a crisp 45-degree rotated pixel-dot halftone overlay. Zero Three.js dependencies.
+description: Build a dark-native flat 2D WebGL2 canvas ocean shader featuring calm sinusoidal swells, dual-octave simplex caustics, cursor wake, click ripples, and a dark 45-degree rotated halftone pixel-dot screen. Zero Three.js dependencies.
 ---
 
 # Design Background Skill: 2D Halftone Pixel-Dot Ocean Canvas (MIT · Dark Native)
 
-Use this \`SKILL.md\` when the user wants a calm, dark-native 2D ocean surface (\`#03060c\`) topped with a crisp rotated halftone pixel-dot screen — zero 3D camera or mesh dependencies.
+Use this \`SKILL.md\` when the user wants a calm, dark-native 2D ocean surface (\`#03060b\`) topped with a dark rotated halftone pixel-dot overlay — zero 3D camera or mesh dependencies.
 
 ## 1. Full-Screen 2D WebGL2 Canvas Quad (Zero Three.js)
 - Render one clip-space triangle (\`[-1, -1, 3, -1, -1, 3]\`) inside a DPR-clamped \`<canvas>\` (\`Math.min(devicePixelRatio || 1, 2)\`).
-- Keep the camera completely flat 2D (\`st = gl_FragCoord.xy / u_resolution.xy\`) with aspect-corrected coordinates \`p = vec2(st.x * aspect, st.y)\`.
+- Keep the projection completely flat 2D (\`st = gl_FragCoord.xy / u_resolution.xy\`, inverted Y) with aspect-corrected coordinates \`p = vec2(st.x * aspect, st.y)\`.
 
-## 2. 2D Wave Field, Simplex Caustics & Interactive Ripples
-- Combine rotated multi-frequency sinusoidal swells, dual-octave 2D \`snoise\` caustics, a soft lower shoreline foam band, pointer directional wake (\`u_mouse\`, \`u_hover\`, \`u_mouse_vel\`), and 6 expanding click rings (\`u_ripples[6]\`).
-- Shade with Deep Adriatic obsidian (\`#03060c\`) -> Venice Sapphire (\`#0d3b66\` / \`#2985b8\`) -> Sky Cyan (\`#38bdf8\`) -> Seafoam highlights (\`#d8f3ff\`).
+## 2. Calm 2D Ocean Swells, Simplex Caustics & Interactive Ripples
+- Combine rotated multi-frequency swells, dual-octave 2D \`snoise\` caustics, an upper vertical depth fade (\`smoothstep(0.12, 0.85, st.y)\`) keeping headlines legible over midnight water, a gentle lower shoreline surf band, pointer directional wake (\`u_mouse\`, \`u_hover\`, \`u_mouse_vel\`), and 6 expanding click rings (\`u_ripples[6]\`).
+- Shade with Restrained Deep Adriatic ink: \`#03060b\` deep abyssal navy -> \`#1c5c9e\` Venice sapphire -> \`#8cd9fc\` lunar seafoam highlights.
 
-## 3. Crisp 45-Degree Pixel-Dot Halftone Overlay
-- Rotate fragment screen coordinates by \`0.785398\` radians (\`45°\`) and fold into cells of size \`pitchPx = 5.5 * u_dpr\`.
-- Compute circular SDF \`dist = length(fract(rotPx / pitchPx) - 0.5)\` and modulate dot radius from wave energy (\`mix(0.17, 0.44, energy)\`) using resolution-aware \`smoothstep\` anti-aliasing.
-- Render bright ocean crests as luminous cyan micro-dots over deep dark raster troughs, plus a radial perimeter vignette to protect hero typography readability.
+## 3. Dark 45-Degree Pixel-Dot Halftone Overlay
+- Rotate fragment screen coordinates by \`0.785398\` radians (\`45°\`) and fold into cells of size \`pitchPx = u_pitch * u_dpr\` (offering clean \`DOT_PITCH_OPTIONS = [5.5, 7.5, 4.5]\`).
+- Compute circular SDF \`dist = length(fract(rotPx / pitchPx) - 0.5)\`, invert radius with bright highlights (\`dotRadius = mix(0.33, 0.14, clamp(lift + shoreFoam * 0.45 + rippleGlow * 0.55, 0.0, 1.0))\`), and blend dark ink dots (\`#010204\`) over the water via \`mix(oceanCol, dotCol, dotMask * 0.62)\`.
 
 ## 4. Runtime & Cleanup Guardrails
 - Draw one clean static frame under \`prefers-reduced-motion: reduce\`, pause updates when \`document.hidden\`, attach \`webglcontextlost\`, and dispose GL buffers/programs + \`WEBGL_lose_context\` on unmount.`),

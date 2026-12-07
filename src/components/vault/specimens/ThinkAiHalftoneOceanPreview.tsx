@@ -68,16 +68,19 @@ void main() {
   float aspect = u_resolution.x / max(1.0, u_resolution.y);
   vec2 p = vec2(st.x * aspect, st.y);
 
-  float t = u_time * (0.28 + u_mouse_vel * 0.14);
+  float t = u_time * (0.24 + u_mouse_vel * 0.14);
+
+  // Subtle vertical depth mask so upper headline floats over deep calm night water
+  float depthFade = smoothstep(0.12, 0.85, st.y);
 
   // Cursor directional wake
   vec2 mouseAspect = vec2(u_mouse.x * aspect, u_mouse.y);
   float distToMouse = distance(p, mouseAspect);
-  float mouseWake = exp(-distToMouse * 4.2) * u_hover;
+  float mouseWake = exp(-distToMouse * 4.4) * u_hover;
   vec2 dirToMouse = (p - mouseAspect) / max(0.05, distToMouse);
-  vec2 pDistorted = p + dirToMouse * (mouseWake * (0.04 + u_mouse_vel * 0.06) * sin(distToMouse * 20.0 - u_time * 4.8));
+  vec2 pDistorted = p + dirToMouse * (mouseWake * (0.04 + u_mouse_vel * 0.06) * sin(distToMouse * 18.0 - u_time * 4.8));
 
-  // 6-slot expanding concentric water ripples
+  // 6-slot expanding concentric caustic ripples
   float rippleWave = 0.0;
   float rippleGlow = 0.0;
   for (int i = 0; i < 6; i++) {
@@ -86,68 +89,60 @@ void main() {
       float age = max(0.0, u_time - rp.z);
       vec2 rpAspect = vec2(rp.x * aspect, rp.y);
       float d = distance(p, rpAspect);
-      float front = age * 0.72;
-      float band = exp(-pow(d - front, 2.0) * 70.0);
-      float decay = exp(-age * 1.15) * exp(-d * 0.9);
-      rippleWave += sin((d - front) * 42.0) * band * decay * rp.w;
+      float front = age * 0.68;
+      float band = exp(-pow(d - front, 2.0) * 64.0);
+      float decay = exp(-age * 1.25) * exp(-d * 1.05);
+      rippleWave += sin((d - front) * 38.0) * band * decay * rp.w;
       rippleGlow += band * decay * rp.w;
     }
   }
 
-  // Flat 2D directional swells + dual-octave simplex caustics
-  vec2 waveUv = rotate2D(pDistorted, 0.34);
-  float w1 = sin(waveUv.x * 3.1 + waveUv.y * 1.4 + t * 1.1 + rippleWave * 0.28);
-  float w2 = sin(waveUv.x * 6.2 - waveUv.y * 2.4 - t * 0.85);
-  float w3 = sin(waveUv.y * 8.0 + t * 0.65) * 0.35;
-  float swell = smoothstep(-0.55, 0.65, w1 * 0.52 + w2 * 0.34 + w3 * 0.14);
+  // Calm flat 2D directional ocean swells + gentle caustics
+  vec2 waveUv = rotate2D(pDistorted, 0.36);
+  float w1 = sin(waveUv.x * 2.5 + waveUv.y * 1.15 + t * 1.0 + rippleWave * 0.25);
+  float w2 = sin(waveUv.x * 5.1 - waveUv.y * 2.1 - t * 0.82);
+  float wave = w1 * 0.6 + w2 * 0.4;
 
-  vec2 cCoord = pDistorted * 3.6 + vec2(t * 0.24, t * 0.16) + rippleWave * 0.12;
+  vec2 cCoord = pDistorted * 3.5 + vec2(t * 0.24, t * 0.16) + rippleWave * 0.10;
   float c1 = abs(snoise(cCoord));
-  float c2 = abs(snoise(cCoord * 1.85 - vec2(t * 0.22, -t * 0.15)));
-  float caustics = pow(clamp(1.0 - (c1 * 0.62 + c2 * 0.38), 0.0, 1.0), 1.9);
+  float c2 = abs(snoise(cCoord * 1.75 - vec2(t * 0.20, -t * 0.14)));
+  float caustics = pow(clamp(1.0 - (c1 * 0.6 + c2 * 0.4), 0.0, 1.0), 2.3);
 
-  // Gentle 2D shoreline band in lower half
-  float shoreY = 0.64 + sin(p.x * 2.6 + t * 0.7) * 0.032 + sin(p.x * 5.8 - t * 0.95) * 0.015;
+  float intensity =
+    (smoothstep(-0.35, 0.35, wave) * 0.42 + caustics * 0.58) * (0.28 + 0.72 * depthFade) +
+    rippleGlow * 0.55 +
+    mouseWake * (0.28 + u_mouse_vel * 0.24);
+
+  // Restrained Deep Adriatic Palette
+  vec3 baseCol = vec3(0.012, 0.024, 0.044); // #03060b deep abyssal navy
+  vec3 peakCol = vec3(0.110, 0.360, 0.620); // #1c5c9e Venice sapphire
+  vec3 foamCol = vec3(0.550, 0.850, 0.990); // #8cd9fc lunar seafoam
+
+  float lift = pow(clamp(intensity, 0.0, 1.0), 2.2);
+  vec3 oceanCol = mix(baseCol, peakCol, lift);
+
+  // Gentle shoreline surf band in lower quarter
+  float shoreY = 0.72 + sin(p.x * 2.4 + u_time * 0.6) * 0.032 + sin(p.x * 5.0 - u_time * 0.85) * 0.015;
   float shoreDist = abs(st.y - shoreY);
-  float shoreFoam = exp(-(shoreDist * shoreDist) / 0.0042) * (0.55 + 0.45 * caustics);
+  float shoreFoam = exp(-(shoreDist * shoreDist) / 0.0028) * (0.45 + 0.55 * caustics);
 
-  float energy = clamp(
-    swell * 0.42 + caustics * 0.48 + shoreFoam * 0.52 + rippleGlow * 0.72 + mouseWake * (0.28 + u_mouse_vel * 0.28),
-    0.0,
-    1.0
+  oceanCol = mix(
+    oceanCol,
+    foamCol,
+    clamp(shoreFoam * 0.45 + rippleGlow * 0.48 + mouseWake * u_mouse_vel * 0.22, 0.0, 0.68)
   );
 
-  vec3 abyssCol = vec3(0.012, 0.024, 0.047);     // #03060c
-  vec3 deepOcean = vec3(0.051, 0.231, 0.400);    // #0d3b66
-  vec3 sapphire = vec3(0.161, 0.522, 0.722);     // #2985b8
-  vec3 skyCyan = vec3(0.220, 0.741, 0.973);      // #38bdf8
-  vec3 seafoam = vec3(0.847, 0.953, 1.000);      // #d8f3ff
-
-  vec3 fluidCol = mix(abyssCol, deepOcean, smoothstep(0.04, 0.46, energy));
-  fluidCol = mix(fluidCol, sapphire, smoothstep(0.35, 0.72, energy));
-  fluidCol = mix(fluidCol, skyCyan, smoothstep(0.62, 0.92, energy) * 0.85);
-  fluidCol = mix(fluidCol, seafoam, smoothstep(0.84, 1.0, energy) * 0.65);
-
-  // 45-degree rotated anti-aliased pixel-dot halftone overlay
+  // Crisp 45-degree rotated dark halftone pixel-dot overlay
   float pitchPx = u_pitch * u_dpr;
   vec2 rotPx = rotate2D(gl_FragCoord.xy, 0.785398);
   vec2 cell = fract(rotPx / pitchPx) - 0.5;
   float dist = length(cell);
 
-  // Bright ocean wave regions expand crisp sky-cyan micro-dots; dark troughs shrink them cleanly
-  float dotRadius = mix(0.17, 0.44, energy);
-  float aa = max(1.15 / pitchPx, 0.035);
+  float dotRadius = mix(0.33, 0.14, clamp(lift + shoreFoam * 0.45 + rippleGlow * 0.55, 0.0, 1.0));
+  float aa = max(1.1 / pitchPx, 0.03);
   float dotMask = 1.0 - smoothstep(dotRadius - aa, dotRadius + aa, dist);
-
-  vec3 rasterVoid = mix(abyssCol, fluidCol * 0.48, 0.55);
-  vec3 dotHighlight = mix(fluidCol * 1.18, skyCyan, smoothstep(0.45, 0.85, energy));
-  dotHighlight = mix(dotHighlight, seafoam, smoothstep(0.82, 1.0, energy) * 0.75);
-
-  vec3 outCol = mix(rasterVoid, dotHighlight, dotMask);
-
-  // Soft perimeter darkening to frame center hero headline clarity
-  float vig = 1.0 - smoothstep(0.48, 1.08, length((st - 0.5) * vec2(1.15, 1.0)));
-  outCol *= mix(0.58, 1.0, vig);
+  vec3 dotCol = vec3(0.005, 0.009, 0.016);
+  vec3 outCol = mix(oceanCol, dotCol, dotMask * 0.62);
 
   fragColor = vec4(clamp(outCol, 0.0, 1.0), 1.0);
 }
@@ -243,14 +238,14 @@ export function ThinkAiHalftoneOceanPreview({
       const uRipples = gl.getUniformLocation(program, "u_ripples");
 
       const ripples = Array.from({ length: MAX_RIPPLES }, () => [0.5, 0.5, -100, 0]);
-      // Seed one crisp showcase ring on initial load
-      ripples[0] = [0.5, 0.58, 0.6, 0.9];
+      // Subtle showcase ring in lower ocean band on initial load
+      ripples[0] = [0.5, 0.72, 0.8, 0.95];
       let rippleCursor = 1;
 
       let mouseX = 0.5;
-      let mouseY = 0.56;
+      let mouseY = 0.65;
       let targetMouseX = 0.5;
-      let targetMouseY = 0.56;
+      let targetMouseY = 0.65;
       let hover = 0;
       let targetHover = 0;
       let mouseVel = 0;
@@ -271,12 +266,12 @@ export function ThinkAiHalftoneOceanPreview({
       };
       syncSize();
 
-      const triggerRipple = (nx = 0.5, ny = 0.58, strength = 1.15) => {
+      const triggerRipple = (nx = 0.5, ny = 0.72, strength = 1.05) => {
         ripples[rippleCursor] = [nx, ny, currentTime, strength];
         rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
         setRippleCount((c) => c + 1);
       };
-      pulseTriggerRef.current = () => triggerRipple(0.5, 0.58, 1.2);
+      pulseTriggerRef.current = () => triggerRipple(0.5, 0.72, 1.1);
 
       const onPointerMove = (e: PointerEvent) => {
         const rect = container.getBoundingClientRect();
@@ -295,7 +290,7 @@ export function ThinkAiHalftoneOceanPreview({
         if (rect.width <= 0 || rect.height <= 0) return;
         const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
         const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-        triggerRipple(nx, ny, 1.1);
+        triggerRipple(nx, ny, 1.05);
       };
 
       const onPointerLeave = () => {
@@ -383,7 +378,7 @@ export function ThinkAiHalftoneOceanPreview({
       hasShader
       animate={animate}
       onToggleAnimate={onToggleAnimate}
-      background={<div ref={containerRef} aria-hidden="true" className="w-full h-full bg-[#03060c]" />}
+      background={<div ref={containerRef} aria-hidden="true" className="w-full h-full bg-[#03060b]" />}
       interactiveControls={
         <div className="inline-flex flex-wrap items-center gap-2 font-mono text-[11px]">
           <button
@@ -403,7 +398,7 @@ export function ThinkAiHalftoneOceanPreview({
             <Grid2x2 className="w-3.5 h-3.5 text-[#38bdf8]" />
             <span>Dot Grid: {activePitch}px</span>
           </button>
-          <span className="px-3 py-2 rounded-xl bg-[#07090f]/85 border border-white/[0.1] text-[#7dd3fc] tai-tabular">
+          <span className="px-3 py-2 rounded-xl bg-[#07090f]/88 border border-white/[0.14] text-[#7dd3fc] tai-tabular backdrop-blur-md">
             RIPPLES: {String(rippleCount).padStart(2, "0")}
           </span>
         </div>
