@@ -253,11 +253,28 @@ test("offline ASCII runner launches directly on /offline and supports arcade con
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     .toBe(true);
 
+  await page.getByTestId("runner-pause-btn").click();
+  await expect(page.getByTestId("runner-pause-btn")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("runner-pause-btn").click();
+  await expect(page.getByTestId("runner-pause-btn")).toHaveAttribute("aria-pressed", "false");
+
   await page.keyboard.press("Space");
   await page.keyboard.down("ArrowDown");
   await page.keyboard.up("ArrowDown");
+  await page.keyboard.press("p");
+  await page.keyboard.press("p");
   await page.keyboard.press("r");
   await page.getByTestId("runner-sound-btn").click();
+
+  await page.getByTestId("offline-tab-snake").click();
+  await expect(page.getByTestId("snake-up-btn")).toBeVisible();
+  await page.getByTestId("snake-right-btn").click();
+  await page.keyboard.press("ArrowDown");
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    .toBe(true);
+  await page.getByTestId("offline-tab-runner").click();
+  await expect(page.getByTestId("runner-jump-btn")).toBeVisible();
   await expect(errors).toEqual([]);
 });
 
@@ -376,6 +393,8 @@ test("header nav links are horizontally centered in viewport on desktop", async 
     const viewportCenter = viewportWidth / 2;
     expect(Math.abs(navCenter - viewportCenter)).toBeLessThan(5);
   }
+  await page.goto("/moc-ban");
+  await expect(page.locator('header nav a[href="/moc-ban"]')).toHaveAttribute("aria-current", "page");
 });
 
 test("security headers are enforced and X-Powered-By is stripped", async ({ request }) => {
@@ -998,7 +1017,7 @@ test("Woodblock renders licensed specimens with live search, prompt copy, and pr
     "thinkai-alpine-3d-peaks",
     "thinkai-overcharge-ignition",
     "thinkai-orbital-satellite-beam",
-    "thinkai-moonlit-3d-ocean",
+    "thinkai-halftone-ocean-canvas",
     "thinkai-homelab-3d-rack",
     "thinkai-four-seasons-atmosphere",
     "thinkai-glyph-matrix-canvas",
@@ -1027,7 +1046,7 @@ test("vault live specimen and design background skill sandboxes render cleanly",
     "thinkai-alpine-3d-peaks",
     "thinkai-overcharge-ignition",
     "thinkai-orbital-satellite-beam",
-    "thinkai-moonlit-3d-ocean",
+    "thinkai-halftone-ocean-canvas",
     "thinkai-homelab-3d-rack",
     "thinkai-four-seasons-atmosphere",
     "thinkai-glyph-matrix-canvas",
@@ -1045,6 +1064,13 @@ test("vault live specimen and design background skill sandboxes render cleanly",
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
   }
+
+  await page.goto("/moc-ban/preview/thinkai-moonlit-3d-ocean", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/moc-ban\/preview\/thinkai-halftone-ocean-canvas$/);
+  const dotPitchBtn = page.getByTestId("ocean-dot-pitch-btn");
+  await expect(dotPitchBtn).toContainText("5.5px");
+  await dotPitchBtn.click();
+  await expect(dotPitchBtn).toContainText("7.5px");
 
   expect(errors).toEqual([]);
 });

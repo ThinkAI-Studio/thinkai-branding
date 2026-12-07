@@ -1102,15 +1102,6 @@ html[data-theme="light"] [data-tai-assistant="true"] button[type="submit"] {
 }
 
 /* Claude-style Reasoning Shimmer & Thought Summary Disclosure */
-@keyframes tai-text-shimmer {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 @keyframes tai-text-pulse {
   0%, 100% {
     opacity: 0.72;

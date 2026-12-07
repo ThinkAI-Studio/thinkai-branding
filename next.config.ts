@@ -31,6 +31,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/moc-ban/preview/thinkai-moonlit-3d-ocean",
+        destination: "/moc-ban/preview/thinkai-halftone-ocean-canvas",
+        permanent: true,
+      },
+      {
         source: "/wrapped",
         destination: "/so-cong",
         permanent: true,

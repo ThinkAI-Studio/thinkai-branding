@@ -37,6 +37,7 @@ export const TAI_SPRING = {
   default: { type: "spring", damping: 32, stiffness: 280, mass: 1 },
   stiff: { type: "spring", damping: 30, stiffness: 400, mass: 0.8 },
   gentle: { type: "spring", damping: 38, stiffness: 200, mass: 1.2 },
+  pill: { type: "spring", stiffness: 460, damping: 34 },
 } as const;
 
 export const defaultTransition: Transition = {
