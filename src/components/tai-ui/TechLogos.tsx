@@ -172,39 +172,35 @@ export function TechLogo({ name, className = "w-6 h-6" }: { name: string; classN
     case "Design Systems":
     case "Design Systems & Tokens":
       return (
-        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
-          <rect x="3" y="3" width="7" height="7" rx="2" fill="currentColor" />
-          <circle cx="17.5" cy="6.5" r="3.5" fill="currentColor" />
-          <path d="M6.5 14L10 20H3L6.5 14Z" fill="currentColor" />
-          <rect x="14" y="14" width="7" height="7" rx="2" stroke="currentColor" strokeWidth="1.6" />
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
+          <rect x="3" y="3" width="8" height="8" rx="1.5" />
+          <circle cx="17" cy="7" r="4" />
+          <path d="M7 13L11.5 21H2.5L7 13Z" />
+          <path fillRule="evenodd" clipRule="evenodd" d="M13 13H21V21H13V13ZM15.5 15.5V18.5H18.5V15.5H15.5Z" />
         </svg>
       );
 
     case "Typography":
     case "Typography & Art Direction":
       return (
-        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
-          <path d="M12 3.5L6.5 18.5H9L10.3 15H13.7L15 18.5H17.5L12 3.5ZM11 13L12 9.5L13 13H11Z" fill="currentColor" />
-          <path d="M4 21H20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
+          <path fillRule="evenodd" clipRule="evenodd" d="M12 3L5.5 19H8.6L10 15.3H14L15.4 19H18.5L12 3ZM10.9 12.8L12 9.4L13.1 12.8H10.9Z" />
+          <rect x="4" y="20" width="16" height="2" rx="1" />
         </svg>
       );
 
     case "Motion Design":
       return (
-        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
-          <path d="M3 18C7 18 8 6 12 6s5 12 9 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-          <circle cx="3" cy="18" r="2.5" fill="currentColor" />
-          <circle cx="12" cy="6" r="2.5" fill="currentColor" />
-          <circle cx="21" cy="18" r="2.5" fill="currentColor" />
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
+          <path d="M3 19.2C1.6 19.2.6 18 .8 16.5 1.3 12 4.3 4.8 12 4.8s10.7 7.2 11.2 11.7c.2 1.5-.8 2.7-2.2 2.7a2.2 2.2 0 0 1-2.1-1.9C18.4 13.3 16.2 7.8 12 7.8s-6.4 5.5-6.9 9.5A2.2 2.2 0 0 1 3 19.2Z" />
+          <circle cx="12" cy="14" r="3" />
         </svg>
       );
 
     case "Prototyping":
       return (
-        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
-          <rect x="5" y="2" width="14" height="20" rx="3" stroke="currentColor" strokeWidth="1.5" fill="none" />
-          <path d="M11 5.5h2M12 18.5h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M12.5 9L10 12.5h3.5L11.5 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...ariaProps}>
+          <path fillRule="evenodd" clipRule="evenodd" d="M7.5 2A2.5 2.5 0 0 0 5 4.5v15A2.5 2.5 0 0 0 7.5 22h9a2.5 2.5 0 0 0 2.5-2.5v-15A2.5 2.5 0 0 0 16.5 2h-9ZM9 4.5h6v1.5H9V4.5Zm4 3.5-4 5.5h3.2L10.5 18l5-6h-3.1L13 8Z" />
         </svg>
       );
 

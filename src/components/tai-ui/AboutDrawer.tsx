@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight, Download } from "@/components/tai-ui/icons";
 import { PonytailFlipText } from "./PixelMotion";
 import { PonytailTextLine } from "./PonytailPlaceholder";
 import { AlpineMountainBanner } from "./AlpineMountainBanner";

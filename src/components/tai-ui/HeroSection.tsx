@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight, Pause, Play } from "@/components/tai-ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { LanguageTransition } from "@/components/tai-ui/LanguageTransition";
 import { PixelCaret, PonytailFlipText } from "@/components/tai-ui/PixelMotion";
@@ -17,7 +17,7 @@ interface HeroSectionProps {
 const STUDIO_DOCK_ITEMS = [
   {
     num: "01",
-    href: "/vault",
+    href: "/moc-ban",
     en: { title: "Vault", sub: "Templates & SKILL.md" },
     vi: { title: "Vault", sub: "Templates & SKILL.md" },
   },
@@ -178,7 +178,7 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
 
                 <WipeButton
                   as="a"
-                  href="/vault"
+                  href="/moc-ban"
                   wipeColor="#162230"
                   textColor="#ededed"
                   hoverTextColor="#e8f6ff"
@@ -261,14 +261,14 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
                         : "bg-[#10131a] border-white/[0.06] hover:border-[#38bdf8]/40 hover:bg-[#141821]"
                     }`}
                   >
-                    <div className="flex items-center justify-between font-mono text-[10px]">
-                      <span className={idx === 0 ? "text-[#7dd3fc]" : "text-neutral-500"}>{item.num}</span>
-                      <ArrowUpRight className="w-3 h-3 text-neutral-500 group-hover:text-[#7dd3fc] transition-colors" />
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span className={idx === 0 ? "text-[#7dd3fc]" : "text-neutral-400"}>{item.num}</span>
+                      <ArrowUpRight className="w-3 h-3 text-neutral-400 group-hover:text-[#7dd3fc] transition-colors" />
                     </div>
                     <div className="mt-1.5 text-sm font-semibold text-[#ededed]">
                       <PonytailFlipText text={label.title} />
                     </div>
-                    <div className="mt-0.5 font-mono text-[10px] text-neutral-400 truncate">{label.sub}</div>
+                    <div className="mt-0.5 font-mono text-[11px] text-neutral-400 truncate">{label.sub}</div>
                   </Link>
                 );
               })}

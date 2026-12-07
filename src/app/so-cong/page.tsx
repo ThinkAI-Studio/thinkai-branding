@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Check,
+  ChevronDown,
   Copy,
-  ExternalLink,
-  PlugZap,
+  Plug,
   ShieldCheck,
   Terminal,
-} from "lucide-react";
+} from "@/components/tai-ui/icons";
 import { PlatformPageShell } from "@/components/platform/PlatformSkeleton";
 import { WrappedStoryPreview } from "@/components/wrapped/WrappedStoryPreview";
 import {
@@ -25,6 +26,7 @@ export default function WrappedPage() {
 
   const [promptMode, setPromptMode] = useState<"once" | "mcp">("once");
   const [copied, setCopied] = useState(false);
+  const [instructionOpen, setInstructionOpen] = useState(false);
 
   const instructionText =
     promptMode === "once"
@@ -43,7 +45,7 @@ export default function WrappedPage() {
 
   return (
     <PlatformPageShell
-      eyebrow="tai-wrapped · 2026"
+      eyebrow={isVi ? "Sổ Công · 2026" : "Work Ledger · 2026"}
       statusBadge={isVi ? "MIỄN PHÍ (MIT) · 100% LOCAL · 0 DATA UPLOAD" : "FREE (MIT) · 100% LOCAL · ZERO UPLOAD"}
       title={
         isVi
@@ -79,7 +81,7 @@ export default function WrappedPage() {
                 promptMode === "mcp" ? "bg-white text-black" : "text-neutral-400 hover:text-white"
               }`}
             >
-              <PlugZap className="w-3.5 h-3.5" />
+              <Plug className="w-3.5 h-3.5" />
               <span>{isVi ? "Cài MCP Server + /wrap" : "Install MCP + /wrap"}</span>
             </button>
           </div>
@@ -92,7 +94,7 @@ export default function WrappedPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.14] font-mono text-xs font-semibold text-neutral-200 hover:text-white transition-colors"
             >
               <span>GitHub · ThinkAI-Studio/tai-wrapped</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
 
             <button
@@ -111,12 +113,36 @@ export default function WrappedPage() {
           </div>
         </div>
 
-        <pre
-          data-testid="wrapped-instruction-text"
-          className="rounded-xl bg-[#050609] border border-white/[0.08] p-4 sm:p-5 font-mono text-xs leading-relaxed text-neutral-200 whitespace-pre-wrap overflow-x-auto"
+        <button
+          type="button"
+          data-testid="wrapped-instruction-toggle"
+          aria-expanded={instructionOpen}
+          aria-controls="wrapped-instruction-body"
+          onClick={() => setInstructionOpen((open) => !open)}
+          className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#050609] border border-white/[0.08] font-mono text-xs font-semibold text-neutral-300 hover:text-white cursor-pointer transition-colors"
         >
-          {instructionText}
-        </pre>
+          <span className="inline-flex items-center gap-2 min-w-0">
+            <Terminal className="w-3.5 h-3.5 text-[#7dd3fc] shrink-0" />
+            <span className="truncate">
+              {isVi ? "Xem Agent Instruction đầy đủ" : "View full Agent Instruction"}
+            </span>
+            <span className="hidden sm:inline text-neutral-400 shrink-0">
+              · {instructionText.split("\n").length} {isVi ? "dòng" : "lines"}
+            </span>
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 shrink-0 transition-transform ${instructionOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        <div id="wrapped-instruction-body" hidden={!instructionOpen}>
+          <pre
+            data-testid="wrapped-instruction-text"
+            className="rounded-xl bg-[#050609] border border-white/[0.08] p-4 sm:p-5 font-mono text-xs leading-relaxed text-neutral-200 whitespace-pre-wrap overflow-x-auto"
+          >
+            {instructionText}
+          </pre>
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-neutral-400">
           <div className="inline-flex items-center gap-2 text-emerald-300">
@@ -134,13 +160,30 @@ export default function WrappedPage() {
       {/* 2. Interactive 6-Slide Story Preview */}
       <WrappedStoryPreview />
 
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#090b10] p-5">
+        <div>
+          <h2 className="font-semibold">{isVi ? "Chạy trực tiếp trong trình duyệt" : "Run directly in your browser"}</h2>
+          <p className="mt-1 text-sm text-neutral-400">
+            {isVi ? "Chọn log cục bộ — không cần cài MCP và không tải dữ liệu lên." : "Select local logs — no MCP install and no data upload."}
+          </p>
+        </div>
+        <Link
+          href="/so-cong/studio"
+          className="rounded-lg border border-sky-300/35 bg-sky-300/10 px-4 py-2.5 font-mono text-xs font-bold text-sky-100 hover:bg-sky-300/20"
+        >
+          {isVi ? "Mở Studio cục bộ" : "Open Local Studio"}
+        </Link>
+      </div>
+
       {/* 3. Supported 8 Coding Agent CLIs */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
             {isVi ? "8 Agent CLIs được hỗ trợ tự động" : "8 Supported Agent CLIs Out of the Box"}
           </h2>
-          <span className="font-mono text-xs text-[#7dd3fc]">SINGLE MCP &amp; CLI · ZERO NATIVE BUILD</span>
+          <span className="font-mono text-xs text-[#7dd3fc]">
+            {isVi ? "MỘT MCP & CLI · KHÔNG BUILD NATIVE" : "SINGLE MCP & CLI · ZERO NATIVE BUILD"}
+          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -152,11 +195,11 @@ export default function WrappedPage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-mono text-xs font-bold text-white">{agent.name}</h3>
-                <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] font-mono text-[10px] text-[#7dd3fc]">
+                <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] font-mono text-[11px] text-[#7dd3fc]">
                   {agent.format}
                 </span>
               </div>
-              <p className="font-mono text-[10px] text-neutral-400 truncate" title={agent.sourcePath}>
+              <p className="font-mono text-[11px] text-neutral-400 truncate" title={agent.sourcePath}>
                 {agent.sourcePath}
               </p>
               <p className="font-mono text-[11px] text-neutral-300">{agent.metrics}</p>
@@ -170,8 +213,8 @@ export default function WrappedPage() {
               ? "Đang tìm thêm prompt UI & shader chuẩn ThinkAI?"
               : "Looking for ThinkAI UI & shader prompts?"}
           </span>
-          <Link href="/vault" className="text-[#7dd3fc] hover:text-white underline underline-offset-4">
-            {isVi ? "Khám phá ThinkAI Vault (MIT) ->" : "Open ThinkAI Vault (MIT) ->"}
+          <Link href="/moc-ban" className="text-[#7dd3fc] hover:text-white underline underline-offset-4">
+            {isVi ? "Khám phá ThinkAI Mộc Bản (MIT) ->" : "Open ThinkAI Woodblock (MIT) ->"}
           </Link>
         </div>
       </section>

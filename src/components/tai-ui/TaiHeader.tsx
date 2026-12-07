@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/tai-ui/icons";
 import { LanguageTransition } from "./LanguageTransition";
 import { PonytailFlipText } from "./PixelMotion";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
@@ -246,11 +246,11 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             </span>
           </button>
           {[
-            { href: "/vault", label: "Vault" },
-            { href: "/wrapped", label: "Wrapped" },
-            { href: "/courses", label: "Courses" },
-            { href: "/customers", label: "Customers" },
-            { href: "/community", label: "Community" },
+            { href: "/moc-ban", label: t.nav.woodblock },
+            { href: "/so-cong", label: t.nav.ledger },
+            { href: "/courses", label: t.nav.courses },
+            { href: "/customers", label: t.nav.customers },
+            { href: "/community", label: t.nav.community },
           ].map((item) => (
             <Link
               key={item.href}
@@ -437,9 +437,11 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                   },
                 },
                 { label: t.nav.work, action: () => handleNavClick("products") },
-                { label: "Vault", action: () => router.push("/vault") },
-                { label: "Wrapped", action: () => router.push("/wrapped") },
-                { label: "Courses", action: () => router.push("/courses") },
+                { label: t.nav.woodblock, action: () => router.push("/moc-ban") },
+                { label: t.nav.ledger, action: () => router.push("/so-cong") },
+                { label: t.nav.courses, action: () => router.push("/courses") },
+                { label: t.nav.customers, action: () => router.push("/customers") },
+                { label: t.nav.community, action: () => router.push("/community") },
                 {
                   label: t.nav.contact,
                   action: () => {
@@ -467,7 +469,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             {/* Mobile Language Switcher Row */}
             <div className="flex items-center justify-between py-3.5 border-y border-white/[0.10] my-3 text-xs font-mono">
               <div className="flex items-center gap-2 text-neutral-400 font-bold  tracking-wider text-[11px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 tai-led-glow" />
                 <LanguageTransition langKey={language}>
                   <span>{language === "vi" ? "NGÔN NGỮ" : "LANGUAGE"}</span>
                 </LanguageTransition>

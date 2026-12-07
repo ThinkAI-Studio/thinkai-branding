@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   reactCompiler: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   turbopack: {
     root: process.cwd(),
   },
@@ -12,6 +15,30 @@ const nextConfig: NextConfig = {
       {
         source: "/opengraph-image.png",
         destination: "/og-image.png",
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/vault",
+        destination: "/moc-ban",
+        permanent: true,
+      },
+      {
+        source: "/vault/preview/:path*",
+        destination: "/moc-ban/preview/:path*",
+        permanent: true,
+      },
+      {
+        source: "/wrapped",
+        destination: "/so-cong",
+        permanent: true,
+      },
+      {
+        source: "/wrapped/:path*",
+        destination: "/so-cong/:path*",
+        permanent: true,
       },
     ];
   },

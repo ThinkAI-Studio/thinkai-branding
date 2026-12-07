@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Activity, Bot, Cpu, RefreshCw, Send, ShieldAlert, Zap } from "lucide-react";
+import { Activity, Cpu, Gauge, RefreshCw, Send, ShieldAlert } from "@/components/tai-ui/icons";
 import type { StudioAssistantConfig } from "@/lib/studio-store";
 import type {
   TaiChatResponse,
@@ -106,7 +106,7 @@ export function AdminAssistantTab({
         <div className="rounded-2xl border border-white/[0.1] bg-[#0a0d14] p-4">
           <div className="flex items-center justify-between text-neutral-400 font-mono text-[11px]">
             <span>LATENCY (AVG / P95)</span>
-            <Zap className="w-3.5 h-3.5 text-emerald-400" />
+            <Gauge className="w-3.5 h-3.5 text-emerald-400" />
           </div>
           <p className="mt-2 font-mono text-2xl font-bold text-white">
             {telemetry.avgLatencyMs}ms{" "}
@@ -158,7 +158,7 @@ export function AdminAssistantTab({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-white flex items-center gap-2">
-                <Bot className="w-4 h-4 text-sky-400" />
+                <Cpu className="w-4 h-4 text-sky-400" />
                 <span>{isVi ? "Cấu hình TAI Harness" : "TAI Harness Control Plane"}</span>
               </h2>
               <p className="font-mono text-xs text-neutral-400 mt-0.5">

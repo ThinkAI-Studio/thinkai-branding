@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight, Clock } from "@/components/tai-ui/icons";
 import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -11,12 +11,14 @@ import {
 } from "@/lib/time-utils";
 import type { CalendarCategory, CalendarEvent, PublicCalendarPayload } from "@/lib/calendar-store";
 
-function formatLocalIsoDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
+function formatUtcIsoDate(d: Date): string {
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
+
+const DEFAULT_VIEW_MONTH = { year: 2026, month: 0 };
 
 const CATEGORY_META: Record<
   CalendarCategory,
@@ -77,12 +79,9 @@ export function ScheduleCalendarSection() {
   const isVi = language === "vi";
 
   const [payload, setPayload] = useState<PublicCalendarPayload | null>(null);
-  const [selectedDate, setSelectedDate] = useState<string>(() => getTodayHcmcIso());
-  const [viewMonth, setViewMonth] = useState<{ year: number; month: number }>(() => {
-    const today = getTodayHcmcIso();
-    const [y, m] = today.split("-").map(Number);
-    return { year: y, month: m - 1 };
-  });
+  const [todayIso, setTodayIso] = useState<string>("");
+  const [selectedDate, setSelectedDate] = useState<string>("");
+  const [viewMonth, setViewMonth] = useState<{ year: number; month: number }>(DEFAULT_VIEW_MONTH);
 
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [requesterName, setRequesterName] = useState("");
@@ -106,6 +105,14 @@ export function ScheduleCalendarSection() {
 
   useEffect(() => {
     let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const today = getTodayHcmcIso();
+      const [y, m] = today.split("-").map(Number);
+      setTodayIso(today);
+      setSelectedDate((cur) => cur || today);
+      setViewMonth({ year: y, month: m - 1 });
+    });
     const pull = () => {
       fetch("/api/calendar?scope=public", { cache: "no-store" })
         .then((res) => (res.ok ? (res.json() as Promise<PublicCalendarPayload>) : null))
@@ -169,9 +176,9 @@ export function ScheduleCalendarSection() {
 
   // DesignCode 5-week Monday-first continuous grid (35 cells, always showing leading/trailing dates)
   const gridCells = useMemo(() => {
-    const firstOfMonth = new Date(viewMonth.year, viewMonth.month, 1);
-    const offset = (firstOfMonth.getDay() + 6) % 7;
-    const gridStart = new Date(viewMonth.year, viewMonth.month, 1 - offset);
+    const firstOfMonth = new Date(Date.UTC(viewMonth.year, viewMonth.month, 1));
+    const offset = (firstOfMonth.getUTCDay() + 6) % 7;
+    const gridStartMs = Date.UTC(viewMonth.year, viewMonth.month, 1 - offset);
     const cells: Array<{
       iso: string;
       day: number;
@@ -181,17 +188,18 @@ export function ScheduleCalendarSection() {
     }> = [];
 
     for (let i = 0; i < 35; i++) {
-      const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      const d = new Date(gridStartMs + i * 86_400_000);
       const monthUpper = new Intl.DateTimeFormat(isVi ? "vi-VN" : "en-US", {
         month: "long",
+        timeZone: "UTC",
       })
         .format(d)
         .toUpperCase();
       cells.push({
-        iso: formatLocalIsoDate(d),
-        day: d.getDate(),
+        iso: formatUtcIsoDate(d),
+        day: d.getUTCDate(),
         dateObj: d,
-        inCurrentMonth: d.getMonth() === viewMonth.month && d.getFullYear() === viewMonth.year,
+        inCurrentMonth: d.getUTCMonth() === viewMonth.month && d.getUTCFullYear() === viewMonth.year,
         monthUpper,
       });
     }
@@ -202,14 +210,14 @@ export function ScheduleCalendarSection() {
     return null;
   }
 
-  const todayIso = getTodayHcmcIso();
-  const rangeStart = gridCells[0]?.dateObj ?? new Date(viewMonth.year, viewMonth.month, 1);
-  const rangeEnd = gridCells[gridCells.length - 1]?.dateObj ?? new Date(viewMonth.year, viewMonth.month + 1, 0);
+  const rangeStart = gridCells[0]?.dateObj ?? new Date(Date.UTC(viewMonth.year, viewMonth.month, 1));
+  const rangeEnd = gridCells[gridCells.length - 1]?.dateObj ?? new Date(Date.UTC(viewMonth.year, viewMonth.month + 1, 0));
   const fmtSpan = (d: Date) =>
     new Intl.DateTimeFormat(isVi ? "vi-VN" : "en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
+      timeZone: "UTC",
     }).format(d);
   const rangeHeading = `${fmtSpan(rangeStart)} – ${fmtSpan(rangeEnd)}`;
 
@@ -219,7 +227,7 @@ export function ScheduleCalendarSection() {
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSlot || !payload) return;
+    if (!selectedSlot || !selectedDate || !payload) return;
     setIsSubmitting(true);
     setSubmitError(null);
     setBookingSuccessId(null);
@@ -332,9 +340,11 @@ export function ScheduleCalendarSection() {
                 <button
                   type="button"
                   onClick={() => {
-                    const [y, m] = todayIso.split("-").map(Number);
+                    const today = getTodayHcmcIso();
+                    const [y, m] = today.split("-").map(Number);
+                    setTodayIso(today);
                     setViewMonth({ year: y, month: m - 1 });
-                    setSelectedDate(todayIso);
+                    setSelectedDate(today);
                     setSelectedSlot(null);
                   }}
                   className="px-3 py-1.5 border-x border-white/[0.1] text-neutral-300 hover:text-white hover:bg-white/[0.08] uppercase tracking-wider cursor-pointer transition-colors"
@@ -362,15 +372,15 @@ export function ScheduleCalendarSection() {
               <span className="tai-cal-toolbar-pill px-3 py-1.5 rounded-lg bg-[#0a0d13] border border-white/[0.1] text-neutral-300">
                 Ho Chi Minh time · ICT (UTC+7)
               </span>
-              <span className="tai-cal-toolbar-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0a0d13] border border-white/[0.1] text-neutral-300 uppercase tracking-wider text-[10px]">
+              <span className="tai-cal-toolbar-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0a0d13] border border-white/[0.1] text-neutral-300 uppercase tracking-wider text-[11px]">
                 <span className="w-2 h-2 rounded-full bg-[#4ade80]" />
                 Veron Group
               </span>
-              <span className="tai-cal-toolbar-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0a0d13] border border-white/[0.1] text-neutral-300 uppercase tracking-wider text-[10px]">
+              <span className="tai-cal-toolbar-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0a0d13] border border-white/[0.1] text-neutral-300 uppercase tracking-wider text-[11px]">
                 <span className="w-2 h-2 rounded-full bg-[#38bdf8]" />
                 Engineering
               </span>
-              <span className="tai-cal-toolbar-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0a0d13] border border-white/[0.1] text-neutral-300 uppercase tracking-wider text-[10px]">
+              <span className="tai-cal-toolbar-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0a0d13] border border-white/[0.1] text-neutral-300 uppercase tracking-wider text-[11px]">
                 <span className="w-2 h-2 rounded-full bg-[#f97316]" />
                 Booked
               </span>
@@ -419,12 +429,12 @@ export function ScheduleCalendarSection() {
                               ? "text-white font-semibold"
                               : cell.inCurrentMonth
                                 ? "text-neutral-300"
-                                : "text-neutral-500"
+                                : "text-neutral-400"
                           }
                         >
                           {showMonthPrefix ? (
                             <span>
-                              <span className="text-[10px] tracking-wider text-neutral-500 mr-1">
+                              <span className="text-[11px] tracking-wider text-neutral-400 mr-1">
                                 {cell.monthUpper}
                               </span>
                               <span>{cell.day}</span>
@@ -435,7 +445,7 @@ export function ScheduleCalendarSection() {
                         </span>
 
                         {dayEvents.length > 0 ? (
-                          <span className="text-[10px] font-mono text-neutral-400">
+                          <span className="text-[11px] font-mono text-neutral-400">
                             {dayEvents.length}
                           </span>
                         ) : isToday ? (
@@ -454,12 +464,12 @@ export function ScheduleCalendarSection() {
                               <div className="text-[11px] sm:text-xs font-semibold text-white leading-snug line-clamp-2">
                                 {evt.title}
                               </div>
-                              <div className="font-mono text-[10px] text-neutral-400 tai-tabular">
+                              <div className="font-mono text-[11px] text-neutral-400 tai-tabular">
                                 {evt.startTime} – {evt.endTime} ICT
                               </div>
                               <div className="flex items-center gap-1.5 pt-0.5">
                                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dotClass}`} />
-                                <span className="text-[10px] text-neutral-400 truncate">
+                                <span className="text-[11px] text-neutral-400 truncate">
                                   {isVi ? meta.hostVi : meta.hostEn}
                                 </span>
                               </div>
@@ -467,7 +477,7 @@ export function ScheduleCalendarSection() {
                           );
                         })}
                         {dayEvents.length > 2 && (
-                          <div className="font-mono text-[10px] text-[#7dd3fc] px-1">
+                          <div className="font-mono text-[11px] text-[#7dd3fc] px-1">
                             +{dayEvents.length - 2} {isVi ? "hoạt động" : "more"}
                           </div>
                         )}
@@ -485,7 +495,7 @@ export function ScheduleCalendarSection() {
             <div className="lg:col-span-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7dd3fc]">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#7dd3fc]">
                     {isVi ? "CHI TIẾT NGÀY ĐÃ CHỌN" : "SELECTED DATE AGENDA"}
                   </div>
                   <div className="font-mono text-base font-bold text-white tai-tabular mt-0.5">
@@ -517,7 +527,7 @@ export function ScheduleCalendarSection() {
                             <Clock className="w-3 h-3" />
                             {evt.startTime} – {evt.endTime}
                           </span>
-                          <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${meta.badgeClass}`}>
+                          <span className={`px-2 py-0.5 rounded border text-[11px] font-bold ${meta.badgeClass}`}>
                             {isVi ? meta.labelVi : meta.labelEn}
                           </span>
                         </div>
@@ -538,7 +548,7 @@ export function ScheduleCalendarSection() {
                 <span className="uppercase tracking-wider text-neutral-300 font-bold">
                   {isVi ? "Đặt lịch hẹn nhanh" : "Request a Time Slot"}
                 </span>
-                <span className="text-neutral-500">
+                <span className="text-neutral-400">
                   {payload?.settings.slotDurationMin ?? 60}m · GMT+7
                 </span>
               </div>

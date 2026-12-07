@@ -9,16 +9,16 @@ import {
   ShieldCheck,
   CheckCircle2,
   Lock,
-  Code,
+  Code2,
   Cpu,
   GitBranch,
   Layers,
   Copy,
   Check,
-  FileCode,
+  FileText,
   Terminal,
   Activity,
-} from "lucide-react";
+} from "@/components/tai-ui/icons";
 import { projects, type Project } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -26,7 +26,7 @@ const ICON_MAP = {
   shield: ShieldCheck,
   lock: Lock,
   check: CheckCircle2,
-  code: Code,
+  code: Code2,
   cpu: Cpu,
   git: GitBranch,
 };
@@ -163,7 +163,7 @@ export function ProductCaseStudy({ project }: ProductCaseStudyProps) {
               {project.mark}
             </span>
             <span className="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 tai-led-glow" />
               {project.metric.value}
             </span>
             <span className="px-2.5 py-1 rounded-xl bg-white/[0.04] text-neutral-400 border border-white/[0.10]">
@@ -487,7 +487,7 @@ export function ProductCaseStudy({ project }: ProductCaseStudyProps) {
                 <div className="p-5 rounded-xl bg-[#030305] border border-white/[0.10] space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-3 font-mono text-xs">
                     <div className="flex items-center gap-2 text-neutral-300 min-w-0">
-                      <FileCode className="w-4 h-4 text-neutral-400 shrink-0" />
+                      <FileText className="w-4 h-4 text-neutral-400 shrink-0" />
                       <span className="font-bold text-white truncate">{arch.specSnippet.filename}</span>
                       <span className="text-[#A3A3A3] text-[10px] ">
                         ({arch.specSnippet.language})

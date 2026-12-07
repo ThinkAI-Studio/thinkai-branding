@@ -3,7 +3,7 @@
 import React, { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, RotateCcw } from "@/components/tai-ui/icons";
 import { useLanguage } from "@/context/LanguageContext";
 
 const emptySubscribe = () => () => {};

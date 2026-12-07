@@ -75,7 +75,7 @@ export function ScrollIndicator() {
       }`}
     >
       {/* Top Telemetry Row: Percentage + Active Section */}
-      <div className="flex items-center justify-between gap-3 font-mono text-[10px] leading-none tracking-[0.14em]">
+      <div className="flex items-center justify-between gap-3 font-mono text-[11px] leading-none tracking-[0.14em]">
         <span className="text-[#ededed] font-bold tai-tabular">
           {String(scrollPct).padStart(2, "0")}%
         </span>

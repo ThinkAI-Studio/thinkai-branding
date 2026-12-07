@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "motion/react";
-import { Waves, Flame } from "lucide-react";
+import { Gauge, Waves } from "@/components/tai-ui/icons";
 import {
   ALPINE_RIBBON_FRAGMENT_SHADER,
   ALPINE_RIBBON_VERTEX_SHADER,
@@ -195,7 +195,7 @@ export function ThinkAiAlpinePeaksPreview({
                 : "bg-[#07090f]/90 border-white/[0.14] text-neutral-300 hover:text-white"
             }`}
           >
-            <Flame className="w-3.5 h-3.5 text-[#f97316]" />
+            <Gauge className="w-3.5 h-3.5 text-[#f97316]" />
             <span>Caldera Heat: {calderaOn ? "65%" : "0%"}</span>
           </button>
         </div>

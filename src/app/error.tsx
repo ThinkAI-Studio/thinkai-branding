@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import Image from "next/image";
-import { RotateCw, Home } from "lucide-react";
+import { RotateCcw, Home } from "@/components/tai-ui/icons";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -55,7 +55,7 @@ export default function ErrorPage({
             onClick={() => reset()}
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black font-mono text-xs font-bold hover:bg-neutral-200 transition-colors cursor-pointer"
           >
-            <RotateCw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5" />
             <span>{language === "vi" ? "Thử lại" : "Try Again"}</span>
           </button>
           <Link

@@ -470,8 +470,8 @@ export function SkillsGrid() {
                     <span>{tab.label}</span>
                     <span
                       className={cn(
-                        "text-[10px]",
-                        isActive ? "text-neutral-700" : "text-neutral-500"
+                        "text-[11px]",
+                        isActive ? "text-neutral-700" : "text-neutral-400"
                       )}
                     >
                       {tab.count}

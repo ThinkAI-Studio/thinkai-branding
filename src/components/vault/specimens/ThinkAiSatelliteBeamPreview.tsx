@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "motion/react";
-import { Crosshair, Zap } from "lucide-react";
+import { Crosshair } from "@/components/tai-ui/icons";
 import { buildRealisticOrbitalSatellite } from "@/components/tai-ui/orbital-satellite-model";
 import { DemoWebsiteShell } from "./DemoWebsiteShell";
 
@@ -289,7 +289,7 @@ export function ThinkAiSatelliteBeamPreview({
                 : "bg-[#07090f]/90 border-white/[0.16] text-neutral-300 hover:text-white"
             }`}
           >
-            <Zap className="w-3.5 h-3.5 text-[#f97316]" />
+            <Crosshair className="w-3.5 h-3.5 text-[#f97316]" />
             <span>Overcharge: {overchargeOn ? "ON" : "OFF"}</span>
           </button>
         </div>

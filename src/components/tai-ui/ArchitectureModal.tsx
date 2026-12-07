@@ -6,18 +6,18 @@ import {
   X,
   ShieldCheck,
   ArrowRight,
+  ArrowUpRight,
   Layers,
   Lock,
   Cpu,
   Activity,
   GitBranch,
   CheckCircle2,
-  ExternalLink,
-  Code,
+  Code2,
   Copy,
   Check,
-  FileCode,
-} from "lucide-react";
+  FileText,
+} from "@/components/tai-ui/icons";
 import { projects, type Project } from "@/data/portfolio";
 import { TaiLogoMark } from "./HalftoneBanner";
 import { TAI_EASE } from "@/lib/motion";
@@ -99,7 +99,7 @@ export function ArchitectureModal({ projectId, onClose, lang }: ArchitectureModa
                     </h3>
                     {arch?.specId && (
                       <span className="hidden xs:inline-flex text-[10px] font-mono px-2 py-0.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 items-center gap-1.5 font-semibold shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 tai-led-glow" />
                         <span>{arch.specId}</span>
                       </span>
                     )}
@@ -383,7 +383,7 @@ export function ArchitectureModal({ projectId, onClose, lang }: ArchitectureModa
                     <div className="p-3.5 sm:p-4 bg-[#141414] border border-white/[0.10] rounded-xl space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-2 font-mono text-xs">
                         <div className="flex items-center gap-2 text-neutral-300 min-w-0">
-                          <FileCode className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                          <FileText className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                           <span className="font-bold text-white truncate max-w-[200px] sm:max-w-none">{arch.specSnippet.filename}</span>
                           <span className="text-[#A3A3A3] text-[10px]  shrink-0">
                             ({arch.specSnippet.language})
@@ -439,7 +439,7 @@ export function ArchitectureModal({ projectId, onClose, lang }: ArchitectureModa
                           : card.icon === "check"
                           ? CheckCircle2
                           : card.icon === "code"
-                          ? Code
+                          ? Code2
                           : card.icon === "cpu"
                           ? Cpu
                           : GitBranch;
@@ -526,7 +526,7 @@ export function ArchitectureModal({ projectId, onClose, lang }: ArchitectureModa
                           className="w-full sm:w-auto justify-center px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] text-xs font-mono text-white flex items-center gap-1.5 transition-colors whitespace-nowrap border border-white/[0.1] shrink-0"
                         >
                           <span>{lang === "vi" ? "Kiểm tra commit" : "Inspect Diff"}</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
                       </div>
                     ))}

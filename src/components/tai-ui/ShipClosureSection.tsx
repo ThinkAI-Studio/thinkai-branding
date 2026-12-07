@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/tai-ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { LanguageTransition } from "@/components/tai-ui/LanguageTransition";
 import { PonytailFlipText } from "@/components/tai-ui/PixelMotion";
@@ -201,7 +201,7 @@ function ThinkAiMonolith3D({ prefersReduced }: { prefersReduced: boolean | null 
         })}
       </svg>
 
-      <span className="absolute bottom-3 left-4 font-mono text-[10px] tracking-[0.14em] text-neutral-500">
+      <span className="absolute bottom-3 left-4 font-mono text-[11px] tracking-[0.14em] text-neutral-400">
         THINKAI MONOLITH · DRAG TO ORBIT
       </span>
     </div>
@@ -274,7 +274,7 @@ export function ShipClosureSection({ onOpenContact }: ShipClosureSectionProps) {
                 </WipeButton>
 
                 {[
-                  { href: "/vault", label: "Vault (MIT)" },
+                  { href: "/moc-ban", label: "Vault (MIT)" },
                   { href: "/courses", label: "Courses" },
                   { href: "/community", label: "Community" },
                 ].map((sw) => (

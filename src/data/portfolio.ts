@@ -105,6 +105,11 @@ export type PortfolioCopy = {
     menu: string;
     close: string;
     switchLangAria: string;
+    woodblock: string;
+    ledger: string;
+    courses: string;
+    customers: string;
+    community: string;
   };
   hero: {
     eyebrow: string;
@@ -267,6 +272,11 @@ export const copy: Localized<PortfolioCopy> = {
       menu: "Menu",
       close: "Close",
       switchLangAria: "Switch language to Vietnamese",
+      woodblock: "Woodblock",
+      ledger: "Work Ledger",
+      courses: "Courses",
+      customers: "Customers",
+      community: "Community",
     },
     hero: {
       eyebrow: "AN ENGINEERING STUDIO",
@@ -494,6 +504,11 @@ Provide a comprehensive technical assessment of his architectural expertise, Dev
       menu: "Menu",
       close: "Đóng",
       switchLangAria: "Chuyển sang Tiếng Anh",
+      woodblock: "Mộc Bản",
+      ledger: "Sổ Công",
+      courses: "Khóa học",
+      customers: "Khách hàng",
+      community: "Cộng đồng",
     },
     hero: {
       eyebrow: "MỘT STUDIO KỸ THUẬT",

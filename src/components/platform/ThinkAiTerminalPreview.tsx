@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Terminal, CornerDownLeft } from "lucide-react";
+import { Terminal, CornerDownLeft } from "@/components/tai-ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import { PixelBitmapWord, PixelCaret, PixelDecodeText } from "@/components/tai-ui/PixelMotion";
@@ -30,7 +30,7 @@ function evaluateLocalCommand(rawCmd: string, isVi: boolean): string[] {
   }
   if (cmd === "tai vault --list") {
     return [
-      "MODULE /vault -> Design Templates & SKILL.md Playbooks",
+      "MODULE /moc-ban -> Design Templates & SKILL.md Playbooks",
       isVi
         ? "Trang thai: Giao dien da san sang, tinh nang tai xuong sap trien khai."
         : "Status: Showcase ready, direct downloads coming soon.",
@@ -40,7 +40,7 @@ function evaluateLocalCommand(rawCmd: string, isVi: boolean): string[] {
     return [
       "SKILL SPEC -> Portable SKILL.md + verification gates",
       "Targets: Codex / Claude / Antigravity / CI agents",
-      "Bundle distribution: /vault (Coming Soon)",
+      "Bundle distribution: /moc-ban (Coming Soon)",
     ];
   }
   if (cmd === "tai security headers") {

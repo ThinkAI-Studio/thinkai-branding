@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "motion/react";
-import { Cpu, HardDrive, Network, Power } from "lucide-react";
+import { Cpu, HardDrive, Network, Power } from "@/components/tai-ui/icons";
 import { DemoWebsiteShell } from "./DemoWebsiteShell";
 
 type HardwareModuleKey = "nuc" | "switch" | "nas" | "ups";

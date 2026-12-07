@@ -160,7 +160,7 @@ export function TaiAssistantWidget() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const isHiddenRoute = Boolean(
-    pathname?.startsWith("/admin") || pathname?.startsWith("/vault/preview")
+    pathname?.startsWith("/admin") || pathname?.startsWith("/moc-ban/preview")
   );
 
   // Load assistant status & restore session messages

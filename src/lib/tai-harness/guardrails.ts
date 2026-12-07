@@ -95,7 +95,7 @@ export function extractSuggestedActions(
   if (/(vault|plugin|harness|skill|template|gói)/i.test(combined)) {
     chips.push({
       label: lang === "vi" ? "Xem Vault & Plugin" : "Explore Vault",
-      href: "/vault",
+      href: "/moc-ban",
     });
   }
   if (/(course|k3s|học|khóa)/i.test(combined)) {
@@ -107,7 +107,7 @@ export function extractSuggestedActions(
   if (/(price|pricing|cost|pro|giá|chi phí|gói pro|free|miễn phí|open.?source|mit)/i.test(combined)) {
     chips.push({
       label: lang === "vi" ? "Kho Vault Miễn Phí (MIT)" : "Free Open-Source Vault (MIT)",
-      href: "/vault",
+      href: "/moc-ban",
     });
   }
 

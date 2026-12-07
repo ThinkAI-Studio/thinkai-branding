@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Plus, Trash2 } from "@/components/tai-ui/icons";
 import type { StudioAnnouncement, StudioFaqItem, StudioProfileConfig } from "@/lib/studio-store";
 
 interface AdminContentTabProps {
