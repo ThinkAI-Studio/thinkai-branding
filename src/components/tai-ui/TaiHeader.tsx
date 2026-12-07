@@ -306,8 +306,13 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
               aria-label={t.nav.switchLangAria}
               onClick={toggleLanguage}
               title={t.nav.switchLangAria}
-              className="group relative h-full hidden sm:inline-flex items-center cursor-pointer active:scale-[0.98]"
+              className="group relative h-full hidden sm:inline-flex items-center cursor-pointer"
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0 left-0 w-8 rounded-[7px] bg-[#ededed] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                style={{ transform: language === "vi" ? "translateX(100%)" : "translateX(0%)" }}
+              />
               <button
                 type="button"
                 onClick={(e) => {
@@ -319,17 +324,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 data-tai-lang-active={language === "en" ? "true" : undefined}
                 aria-pressed={language === "en"}
                 aria-label="EN - Switch to English"
-                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors duration-200 cursor-pointer ${
                   language === "en" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {language === "en" && (
-                  <motion.span
-                    layoutId="active-header-lang-slider"
-                    className="absolute inset-0 bg-[#ededed] rounded-[7px]"
-                    transition={sliderTransition}
-                  />
-                )}
                 <span className="relative z-10">EN</span>
               </button>
 
@@ -344,17 +342,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 data-tai-lang-active={language === "vi" ? "true" : undefined}
                 aria-pressed={language === "vi"}
                 aria-label="VI - Chuyển sang Tiếng Việt"
-                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors duration-200 cursor-pointer ${
                   language === "vi" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {language === "vi" && (
-                  <motion.span
-                    layoutId="active-header-lang-slider"
-                    className="absolute inset-0 bg-[#ededed] rounded-[7px]"
-                    transition={sliderTransition}
-                  />
-                )}
                 <span className="relative z-10">VI</span>
               </button>
             </div>
@@ -393,7 +384,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           <button
             type="button"
             onClick={() => setIsAuthPendingOpen(true)}
-            className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 rounded-[10px] bg-[#0d1016]/95 hover:bg-[#151a24] border border-white/[0.12] hover:border-white/[0.24] text-[13px] font-medium text-neutral-200 hover:text-white transition-[border-color,background-color,color] cursor-pointer active:scale-[0.98]"
+            className="hidden sm:inline-flex items-center justify-center h-9 min-w-[100px] px-3.5 whitespace-nowrap rounded-[10px] bg-[#0d1016]/95 hover:bg-[#151a24] border border-white/[0.12] hover:border-white/[0.24] text-[13px] font-medium text-neutral-200 hover:text-white transition-[border-color,background-color,color] cursor-pointer active:scale-[0.98]"
           >
             <PonytailFlipText text={language === "vi" ? "Đăng nhập" : "Sign in"} />
           </button>
@@ -401,7 +392,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           <button
             type="button"
             onClick={onOpenContact}
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[10px] bg-[#ededed] hover:bg-white border border-white text-[#030305] text-[13px] font-semibold tracking-tight transition-[transform,background-color] cursor-pointer active:scale-[0.98] shrink-0 select-none"
+            className="inline-flex items-center justify-center gap-1.5 h-9 sm:min-w-[152px] px-4 whitespace-nowrap rounded-[10px] bg-[#ededed] hover:bg-white border border-white text-[#030305] text-[13px] font-semibold tracking-tight transition-[transform,background-color] cursor-pointer active:scale-[0.98] shrink-0 select-none"
           >
             <PonytailFlipText text={t.hero.primary} />
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -508,6 +499,11 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 </LanguageTransition>
               </div>
               <div className="relative inline-flex items-center p-[3px] bg-[#141414] border border-white/15 rounded-xl shadow-inner">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] w-9 rounded-xl bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                  style={{ transform: language === "vi" ? "translateX(100%)" : "translateX(0%)" }}
+                />
                 <button
                   type="button"
                   onClick={() => {
@@ -516,17 +512,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                   }}
                   data-lang-mobile="en"
                   aria-label="EN - Switch to English"
-                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors cursor-pointer select-none ${
+                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors duration-200 cursor-pointer select-none ${
                     language === "en" ? "text-black font-extrabold" : "text-neutral-400 hover:text-white"
                   }`}
                 >
-                  {language === "en" && (
-                    <motion.span
-                      layoutId="active-mobile-lang-slider"
-                      className="absolute inset-0 bg-white shadow-sm rounded-xl"
-                      transition={sliderTransition}
-                    />
-                  )}
                   <span className="relative z-10">EN</span>
                 </button>
                 <button
@@ -537,17 +526,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                   }}
                   data-lang-mobile="vi"
                   aria-label="VI - Chuyển sang Tiếng Việt"
-                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors cursor-pointer select-none ${
+                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors duration-200 cursor-pointer select-none ${
                     language === "vi" ? "text-black font-extrabold" : "text-neutral-400 hover:text-white"
                   }`}
                 >
-                  {language === "vi" && (
-                    <motion.span
-                      layoutId="active-mobile-lang-slider"
-                      className="absolute inset-0 bg-white shadow-sm rounded-xl"
-                      transition={sliderTransition}
-                    />
-                  )}
                   <span className="relative z-10">VI</span>
                 </button>
               </div>

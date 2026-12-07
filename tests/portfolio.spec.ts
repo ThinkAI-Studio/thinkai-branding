@@ -75,6 +75,7 @@ test("language switcher toggles between English and Vietnamese mode", async ({ p
   // Initial state is English
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
+  let desktopToggleBeforeX: number | null = null;
   if (isMobile) {
     // On mobile, language switcher is hidden from the outer header and inside the navigation menu drawer
     await expect(page.locator('[data-testid="language-toggle-button"]')).not.toBeVisible();
@@ -87,6 +88,9 @@ test("language switcher toggles between English and Vietnamese mode", async ({ p
     // Switch to Vietnamese mode on desktop
     const toggleBtn = page.locator('[data-testid="language-toggle-button"]');
     await expect(toggleBtn).toBeVisible();
+    const beforeBox = await toggleBtn.boundingBox();
+    expect(beforeBox).not.toBeNull();
+    desktopToggleBeforeX = beforeBox ? beforeBox.x : null;
     await toggleBtn.click();
   }
 
@@ -95,6 +99,14 @@ test("language switcher toggles between English and Vietnamese mode", async ({ p
 
   // Verify Vietnamese text presence in DOM
   await expect(page.locator("text=Bắt đầu dự án").first()).toBeVisible();
+
+  if (!isMobile && desktopToggleBeforeX !== null) {
+    const afterBox = await page.locator('[data-testid="language-toggle-button"]').boundingBox();
+    expect(afterBox).not.toBeNull();
+    if (afterBox) {
+      expect(Math.abs(afterBox.x - desktopToggleBeforeX)).toBeLessThan(1);
+    }
+  }
 
   // Verify persistence in localStorage
   const savedLang = await page.evaluate(() => localStorage.getItem("portfolio-language"));

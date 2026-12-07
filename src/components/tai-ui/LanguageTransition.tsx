@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { TAI_EASE } from "@/lib/motion";
 
 interface LanguageTransitionProps {
   children: React.ReactNode;
@@ -35,17 +36,14 @@ export function LanguageTransition({
   const MotionComponent = motionMap[Component] || motion.div;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <MotionComponent
-        key={langKey}
-        initial={{ opacity: 0, y: 5, filter: "blur(3px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, y: -5, filter: "blur(3px)" }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className={className}
-      >
-        {children}
-      </MotionComponent>
-    </AnimatePresence>
+    <MotionComponent
+      key={langKey}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: TAI_EASE.luxury }}
+      className={className}
+    >
+      {children}
+    </MotionComponent>
   );
 }
