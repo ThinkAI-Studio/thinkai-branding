@@ -85,7 +85,7 @@ export type Project = {
 
 export const profile = {
   name: "Bình Minh",
-  role: "Systems Engineer @ Veron Group",
+  role: "AI Engineer @ VERON (Veron Group)",
   email: "binhminh.sysops@gmail.com",
   phone: "+84 372 064 929",
   location: "Thu Duc, Ho Chi Minh City, Vietnam",
@@ -405,8 +405,8 @@ export const copy: Localized<PortfolioCopy> = {
       headerLabel: "About the engineer & studio",
       close: "Close",
       founderName: "Nguyen Binh Minh",
-      founderRole: "Systems Engineer @ Veron Group · Founder of ThinkAI Studio",
-      founderStatus: "HCMC, Vietnam · Systems Engineer at Veron Group (since Nov 2026)",
+      founderRole: "AI Engineer @ VERON (Veron Group) · Founder of ThinkAI Studio",
+      founderStatus: "HCMC, Vietnam · AI Engineer at VERON (Veron Group, since Nov 2026)",
       downloadCv: "Download DevOps CV (PDF)",
       bioParagraphs: [
         "Hey, I'm Binh Minh. I engineer reliable infrastructure, GitOps CI/CD delivery pipelines, and high-performance web systems under ThinkAI Studio, focused on infrastructure as code, automated workflows, and Zero-Trust security primitives.",
@@ -414,7 +414,7 @@ export const copy: Localized<PortfolioCopy> = {
         "I believe the mix of disciplined systems thinking and deep observability is what makes software delivery predictable, resilient, and bulletproof.",
       ],
       experienceLabel: "Experience",
-      experienceRole: "Systems Engineer",
+      experienceRole: "AI Engineer",
       experienceOrg: "Veron Group — AI-First Systems, Deep-Tech & Digital Transformation (US / Vietnam)",
       experiencePeriod: "Nov 2026 — Present",
       experienceSummary:
@@ -456,7 +456,7 @@ export const copy: Localized<PortfolioCopy> = {
         mode: "Remote-first. Working worldwide.",
       },
       askAiTitle: "(ASK AI ABOUT BINH MINH · THINKAI STUDIO)",
-      askAiPrompt: `Please analyze and summarize the background, engineering skills, and portfolio of Binh Minh (Nguyen Binh Minh), Systems Engineer at Veron Group (since Nov 2026) and creator of ThinkAI Studio (contact: binhminh.sysops@gmail.com).
+      askAiPrompt: `Please analyze and summarize the background, engineering skills, and portfolio of Binh Minh (Nguyen Binh Minh), AI Engineer at VERON (Veron Group, since Nov 2026) and creator of ThinkAI Studio (contact: binhminh.sysops@gmail.com).
 
 Key information & resources:
 - Studio: https://thinkai.id.vn
@@ -637,8 +637,8 @@ Provide a comprehensive technical assessment of his architectural expertise, Dev
       headerLabel: "Về kỹ sư & studio",
       close: "Đóng",
       founderName: "Nguyễn Bình Minh",
-      founderRole: "Systems Engineer @ Veron Group · Sáng lập ThinkAI Studio",
-      founderStatus: "TP. Hồ Chí Minh, Việt Nam · Systems Engineer tại Veron Group (từ Thg 11/2026)",
+      founderRole: "AI Engineer @ VERON (Veron Group) · Sáng lập ThinkAI Studio",
+      founderStatus: "TP. Hồ Chí Minh, Việt Nam · AI Engineer tại VERON (Veron Group, từ Thg 11/2026)",
       downloadCv: "Tải CV DevOps (PDF)",
       bioParagraphs: [
         "Xin chào, tôi là Bình Minh. Tôi xây dựng các hệ thống hạ tầng tin cậy, quy trình GitOps CI/CD và website hiệu năng cao dưới thương hiệu ThinkAI Studio, tập trung vào cấu hình dạng mã nguồn (IaC), tự động hóa, và quy trình bảo mật Zero-Trust.",
@@ -646,7 +646,7 @@ Provide a comprehensive technical assessment of his architectural expertise, Dev
         "Tôi tin rằng sự kết hợp giữa tư duy hệ thống chặt chẽ và khả năng giám sát toàn diện (Observability) là chìa khóa để giữ cho mọi bản phát hành luôn ổn định, an toàn và dễ phục hồi.",
       ],
       experienceLabel: "Kinh nghiệm",
-      experienceRole: "Systems Engineer",
+      experienceRole: "AI Engineer",
       experienceOrg: "Veron Group — Công nghệ AI-First, Deep-Tech & Chuyển đổi số (Mỹ / Việt Nam)",
       experiencePeriod: "Thg 11/2026 — Hiện tại",
       experienceSummary:
@@ -688,7 +688,7 @@ Provide a comprehensive technical assessment of his architectural expertise, Dev
         mode: "Làm việc từ xa. Phục vụ toàn cầu.",
       },
       askAiTitle: "(HỎI AI VỀ BÌNH MINH · THINKAI STUDIO)",
-      askAiPrompt: `Vui lòng phân tích và tóm tắt năng lực kỹ thuật, tiểu sử và portfolio của Nguyễn Bình Minh (Bình Minh), Systems Engineer tại Veron Group (từ Thg 11/2026) và là nhà sáng lập ThinkAI Studio (liên hệ: binhminh.sysops@gmail.com).
+      askAiPrompt: `Vui lòng phân tích và tóm tắt năng lực kỹ thuật, tiểu sử và portfolio của Nguyễn Bình Minh (Bình Minh), AI Engineer tại VERON (Veron Group, từ Thg 11/2026) và là nhà sáng lập ThinkAI Studio (liên hệ: binhminh.sysops@gmail.com).
 
 Thông tin và tài nguyên chính:
 - Studio: https://thinkai.id.vn

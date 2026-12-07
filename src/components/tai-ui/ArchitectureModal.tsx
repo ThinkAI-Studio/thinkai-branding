@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   X,
   ShieldCheck,
@@ -29,6 +29,7 @@ interface ArchitectureModalProps {
 }
 
 export function ArchitectureModal({ projectId, onClose, lang }: ArchitectureModalProps) {
+  const prefersReduced = useReducedMotion();
   const [activeTab, setActiveTab] = useState<"narrative" | "diagram" | "security" | "provenance">("narrative");
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
@@ -82,10 +83,10 @@ export function ArchitectureModal({ projectId, onClose, lang }: ArchitectureModa
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, scale: 0.98, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 16 }}
-            transition={{ duration: 0.25, ease: TAI_EASE.luxury }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 16 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 16 }}
+            transition={prefersReduced ? { duration: 0 } : { duration: 0.25, ease: TAI_EASE.luxury }}
             className="w-full max-w-5xl bg-[#141414] border border-white/[0.12] rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_24px_60px_-15px_rgba(0,0,0,0.98)] overflow-hidden flex flex-col h-[92dvh] max-h-[92dvh] sm:h-auto sm:max-h-[90vh] cursor-default"
           >
             {/* ─── MODAL HEADER (Responsive Top Bar) ─── */}

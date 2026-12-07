@@ -634,7 +634,7 @@ export default function AdminDashboardPage() {
                 </span>
               </div>
               <div className="font-mono text-[10px] text-neutral-400 truncate">
-                Systems Engineer · GMT+7
+                AI Engineer · VERON · GMT+7
               </div>
             </div>
           )}

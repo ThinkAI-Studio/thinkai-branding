@@ -19,6 +19,7 @@ import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import { ShipClosureSection } from "@/components/tai-ui/ShipClosureSection";
 import { WipeButton } from "@/components/tai-ui/WipeButton";
 import { SkillsGrid } from "@/components/tai-ui/SkillsGrid";
+import { AboutBadgeSection } from "@/components/tai-ui/AboutBadgeSection";
 import { ScrollIndicator } from "@/components/tai-ui/ScrollIndicator";
 import { ParallaxProductCover } from "@/components/tai-ui/ParallaxProductCover";
 import { AboutDrawer } from "@/components/tai-ui/AboutDrawer";
@@ -281,7 +282,10 @@ export default function PortfolioPage() {
       <HomeVaultPreview />
       <ThinkAiTerminalPreview />
 
-      {/* ─── 06. SKILLS SECTION (Terrace C: Left-Cantilevered) ─── */}
+      {/* ─── 05B. INTERACTIVE 3D ABOUT LANYARD CREDENTIAL (Left-Cantilevered) ─── */}
+      <AboutBadgeSection onOpenAbout={() => setIsAboutOpen(true)} />
+
+      {/* ─── 06. SKILLS SECTION (Terrace C: Right-Cantilevered) ─── */}
       <SkillsGrid />
 
       {/* ─── 07. COURSES INDEX (Right -> Left Cantilevered) ─── */}

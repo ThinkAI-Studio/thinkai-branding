@@ -455,43 +455,44 @@ Use this \`SKILL.md\` when crafting an independent dark-native hero background (
 - Dispose every \`BufferGeometry\`, \`Material\`, \`CanvasTexture\`, \`WebGLRenderTarget\`, and \`WebGLRenderer\` cleanly on unmount.`),
   },
   {
-    slug: "thinkai-moonlit-3d-ocean",
+    slug: "thinkai-halftone-ocean-canvas",
     code: "VLT-SKL-04",
     category: "skills",
     nativeMode: "dark",
-    badgeLabel: "3D Ocean Skill",
+    badgeLabel: "2D Canvas Shader",
     license: "MIT",
-    titleEn: "Moonlit 3D Gerstner Ocean (SKILL.md)",
-    titleVi: "Biển Đêm 3D Gerstner Canvas (SKILL.md)",
+    titleEn: "2D Halftone Pixel-Dot Ocean Canvas (SKILL.md)",
+    titleVi: "Biển Canvas 2D Phủ Pixel Chấm Halftone (SKILL.md)",
     summaryEn:
-      "Dark-native Three.js ocean background SKILL.md with 6 trochoidal swells, Beer-Lambert depth absorption, Schlick Fresnel, moon glitter, and raycast ripples.",
+      "Dark-native 2D WebGL canvas ocean shader with simplex caustics, cursor wake, click ripples, and a crisp 45° rotated pixel-dot halftone overlay.",
     summaryVi:
-      "SKILL.md nền biển đêm 3D (dark-native): 6 lớp sóng Gerstner, khúc xạ Beer-Lambert, phản chiếu trăng và gợn sóng khi rê/click chuột.",
-    stack: ["SKILL.md", "Three.js Ocean", "Dark Native", "Raycast Wake"],
-    previewPath: "/moc-ban/preview/thinkai-moonlit-3d-ocean",
-    previewImage: "/vault/thinkai-moonlit-3d-ocean.png",
+      "SKILL.md nền biển Canvas 2D shader (dark-native): sóng caustics mượt, gợn sóng theo con trỏ/click và lớp phủ pixel chấm halftone xoay 45° sắc nét.",
+    stack: ["SKILL.md", "WebGL2 2D Shader", "Pixel-Dot Halftone", "Dark Native"],
+    previewPath: "/moc-ban/preview/thinkai-halftone-ocean-canvas",
+    previewImage: "/vault/thinkai-halftone-ocean-canvas.png",
     masterPrompt: deterministicPrompt(`---
-name: thinkai-moonlit-3d-ocean
-description: Build a dark-native Three.js moonlit 3D Gerstner wave background with Beer-Lambert depth shading, Schlick Fresnel reflections, subsurface scattering, and raycast click ripples.
+name: thinkai-halftone-ocean-canvas
+description: Build a dark-native flat 2D WebGL2 canvas ocean shader featuring calm sinusoidal swells, dual-octave simplex caustics, cursor wake, click ripples, and a dark 45-degree rotated halftone pixel-dot screen. Zero Three.js dependencies.
 ---
 
-# Design Background Skill: Moonlit 3D Gerstner Ocean (MIT · Dark Native)
+# Design Background Skill: 2D Halftone Pixel-Dot Ocean Canvas (MIT · Dark Native)
 
-Use this \`SKILL.md\` when the user wants a calm, dark-native atmospheric midnight ocean background (\`#030305\`).
+Use this \`SKILL.md\` when the user wants a calm, dark-native 2D ocean surface (\`#03060b\`) topped with a dark rotated halftone pixel-dot overlay — zero 3D camera or mesh dependencies.
 
-## 1. Vertex Displacement & Finite-Difference Normals
-- Allocate \`new THREE.PlaneGeometry(46, 46, segs, segs)\` (\`segs = 64\` mobile, \`112..128\` desktop), rotated \`-Math.PI / 2\`.
-- Sum 6 directional trochoidal \`gerstnerWave\` octaves plus mouse wake and 6-slot expanding ring ripples (\`uniform vec4 u_ripples[6]\`).
-- Recompute smooth surface normals in vertex shader via finite-difference offsets \`eps = 0.20\`.
+## 1. Full-Screen 2D WebGL2 Canvas Quad (Zero Three.js)
+- Render one clip-space triangle (\`[-1, -1, 3, -1, -1, 3]\`) inside a DPR-clamped \`<canvas>\` (\`Math.min(devicePixelRatio || 1, 2)\`).
+- Keep the projection completely flat 2D (\`st = gl_FragCoord.xy / u_resolution.xy\`, inverted Y) with aspect-corrected coordinates \`p = vec2(st.x * aspect, st.y)\`.
 
-## 2. Fragment Optics (Dark-Native Only)
-- Perturb normals per-fragment with 3-octave \`waterFbm\` capillary ripples for liquid microstructure.
-- Shade with Beer-Lambert depth palette (\`#02060b -> #05192b -> #11587e -> #e8f6ff\`), Schlick Fresnel, and dual-lobe moon glitter.
-- Blend outer perimeter smoothly into \`#030305\` obsidian void via radial \`horizonFade\`.
+## 2. Calm 2D Ocean Swells, Simplex Caustics & Interactive Ripples
+- Combine rotated multi-frequency swells, dual-octave 2D \`snoise\` caustics, an upper vertical depth fade (\`smoothstep(0.12, 0.85, st.y)\`) keeping headlines legible over midnight water, a gentle lower shoreline surf band, pointer directional wake (\`u_mouse\`, \`u_hover\`, \`u_mouse_vel\`), and 6 expanding click rings (\`u_ripples[6]\`).
+- Shade with Restrained Deep Adriatic ink: \`#03060b\` deep abyssal navy -> \`#1c5c9e\` Venice sapphire -> \`#8cd9fc\` lunar seafoam highlights.
 
-## 3. Raycast Interaction & Lifecycle
-- Intersect pointer NDC coordinates against \`new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)\` to spawn ripples on click.
-- Dispose geometry, shader material, resize observer, and WebGL renderer cleanly on unmount.`),
+## 3. Dark 45-Degree Pixel-Dot Halftone Overlay
+- Rotate fragment screen coordinates by \`0.785398\` radians (\`45°\`) and fold into cells of size \`pitchPx = u_pitch * u_dpr\` (offering clean \`DOT_PITCH_OPTIONS = [5.5, 7.5, 4.5]\`).
+- Compute circular SDF \`dist = length(fract(rotPx / pitchPx) - 0.5)\`, invert radius with bright highlights (\`dotRadius = mix(0.33, 0.14, clamp(lift + shoreFoam * 0.45 + rippleGlow * 0.55, 0.0, 1.0))\`), and blend dark ink dots (\`#010204\`) over the water via \`mix(oceanCol, dotCol, dotMask * 0.62)\`.
+
+## 4. Runtime & Cleanup Guardrails
+- Draw one clean static frame under \`prefers-reduced-motion: reduce\`, pause updates when \`document.hidden\`, attach \`webglcontextlost\`, and dispose GL buffers/programs + \`WEBGL_lose_context\` on unmount.`),
   },
   {
     slug: "thinkai-homelab-3d-rack",

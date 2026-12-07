@@ -11,7 +11,7 @@ import { ThinkAiBentoTelemetry } from "@/components/vault/specimens/ThinkAiBento
 import { ThinkAiAlpinePeaksPreview } from "@/components/vault/specimens/ThinkAiAlpinePeaksPreview";
 import { ThinkAiOverchargePreview } from "@/components/vault/specimens/ThinkAiOverchargePreview";
 import { ThinkAiSatelliteBeamPreview } from "@/components/vault/specimens/ThinkAiSatelliteBeamPreview";
-import { ThinkAiMoonlitOceanPreview } from "@/components/vault/specimens/ThinkAiMoonlitOceanPreview";
+import { ThinkAiHalftoneOceanPreview } from "@/components/vault/specimens/ThinkAiHalftoneOceanPreview";
 import { ThinkAiHomelabRackPreview } from "@/components/vault/specimens/ThinkAiHomelabRackPreview";
 import { ThinkAiFourSeasonsPreview } from "@/components/vault/specimens/ThinkAiFourSeasonsPreview";
 import { ThinkAiGlyphMatrixPreview } from "@/components/vault/specimens/ThinkAiGlyphMatrixPreview";
@@ -46,8 +46,8 @@ export default function VaultSpecimenPreviewPage() {
       {slug === "thinkai-orbital-satellite-beam" && (
         <ThinkAiSatelliteBeamPreview animate={animateShader} onToggleAnimate={toggleAnimate} />
       )}
-      {slug === "thinkai-moonlit-3d-ocean" && (
-        <ThinkAiMoonlitOceanPreview animate={animateShader} onToggleAnimate={toggleAnimate} />
+      {slug === "thinkai-halftone-ocean-canvas" && (
+        <ThinkAiHalftoneOceanPreview animate={animateShader} onToggleAnimate={toggleAnimate} />
       )}
       {slug === "thinkai-homelab-3d-rack" && (
         <ThinkAiHomelabRackPreview animate={animateShader} onToggleAnimate={toggleAnimate} />

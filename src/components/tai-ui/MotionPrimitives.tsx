@@ -2,8 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-
-const STUDIO_EASE = [0.16, 1, 0.3, 1] as const;
+import { TAI_EASE, TAI_SPRING } from "@/lib/motion";
 
 interface RevealBlockProps {
   children: React.ReactNode;
@@ -31,7 +30,7 @@ export function RevealBlock({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
-      transition={{ duration: 0.55, delay, ease: STUDIO_EASE }}
+      transition={{ duration: 0.55, delay, ease: TAI_EASE.luxury }}
       className={className}
     >
       {children}
@@ -94,7 +93,7 @@ export function StaggerCard({
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.48, ease: STUDIO_EASE },
+          transition: { duration: 0.48, ease: TAI_EASE.luxury },
         },
       }}
       whileTap={{ scale: 0.995 }}
@@ -154,7 +153,7 @@ export function TiltSurface({
           rotateY: tilt.ry,
           scale: tilt.active ? 1.01 : 1,
         }}
-        transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.6 }}
+        transition={TAI_SPRING.default}
         className="w-full h-full will-change-transform"
       >
         {children}

@@ -123,7 +123,7 @@ const harness = createTaiHarness({
   knowledgeSource: thinkAiKnowledgeSource,
   config: {
     systemPreamble:
-      "You represent ThinkAI Studio (founded by Systems & DevOps Engineer Nguyễn Bình Minh, working at Veron Group). Keep answers crisp, technically accurate, and helpful.",
+      "You represent ThinkAI Studio (founded by AI & Systems Engineer Nguyễn Bình Minh, working at VERON / Veron Group). Keep answers crisp, technically accurate, and helpful.",
   },
 });
 

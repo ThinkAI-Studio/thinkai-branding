@@ -12,13 +12,12 @@ import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { useDialogTrap } from "@/hooks/use-dialog-trap";
 import { useLanguage } from "@/context/LanguageContext";
 import { copy } from "@/data/portfolio";
+import { TAI_EASE, TAI_SPRING } from "@/lib/motion";
 
 interface TaiHeaderProps {
   onOpenAbout?: () => void;
   onOpenContact?: () => void;
 }
-
-const LUXURY_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
   const pathname = usePathname();
@@ -39,7 +38,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
   const logoButtonRef = useRef<HTMLButtonElement>(null);
   const headerTransition = prefersReduced
     ? { duration: 0 }
-    : { duration: 0.35, ease: LUXURY_EASE };
+    : { duration: 0.32, ease: TAI_EASE.luxury };
 
   // Track scroll position for header scrim (> 24px) & same-frame footer threshold check
   useEffect(() => {
@@ -65,7 +64,14 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
 
   const sliderTransition = prefersReduced
     ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 500, damping: 35 };
+    : TAI_SPRING.pill;
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      setHoveredNav(null);
+      setIsMobileMenuOpen(false);
+    });
+  }, [pathname]);
 
   // Hide header when scrolling into the CTA section (#contact)
   useEffect(() => {
@@ -134,7 +140,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
     if (anchorId) {
       const el = document.getElementById(anchorId);
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
       }
     }
   };
@@ -200,7 +206,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             ref={logoButtonRef}
             type="button"
             onClick={handleLogoClick}
-            className="group cursor-pointer flex items-center justify-center p-1 select-none transition-transform hover:scale-105 active:scale-95"
+            className="group cursor-pointer flex items-center justify-center p-1 select-none transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
             aria-label="ThinkAI Studio"
           >
             <div className="relative w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
@@ -230,7 +236,9 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             type="button"
             onClick={onOpenAbout}
             onMouseEnter={() => setHoveredNav("about")}
-            className="relative h-9 inline-flex items-center justify-center px-3 rounded-[10px] text-[13px] font-medium tracking-tight text-neutral-300 hover:text-white transition-colors cursor-pointer select-none"
+            onFocus={() => setHoveredNav("about")}
+            onBlur={() => setHoveredNav(null)}
+            className="relative h-9 inline-flex items-center justify-center px-3 rounded-[10px] text-[13px] font-medium tracking-tight text-neutral-300 hover:text-white transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer select-none"
           >
             {hoveredNav === "about" && (
               <motion.span
@@ -240,9 +248,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
               />
             )}
             <span className="relative z-10">
-              <LanguageTransition langKey={language}>
-                <PonytailFlipText text={t.nav.about} />
-              </LanguageTransition>
+              <PonytailFlipText text={t.nav.about} />
             </span>
           </button>
           {[
@@ -251,25 +257,39 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             { href: "/courses", label: t.nav.courses },
             { href: "/customers", label: t.nav.customers },
             { href: "/community", label: t.nav.community },
-          ].map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onMouseEnter={() => setHoveredNav(item.href)}
-              className="relative h-9 inline-flex items-center justify-center px-3 rounded-[10px] text-[13px] font-medium tracking-tight text-neutral-300 hover:text-white transition-colors"
-            >
-              {hoveredNav === item.href && (
-                <motion.span
-                  layoutId="header-nav-hover-pill"
-                  transition={sliderTransition}
-                  className="absolute inset-0 rounded-[10px] bg-white/[0.08] border border-white/[0.1]"
-                />
-              )}
-              <span className="relative z-10">
-                <PonytailFlipText text={item.label} />
-              </span>
-            </Link>
-          ))}
+          ].map((item) => {
+            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                onMouseEnter={() => setHoveredNav(item.href)}
+                onFocus={() => setHoveredNav(item.href)}
+                onBlur={() => setHoveredNav(null)}
+                className={`relative h-9 inline-flex items-center justify-center px-3 rounded-[10px] text-[13px] font-medium tracking-tight transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  isActive ? "text-white" : "text-neutral-300 hover:text-white"
+                }`}
+              >
+                {hoveredNav === item.href && (
+                  <motion.span
+                    layoutId="header-nav-hover-pill"
+                    transition={sliderTransition}
+                    className="absolute inset-0 rounded-[10px] bg-white/[0.08] border border-white/[0.1]"
+                  />
+                )}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 inset-x-3 h-[1.5px] rounded-full bg-[#38bdf8]"
+                  />
+                )}
+                <span className="relative z-10">
+                  <PonytailFlipText text={item.label} />
+                </span>
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Right: Uniform h-9 rounded-[10px] Controls */}
@@ -286,8 +306,13 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
               aria-label={t.nav.switchLangAria}
               onClick={toggleLanguage}
               title={t.nav.switchLangAria}
-              className="group relative h-full hidden sm:inline-flex items-center cursor-pointer active:scale-[0.98]"
+              className="group relative h-full hidden sm:inline-flex items-center cursor-pointer"
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0 left-0 w-8 rounded-[7px] bg-[#ededed] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                style={{ transform: language === "vi" ? "translateX(100%)" : "translateX(0%)" }}
+              />
               <button
                 type="button"
                 onClick={(e) => {
@@ -299,17 +324,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 data-tai-lang-active={language === "en" ? "true" : undefined}
                 aria-pressed={language === "en"}
                 aria-label="EN - Switch to English"
-                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors duration-200 cursor-pointer ${
                   language === "en" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {language === "en" && (
-                  <motion.span
-                    layoutId="active-header-lang-slider"
-                    className="absolute inset-0 bg-[#ededed] rounded-[7px]"
-                    transition={sliderTransition}
-                  />
-                )}
                 <span className="relative z-10">EN</span>
               </button>
 
@@ -324,17 +342,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 data-tai-lang-active={language === "vi" ? "true" : undefined}
                 aria-pressed={language === "vi"}
                 aria-label="VI - Chuyển sang Tiếng Việt"
-                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors cursor-pointer ${
+                className={`relative z-10 h-full w-8 flex items-center justify-center font-mono text-[11px] font-bold tracking-wider rounded-[7px] transition-colors duration-200 cursor-pointer ${
                   language === "vi" ? "text-[#030305] font-extrabold" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {language === "vi" && (
-                  <motion.span
-                    layoutId="active-header-lang-slider"
-                    className="absolute inset-0 bg-[#ededed] rounded-[7px]"
-                    transition={sliderTransition}
-                  />
-                )}
                 <span className="relative z-10">VI</span>
               </button>
             </div>
@@ -363,7 +374,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 className="relative w-3.5 h-3.5 rounded-full border border-current overflow-hidden inline-flex items-center"
               >
                 <span
-                  className="w-1/2 h-full bg-current transition-transform duration-300"
+                  className="w-1/2 h-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                   style={{ transform: theme === "light" ? "translateX(100%)" : "translateX(0%)" }}
                 />
               </span>
@@ -373,7 +384,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           <button
             type="button"
             onClick={() => setIsAuthPendingOpen(true)}
-            className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 rounded-[10px] bg-[#0d1016]/95 hover:bg-[#151a24] border border-white/[0.12] hover:border-white/[0.24] text-[13px] font-medium text-neutral-200 hover:text-white transition-[border-color,background-color,color] cursor-pointer active:scale-[0.98]"
+            className="hidden sm:inline-flex items-center justify-center h-9 min-w-[100px] px-3.5 whitespace-nowrap rounded-[10px] bg-[#0d1016]/95 hover:bg-[#151a24] border border-white/[0.12] hover:border-white/[0.24] text-[13px] font-medium text-neutral-200 hover:text-white transition-[border-color,background-color,color] cursor-pointer active:scale-[0.98]"
           >
             <PonytailFlipText text={language === "vi" ? "Đăng nhập" : "Sign in"} />
           </button>
@@ -381,7 +392,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
           <button
             type="button"
             onClick={onOpenContact}
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[10px] bg-[#ededed] hover:bg-white border border-white text-[#030305] text-[13px] font-semibold tracking-tight transition-[transform,background-color] cursor-pointer active:scale-[0.98] shrink-0 select-none"
+            className="inline-flex items-center justify-center gap-1.5 h-9 sm:min-w-[152px] px-4 whitespace-nowrap rounded-[10px] bg-[#ededed] hover:bg-white border border-white text-[#030305] text-[13px] font-semibold tracking-tight transition-[transform,background-color] cursor-pointer active:scale-[0.98] shrink-0 select-none"
           >
             <PonytailFlipText text={t.hero.primary} />
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -397,10 +408,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={isMobileMenuOpen ? "Close" : "Menu"}
-                  initial={{ y: isMobileMenuOpen ? 14 : -14, opacity: 0 }}
+                  initial={{ y: prefersReduced ? 0 : isMobileMenuOpen ? 14 : -14, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: isMobileMenuOpen ? -14 : 14, opacity: 0 }}
-                  transition={{ duration: 0.28, ease: LUXURY_EASE }}
+                  exit={{ y: prefersReduced ? 0 : isMobileMenuOpen ? -14 : 14, opacity: 0 }}
+                  transition={prefersReduced ? { duration: 0 } : { duration: 0.24, ease: TAI_EASE.luxury }}
                   className="block text-sm font-medium leading-none"
                 >
                   {isMobileMenuOpen ? t.nav.close : t.nav.menu}
@@ -415,10 +426,23 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ y: "-100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "-100%", opacity: 0 }}
-            transition={{ duration: 0.35, ease: LUXURY_EASE }}
+            key="mobile-nav-backdrop"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={prefersReduced ? { duration: 0 } : { duration: 0.24, ease: TAI_EASE.luxury }}
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="fixed inset-0 z-30 bg-black/55 backdrop-blur-[2px] sm:hidden"
+          />
+        )}
+        {isMobileMenuOpen && (
+          <motion.div
+            key="mobile-nav-drawer"
+            initial={prefersReduced ? { opacity: 0 } : { y: "-100%", opacity: 0 }}
+            animate={prefersReduced ? { opacity: 1 } : { y: 0, opacity: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { y: "-100%", opacity: 0 }}
+            transition={headerTransition}
             ref={mobileMenuRef}
             role="dialog"
             aria-modal="true"
@@ -458,7 +482,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                       setIsMobileMenuOpen(false);
                       item.action();
                     }}
-                    className="text-left text-white hover:text-neutral-300 active:scale-[0.98] transition-[transform,opacity,border-color,background-color,color] cursor-pointer font-bold select-none"
+                    className="text-left text-white hover:text-neutral-300 active:scale-[0.98] transition-[transform,opacity,border-color,background-color,color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer font-bold select-none"
                   >
                     {item.label}
                   </button>
@@ -475,6 +499,11 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                 </LanguageTransition>
               </div>
               <div className="relative inline-flex items-center p-[3px] bg-[#141414] border border-white/15 rounded-xl shadow-inner">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] w-9 rounded-xl bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                  style={{ transform: language === "vi" ? "translateX(100%)" : "translateX(0%)" }}
+                />
                 <button
                   type="button"
                   onClick={() => {
@@ -483,17 +512,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                   }}
                   data-lang-mobile="en"
                   aria-label="EN - Switch to English"
-                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors cursor-pointer select-none ${
+                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors duration-200 cursor-pointer select-none ${
                     language === "en" ? "text-black font-extrabold" : "text-neutral-400 hover:text-white"
                   }`}
                 >
-                  {language === "en" && (
-                    <motion.span
-                      layoutId="active-mobile-lang-slider"
-                      className="absolute inset-0 bg-white shadow-sm rounded-xl"
-                      transition={sliderTransition}
-                    />
-                  )}
                   <span className="relative z-10">EN</span>
                 </button>
                 <button
@@ -504,17 +526,10 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                   }}
                   data-lang-mobile="vi"
                   aria-label="VI - Chuyển sang Tiếng Việt"
-                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors cursor-pointer select-none ${
+                  className={`relative z-10 w-9 h-7 flex items-center justify-center text-xs font-mono font-bold tracking-wider rounded-xl transition-colors duration-200 cursor-pointer select-none ${
                     language === "vi" ? "text-black font-extrabold" : "text-neutral-400 hover:text-white"
                   }`}
                 >
-                  {language === "vi" && (
-                    <motion.span
-                      layoutId="active-mobile-lang-slider"
-                      className="absolute inset-0 bg-white shadow-sm rounded-xl"
-                      transition={sliderTransition}
-                    />
-                  )}
                   <span className="relative z-10">VI</span>
                 </button>
               </div>
@@ -542,7 +557,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
                     <div className="text-xs font-bold text-white tracking-tight truncate">
                       {language === "vi" ? "HostDeck đang hoạt động — Bare-Metal CLI" : "HostDeck is live — Bare-Metal CLI"}
                     </div>
-                    <div className="text-[10px] font-mono text-neutral-400">
+                    <div className="text-[11px] font-mono text-neutral-400">
                       LIVE · BARE-METAL CLI
                     </div>
                   </div>

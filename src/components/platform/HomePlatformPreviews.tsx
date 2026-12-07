@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Layers, Cpu } from "@/components/tai-ui/icons";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { TAI_SPRING } from "@/lib/motion";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
 import { RevealBlock, StaggerContainer, StaggerCard } from "@/components/tai-ui/MotionPrimitives";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
@@ -108,8 +109,10 @@ export function HomeCoursesPreview() {
 export function HomeVaultPreview() {
   const { language } = useLanguage();
   const isVi = language === "vi";
+  const prefersReduced = useReducedMotion();
   const [tab, setTab] = useState<"templates" | "skills">("templates");
   const [modalOpen, setModalOpen] = useState(false);
+  const pillTransition = prefersReduced ? { duration: 0 } : TAI_SPRING.pill;
 
   return (
     <section
@@ -149,7 +152,7 @@ export function HomeVaultPreview() {
                 {tab === "templates" && (
                   <motion.span
                     layoutId="home-vault-tab"
-                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                    transition={pillTransition}
                     className="absolute inset-0 rounded-lg bg-white"
                   />
                 )}
@@ -167,7 +170,7 @@ export function HomeVaultPreview() {
                 {tab === "skills" && (
                   <motion.span
                     layoutId="home-vault-tab"
-                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                    transition={pillTransition}
                     className="absolute inset-0 rounded-lg bg-white"
                   />
                 )}
