@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileUp, FolderOpen, ShieldCheck } from "lucide-react";
+import { ArrowLeft, FileUp, FolderOpen, ShieldCheck } from "@/components/tai-ui/icons";
 import { useLanguage } from "@/context/LanguageContext";
 
 type Result = { files: number; records: number; turns: number; tokens: number; days: number; agents: string[] };

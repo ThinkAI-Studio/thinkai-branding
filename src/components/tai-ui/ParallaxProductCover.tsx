@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
-import { Lock, ArrowUpRight } from "lucide-react";
+import { Lock, ArrowUpRight } from "@/components/tai-ui/icons";
 import { TiltSurface } from "@/components/tai-ui/MotionPrimitives";
 
 interface ParallaxProductCoverProps {
@@ -77,20 +77,20 @@ export function ParallaxProductCover({
 
       {/* Floating Status Pill (Top Right) */}
       <div
-        className={`tai-product-pill absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-white/15 font-mono text-[10px] font-bold tracking-wider ${
+        className={`tai-product-pill absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-white/15 font-mono text-[11px] font-bold tracking-wider ${
           isArchived ? "text-amber-400" : "text-emerald-400"
         }`}
       >
         <span
           className={`w-1.5 h-1.5 rounded-full ${
-            isArchived ? "bg-amber-400" : "bg-emerald-400 animate-pulse"
+            isArchived ? "bg-amber-400" : "bg-emerald-400 tai-led-glow"
           }`}
         />
         <span>{status}</span>
       </div>
 
       {/* Floating Mark Pill (Top Left) */}
-      <div className="tai-product-pill absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded-xl border border-white/15 font-mono text-[10px] text-neutral-300 font-bold ">
+      <div className="tai-product-pill absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded-xl border border-white/15 font-mono text-[11px] text-neutral-300 font-bold ">
         <span>{mark}</span>
       </div>
       {/* Floating Domain Pill (Bottom Left) */}

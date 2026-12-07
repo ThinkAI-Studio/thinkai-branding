@@ -148,7 +148,7 @@ export function PonytailCanvasFrame({
       className={`group/ponytail relative w-full ${heightClass} rounded-lg bg-[#040507] border border-white/[0.08] overflow-hidden flex flex-col justify-between p-2.5 font-mono select-none`}
     >
       {/* Top Registration Marks */}
-      <div className="flex items-center justify-between text-[9px] text-neutral-600 leading-none">
+      <div className="flex items-center justify-between text-[11px] text-neutral-400 leading-none">
         <span>+── {code}</span>
         <span className="inline-flex items-center gap-1 text-[#38bdf8]/75 group-hover/ponytail:text-[#38bdf8] transition-colors">
           <span className="inline-block w-[1ch] text-center">{spinChar}</span>
@@ -161,7 +161,7 @@ export function PonytailCanvasFrame({
         {visibleRows.map((line, idx) => (
           <div
             key={idx}
-            className="whitespace-pre text-[10px] tracking-[0.18em] text-neutral-500/85 group-hover/ponytail:text-[#38bdf8]/85 transition-colors duration-200 leading-none"
+            className="whitespace-pre text-[11px] tracking-[0.10em] text-neutral-400/90 group-hover/ponytail:text-[#38bdf8]/85 transition-colors duration-200 leading-none"
           >
             {animatePonytailRow(line, idx, tick)}
           </div>
@@ -169,7 +169,7 @@ export function PonytailCanvasFrame({
       </div>
 
       {/* Bottom Registration Marks */}
-      <div className="flex items-center justify-between text-[9px] text-neutral-600 leading-none">
+      <div className="flex items-center justify-between text-[11px] text-neutral-400 leading-none">
         <span>{label}</span>
         <span>──+</span>
       </div>
@@ -194,7 +194,7 @@ export function PonytailTextLine({
     <div
       aria-hidden="true"
       style={{ contain: "layout paint" }}
-      className={`font-mono text-[10px] tracking-[0.14em] text-neutral-600 select-none truncate whitespace-pre ${className}`}
+      className={`font-mono text-[11px] tracking-[0.10em] text-neutral-400 select-none truncate whitespace-pre ${className}`}
     >
       {animatePunctuationInPlace(pattern, tick)}
     </div>
@@ -220,7 +220,7 @@ export function PonytailMetricSlot({
       <span className="text-lg font-bold tracking-tight text-neutral-300 tai-tabular">
         {placeholder}
       </span>
-      <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-neutral-600">
+      <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] text-neutral-400">
         <span className="inline-block w-[1ch] text-center text-[#38bdf8]/80">{spinChar}</span>
         <span>{label}</span>
       </span>

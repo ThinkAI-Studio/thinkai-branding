@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/tai-ui/icons";
 import { LanguageTransition } from "./LanguageTransition";
 import { PonytailFlipText } from "./PixelMotion";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
@@ -469,7 +469,7 @@ export function TaiHeader({ onOpenAbout, onOpenContact }: TaiHeaderProps) {
             {/* Mobile Language Switcher Row */}
             <div className="flex items-center justify-between py-3.5 border-y border-white/[0.10] my-3 text-xs font-mono">
               <div className="flex items-center gap-2 text-neutral-400 font-bold  tracking-wider text-[11px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 tai-led-glow" />
                 <LanguageTransition langKey={language}>
                   <span>{language === "vi" ? "NGÔN NGỮ" : "LANGUAGE"}</span>
                 </LanguageTransition>

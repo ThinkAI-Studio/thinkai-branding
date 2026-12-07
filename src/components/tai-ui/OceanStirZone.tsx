@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
+import { Check } from "@/components/tai-ui/icons";
 import { useReducedMotion } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
 import { copy } from "@/data/portfolio";

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { ChevronLeft, ChevronRight, Monitor, Pause, Play, Smartphone, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, Monitor, Pause, Play, Smartphone } from "@/components/tai-ui/icons";
 import { WRAPPED_DEMO_DATA } from "@/data/wrapped-prompts";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -277,7 +277,7 @@ function RusticLanyardBadge({
           2026
         </div>
 
-        <div className={`relative z-10 flex items-center justify-between gap-1 font-mono font-bold tracking-wider ${compact ? "text-[8px]" : "text-[10px]"}`}>
+        <div className={`relative z-10 flex items-center justify-between gap-1 font-mono font-bold tracking-wider ${compact ? "text-[8px]" : "text-[11px]"}`}>
           <span className="inline-flex items-center gap-1.5 min-w-0">
             <span
               className="w-2 h-2 shrink-0"
@@ -483,12 +483,13 @@ export function WrappedStoryPreview() {
 
       {/* Top Toolbar: Device Mode + Style Switcher + User Name */}
       <div
+        data-impeccable-ignore="hard-offset-shadow"
         className={`rounded-2xl border-2 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 ${tok.outerCard}`}
         style={{ borderColor: tok.ink, boxShadow: `5px 5px 0 ${tok.ink}` }}
       >
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-black uppercase tracking-wider mr-1">
-            <Sparkles className="w-3.5 h-3.5" style={{ color: tok.accentHex }} />
+            <Compass className="w-3.5 h-3.5" style={{ color: tok.accentHex }} />
             <span>{isVi ? "TÂN THỔ MỘC STORY" : "NEO-RUSTIC STORY"}</span>
           </div>
 
@@ -548,7 +549,7 @@ export function WrappedStoryPreview() {
                 type="button"
                 data-testid={`wrapped-theme-${preset}`}
                 onClick={() => setTheme(preset)}
-                className="px-2.5 py-1 rounded-lg border-2 font-mono text-[10px] font-extrabold cursor-pointer"
+                className="px-2.5 py-1 rounded-lg border-2 font-mono text-[11px] font-extrabold cursor-pointer"
                 style={{
                   borderColor: tok.ink,
                   backgroundColor: active ? tok.accentHex : tok.bezelBg,
@@ -567,7 +568,7 @@ export function WrappedStoryPreview() {
           })}
 
           <label
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border-2 font-mono text-[10px] font-bold"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border-2 font-mono text-[11px] font-bold"
             style={{ borderColor: tok.ink }}
           >
             <span className="opacity-70">{isVi ? "TÊN:" : "NAME:"}</span>
@@ -599,6 +600,7 @@ export function WrappedStoryPreview() {
           }`}
         >
           <div
+            data-impeccable-ignore="hard-offset-shadow"
             className={`overflow-hidden transition-all duration-300 ${
               isMobile ? "rounded-[44px] border-[4px] p-3" : "rounded-2xl border-[3px]"
             }`}
@@ -689,18 +691,19 @@ export function WrappedStoryPreview() {
                   <div className={`relative z-10 grid gap-5 items-center ${isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"}`}>
                     <div className={`${isMobile ? "" : "lg:col-span-6"} space-y-3 tw-bounce`}>
                       <span
-                        className="inline-block px-2.5 py-1 rounded-md bg-white text-[#06122B] border-2 font-mono text-[10px] font-black uppercase tracking-wider"
+                        data-impeccable-ignore="hard-offset-shadow"
+                        className="inline-block px-2.5 py-1 rounded-md bg-white text-[#06122B] border-2 font-mono text-[11px] font-black uppercase tracking-wider"
                         style={gumCardStyle}
                       >
                         01 / {isVi ? "TỔNG KẾT NĂM 2026" : "2026 IN CODE"}
                       </span>
-                      <h3 className={`font-black tracking-tight leading-[1.04] ${isMobile ? "text-2xl" : "text-3xl sm:text-4xl"}`}>
+                      <h2 className={`font-black tracking-tight leading-[1.04] ${isMobile ? "text-2xl" : "text-3xl sm:text-4xl"}`}>
                         <CountUpNumber target={d.totalTurns} slideKey={slide} />{" "}
                         {isVi ? "lượt suy luận" : "turns"}{" "}
                         <span className="text-[#70D6FF]">
                           / <CountUpNumber target={d.totalSessions} slideKey={slide} /> sessions
                         </span>
-                      </h3>
+                      </h2>
                       <p className="text-xs sm:text-sm text-white/85">
                         {isVi ? "Chạy 100% cục bộ trên 8 Agent CLI." : "Computed 100% locally across your coding CLIs."}
                       </p>
@@ -715,13 +718,14 @@ export function WrappedStoryPreview() {
                       ].map((s, idx) => (
                         <div
                           key={s.k}
+                          data-impeccable-ignore="hard-offset-shadow"
                           className={`tw-bounce rounded-xl border-2 p-3 ${tok.boldCardBg}`}
                           style={{
                             ...gumCardStyle,
                             animationDelay: `${(idx + 1) * 65}ms`,
                           }}
                         >
-                          <div className="font-mono text-[9px] font-bold text-white/80">{s.k}</div>
+                          <div className="font-mono text-[11px] font-bold text-white/80">{s.k}</div>
                           <div className="font-mono text-xl font-black tai-tabular mt-1">
                             <CountUpNumber target={s.v} suffix={s.suffix} slideKey={slide} />
                           </div>
@@ -735,14 +739,15 @@ export function WrappedStoryPreview() {
                   <div className={`relative z-10 grid gap-5 items-center ${isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"}`}>
                     <div className={`${isMobile ? "" : "lg:col-span-5"} space-y-3 tw-bounce`}>
                       <span
-                        className="inline-block px-2.5 py-1 rounded-md border-2 font-mono text-[10px] font-black text-white"
+                        data-impeccable-ignore="hard-offset-shadow"
+                        className="inline-block px-2.5 py-1 rounded-md border-2 font-mono text-[11px] font-black text-white"
                         style={{ ...gumCardStyle, backgroundColor: tok.accentHex }}
                       >
                         02 / MULTI-AGENT MIX
                       </span>
-                      <h3 className={`font-black tracking-tight ${isMobile ? "text-2xl" : "text-3xl"}`}>
+                      <h2 className={`font-black tracking-tight ${isMobile ? "text-2xl" : "text-3xl"}`}>
                         Top Co-Pilot: <span className="underline decoration-4">CLAUDE / AGY</span>
-                      </h3>
+                      </h2>
                     </div>
 
                     <div className={`${isMobile ? "" : "lg:col-span-7"} space-y-2.5`}>
@@ -778,25 +783,31 @@ export function WrappedStoryPreview() {
                   <div className={`relative z-10 grid gap-5 items-center ${isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"}`}>
                     <div className={`${isMobile ? "" : "lg:col-span-7"} space-y-3 tw-bounce`}>
                       <span
-                        className="inline-block px-2.5 py-1 rounded-md bg-white text-[#06122B] border-2 font-mono text-[10px] font-black"
+                        data-impeccable-ignore="hard-offset-shadow"
+                        className="inline-block px-2.5 py-1 rounded-md bg-white text-[#06122B] border-2 font-mono text-[11px] font-black"
                         style={gumCardStyle}
                       >
                         03 / PROMPT CACHE EFFICIENCY
                       </span>
-                      <h3 className={`font-black tracking-tight ${isMobile ? "text-2xl" : "text-3xl sm:text-4xl"}`}>
+                      <h2 className={`font-black tracking-tight ${isMobile ? "text-2xl" : "text-3xl sm:text-4xl"}`}>
                         {d.totalTokensLabel} tokens ·{" "}
                         <span className="text-[#70D6FF]">
                           <CountUpNumber target={d.cacheHitRatioPct} decimals={1} suffix="%" slideKey={slide} /> saved
                         </span>
-                      </h3>
+                      </h2>
                       <div className="grid grid-cols-3 gap-2 font-mono">
                         {[
                           { k: "INPUT", v: d.inputTokensLabel },
                           { k: "CACHE", v: d.cacheReadLabel },
                           { k: "OUTPUT", v: d.outputTokensLabel },
                         ].map((m) => (
-                          <div key={m.k} className={`rounded-xl border-2 p-2.5 ${tok.boldCardBg}`} style={gumCardStyle}>
-                            <div className="text-[9px] text-white/80 font-bold">{m.k}</div>
+                          <div
+                            key={m.k}
+                            data-impeccable-ignore="hard-offset-shadow"
+                            className={`rounded-xl border-2 p-2.5 ${tok.boldCardBg}`}
+                            style={gumCardStyle}
+                          >
+                            <div className="text-[11px] text-white/80 font-bold">{m.k}</div>
                             <div className="text-sm sm:text-base font-black mt-0.5">{m.v}</div>
                           </div>
                         ))}
@@ -804,10 +815,11 @@ export function WrappedStoryPreview() {
                     </div>
 
                     <div
+                      data-impeccable-ignore="hard-offset-shadow"
                       className={`${isMobile ? "" : "lg:col-span-5"} mx-auto rounded-2xl border-2 p-4 flex flex-col items-center justify-center ${tok.boldCardBg} tw-bounce`}
                       style={gumCardStyle}
                     >
-                      <div className="font-mono text-[10px] font-black text-[#70D6FF]">EST. CACHE SAVINGS</div>
+                      <div className="font-mono text-[11px] font-black text-[#70D6FF]">EST. CACHE SAVINGS</div>
                       <div className="font-mono text-3xl sm:text-4xl font-black mt-1">
                         ~$<CountUpNumber target={d.estimatedCacheSavingsUsd} decimals={2} slideKey={slide} />
                       </div>
@@ -820,14 +832,14 @@ export function WrappedStoryPreview() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span
-                          className="inline-block px-2.5 py-1 rounded-md border-2 font-mono text-[10px] font-black text-white"
+                          className="inline-block px-2.5 py-1 rounded-md border-2 font-mono text-[11px] font-black text-white"
                           style={{ ...gumCardStyle, backgroundColor: tok.accentHex }}
                         >
                           04 / CODING RHYTHM
                         </span>
-                        <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-2">
+                        <h2 className="text-2xl sm:text-3xl font-black tracking-tight mt-2">
                           {d.chronotype} · {String(d.peakHour).padStart(2, "0")}:00
-                        </h3>
+                        </h2>
                       </div>
                     </div>
 
@@ -861,14 +873,14 @@ export function WrappedStoryPreview() {
                   <div className={`relative z-10 grid gap-5 items-center ${isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"}`}>
                     <div className={`${isMobile ? "" : "lg:col-span-5"} space-y-2 tw-bounce`}>
                       <span
-                        className="inline-block px-2.5 py-1 rounded-md bg-white text-[#06122B] border-2 font-mono text-[10px] font-black"
+                        className="inline-block px-2.5 py-1 rounded-md bg-white text-[#06122B] border-2 font-mono text-[11px] font-black"
                         style={gumCardStyle}
                       >
                         05 / TOOL-CALL DNA
                       </span>
-                      <h3 className={`font-black tracking-tight ${isMobile ? "text-2xl" : "text-3xl"}`}>
+                      <h2 className={`font-black tracking-tight ${isMobile ? "text-2xl" : "text-3xl"}`}>
                         {isVi ? "Top công cụ tự vận hành" : "Top local tool invocations"}
-                      </h3>
+                      </h2>
                     </div>
 
                     <div className={`${isMobile ? "grid-cols-1" : "lg:col-span-7 sm:grid-cols-2"} grid gap-2.5 font-mono text-xs`}>
@@ -892,7 +904,7 @@ export function WrappedStoryPreview() {
                   <div className="relative z-10 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 tw-bounce">
                       <span
-                        className="inline-block px-2.5 py-1 rounded-md border-2 font-mono text-[10px] font-black text-white"
+                        className="inline-block px-2.5 py-1 rounded-md border-2 font-mono text-[11px] font-black text-white"
                         style={{ ...gumCardStyle, backgroundColor: tok.accentHex }}
                       >
                         06 / 2026 BEST EMPLOYEES · {d.archetype.toUpperCase()}
@@ -1011,7 +1023,7 @@ export function WrappedStoryPreview() {
             {/* Desktop Monitor Chin */}
             {!isMobile && (
               <div
-                className="border-t-2 px-5 py-2 flex items-center justify-between font-mono text-[10px] font-black tracking-widest"
+                className="border-t-2 px-5 py-2 flex items-center justify-between font-mono text-[11px] font-black tracking-widest"
                 style={{
                   borderColor: tok.ink,
                   backgroundColor: tok.chinBg,
@@ -1032,6 +1044,7 @@ export function WrappedStoryPreview() {
                 style={{ borderColor: tok.ink, backgroundColor: tok.chinBg }}
               />
               <div
+                data-impeccable-ignore="hard-offset-shadow"
                 className="w-56 h-3.5 rounded-md border-[3px]"
                 style={{
                   borderColor: tok.ink,

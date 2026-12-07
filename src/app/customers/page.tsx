@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/tai-ui/icons";
 import { PlatformPageShell, SkeletonCardGrid } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { PLATFORM_ENDPOINTS } from "@/lib/platform/contracts";

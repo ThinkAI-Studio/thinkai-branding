@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/tai-ui/icons";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";

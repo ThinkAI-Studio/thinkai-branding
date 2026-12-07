@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy } from "lucide-react";
+import { ArrowLeft, Check, Copy } from "@/components/tai-ui/icons";
 import { VAULT_SPECIMENS } from "@/data/vault-specimens";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -154,7 +154,7 @@ export function DemoWebsiteShell({
             }`}
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? (isVi ? "Đã sao chép ✓" : "Copied ✓") : isVi ? "Sao chép prompt" : "Copy Prompt"}</span>
+            <span>{copied ? (isVi ? "Đã sao chép" : "Copied") : isVi ? "Sao chép prompt" : "Copy Prompt"}</span>
           </button>
         </div>
       </header>
@@ -199,7 +199,7 @@ export function DemoWebsiteShell({
             }`}
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? (isVi ? "Đã copy ✓" : "Copied ✓") : "Copy Prompt"}</span>
+            <span>{copied ? (isVi ? "Đã copy" : "Copied") : "Copy Prompt"}</span>
           </button>
 
           <Link

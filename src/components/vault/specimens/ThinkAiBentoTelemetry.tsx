@@ -5,7 +5,7 @@
 */
 
 import React from "react";
-import { Activity, AlertTriangle, CheckCircle2, Cpu } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, Cpu } from "@/components/tai-ui/icons";
 import { DemoWebsiteShell } from "./DemoWebsiteShell";
 
 const CLUSTER_NODES = [

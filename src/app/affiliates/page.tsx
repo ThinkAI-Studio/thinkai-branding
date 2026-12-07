@@ -61,7 +61,7 @@ export default function AffiliatesPage() {
             { label: "Payout Ledger", val: "00 TX" },
           ].map((item) => (
             <div key={item.label} className="p-4 rounded-xl bg-[#040507] border border-white/[0.06] space-y-2">
-              <div className="font-mono text-[11px] text-neutral-500 uppercase">{item.label}</div>
+              <div className="font-mono text-[11px] text-neutral-400 uppercase">{item.label}</div>
               <PonytailMetricSlot placeholder={item.val} label="[LEDGER]" />
             </div>
           ))}

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "motion/react";
-import { Waves } from "lucide-react";
+import { Waves } from "@/components/tai-ui/icons";
 import { DemoWebsiteShell } from "./DemoWebsiteShell";
 
 const MAX_RIPPLES = 6;

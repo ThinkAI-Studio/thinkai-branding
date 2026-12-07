@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { X, Sparkles, ArrowUpRight, CheckCircle2, Bell } from "lucide-react";
+import { ArrowUpRight, Bell, CheckCircle2, Clock, X } from "@/components/tai-ui/icons";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useDialogTrap } from "@/hooks/use-dialog-trap";
@@ -31,6 +31,25 @@ export function ApiPendingModal({
 
   useDialogTrap(isOpen, dialogRef, onClose);
 
+  useEffect(() => {
+    if (!isOpen) {
+      queueMicrotask(() => {
+        setSubmitted(false);
+        setErrorMsg(null);
+      });
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    const handleForceClose = () => {
+      onClose();
+    };
+    window.addEventListener("thinkai:close-pending-modals", handleForceClose);
+    return () => {
+      window.removeEventListener("thinkai:close-pending-modals", handleForceClose);
+    };
+  }, [onClose]);
+
   const handleJoinWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
@@ -48,6 +67,11 @@ export function ApiPendingModal({
       } else {
         setSubmitted(true);
         setEmail("");
+        window.dispatchEvent(
+          new CustomEvent("thinkai:coming-soon-prompt", {
+            detail: { label: featureName, mode: "notified" },
+          })
+        );
       }
     } catch {
       setErrorMsg(isVi ? "Không thể gửi đăng ký lúc này." : "Network error while saving request.");
@@ -81,7 +105,7 @@ export function ApiPendingModal({
           >
             <div className="flex items-start justify-between gap-4">
               <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#2985b8]/15 border border-[#2985b8]/40 font-mono text-[11px] text-[#7dd3fc] uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5" />
                 <span>{isVi ? "SẮP TRIỂN KHAI" : "COMING SOON"}</span>
               </div>
               <button

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ArrowUpRight, Bell, Sparkles } from "lucide-react";
+import { ArrowUpRight, Bell, Clock } from "@/components/tai-ui/icons";
 import { projects, upcomingProducts, copy } from "@/data/portfolio";
 import { PonytailCanvasFrame } from "@/components/tai-ui/PonytailPlaceholder";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
@@ -76,11 +76,11 @@ export default function PortfolioPage() {
           <div className="tai-content-stage lg:ml-auto lg:w-[84%] p-6 sm:p-10 space-y-6">
             {/* Compact Header Bar */}
             <RevealBlock className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5 border-b border-white/[0.08]">
-              <div className="text-sm sm:text-base font-bold text-neutral-200">
+              <h2 className="text-sm sm:text-base font-bold text-neutral-200">
                 <LanguageTransition langKey={language} as="span">
                   {t.work.sectionLabel}
                 </LanguageTransition>
-              </div>
+              </h2>
               <LanguageTransition langKey={language} as="span" className="font-mono text-xs text-neutral-400">
                 {t.work.systemsLive}
               </LanguageTransition>
@@ -188,7 +188,7 @@ export default function PortfolioPage() {
             <div data-products-coming-soon="true" className="pt-6 border-t border-white/[0.08] space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#7dd3fc]">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Clock className="w-3.5 h-3.5" />
                   <LanguageTransition langKey={language} as="span">
                     {language === "vi" ? "SẮP RA MẮT · ĐANG PHÁT TRIỂN" : "COMING SOON · IN THE PIPELINE"}
                   </LanguageTransition>
@@ -220,7 +220,7 @@ export default function PortfolioPage() {
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#2985b8]/15 text-[#7dd3fc] border border-[#38bdf8]/30 font-mono text-[11px] uppercase tracking-wider">
-                            <Sparkles className="w-3 h-3" />
+                            <Clock className="w-3 h-3" />
                             <span>{language === "vi" ? `SẮP RA MẮT · ${item.eta}` : `COMING SOON · ${item.eta}`}</span>
                           </span>
                           <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-white/[0.06] text-neutral-300 border border-white/[0.1] font-mono text-[11px]">

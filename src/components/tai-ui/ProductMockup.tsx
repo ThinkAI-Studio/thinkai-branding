@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Lock, Terminal, ShieldCheck, Activity } from "lucide-react";
+import { ArrowUpRight, Lock, Terminal, ShieldCheck, Activity } from "@/components/tai-ui/icons";
 import { TAI_EASE } from "@/lib/motion";
 
 interface ProductMockupProps {
@@ -83,7 +83,7 @@ export function ProductMockup({
         {/* Right: Telemetry Latency Indicator */}
         <div className="hidden sm:flex items-center gap-2 shrink-0 text-[10.5px] font-mono text-white/50">
           <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse tai-led-glow" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 tai-led-glow" />
             LIVE
           </span>
           <span className="text-white/40">24ms</span>

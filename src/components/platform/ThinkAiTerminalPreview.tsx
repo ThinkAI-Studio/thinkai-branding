@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Terminal, CornerDownLeft } from "lucide-react";
+import { Terminal, CornerDownLeft } from "@/components/tai-ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { RevealBlock } from "@/components/tai-ui/MotionPrimitives";
 import { PixelBitmapWord, PixelCaret, PixelDecodeText } from "@/components/tai-ui/PixelMotion";

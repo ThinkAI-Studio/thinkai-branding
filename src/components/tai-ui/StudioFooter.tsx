@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin, Mail, Twitter } from "@/components/tai-ui/icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { profile, copy } from "@/data/portfolio";
 import { OceanStirZone } from "@/components/tai-ui/OceanStirZone";
@@ -133,7 +133,7 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
               </div>
             </div>
 
-            <p className="font-mono text-[11px] text-neutral-500 pt-2">
+            <p className="font-mono text-[11px] text-neutral-400 pt-2">
               © <span suppressHydrationWarning>{new Date().getFullYear()}</span> ThinkAI Studio · Ho Chi Minh City, Vietnam
             </p>
           </div>
@@ -191,13 +191,15 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products/thinkai-ui" className="hover:text-white transition-colors">
-                    ThinkAI UI ↗
+                  <Link href="/products/thinkai-ui" className="inline-flex items-center gap-1 hover:text-white transition-colors">
+                    <span>ThinkAI UI</span>
+                    <ArrowUpRight className="w-3 h-3 shrink-0" />
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products/homelab" className="hover:text-white transition-colors">
-                    HostDeck ↗
+                  <Link href="/products/homelab" className="inline-flex items-center gap-1 hover:text-white transition-colors">
+                    <span>HostDeck</span>
+                    <ArrowUpRight className="w-3 h-3 shrink-0" />
                   </Link>
                 </li>
               </ul>
@@ -252,13 +254,15 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                   </button>
                 </li>
                 <li>
-                  <Link href="/products/wind" className="hover:text-white transition-colors">
-                    Wind Folio ↗
+                  <Link href="/products/wind" className="inline-flex items-center gap-1 hover:text-white transition-colors">
+                    <span>Wind Folio</span>
+                    <ArrowUpRight className="w-3 h-3 shrink-0" />
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products/thinkai" className="hover:text-white transition-colors">
-                    ThinkAI Learning ↗
+                  <Link href="/products/thinkai" className="inline-flex items-center gap-1 hover:text-white transition-colors">
+                    <span>ThinkAI Learning</span>
+                    <ArrowUpRight className="w-3 h-3 shrink-0" />
                   </Link>
                 </li>
                 <li>
@@ -266,9 +270,10 @@ export function StudioFooter({ onOpenAbout, onOpenContact }: StudioFooterProps) 
                     href="/NguyenBinhMinh-DevOpsEngineer-2026.pdf"
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1 hover:text-white transition-colors"
                   >
-                    DevOps CV (PDF) ↗
+                    <span>DevOps CV (PDF)</span>
+                    <ArrowUpRight className="w-3 h-3 shrink-0" />
                   </a>
                 </li>
               </ul>

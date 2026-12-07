@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { notFound, useParams } from "next/navigation";
 import { VAULT_SPECIMENS } from "@/data/vault-specimens";
+import { ArrowLeft } from "@/components/tai-ui/icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { ThinkAiOrbitalRadar } from "@/components/vault/specimens/ThinkAiOrbitalRadar";
 import { ThinkAiTopographicContours } from "@/components/vault/specimens/ThinkAiTopographicContours";
@@ -75,8 +76,9 @@ function ThinkAiResearchPreview() {
   return (
     <main className="min-h-screen bg-[#010103] text-white px-5 py-10 sm:px-10 sm:py-16">
       <div className="mx-auto max-w-5xl">
-        <a href="/moc-ban" className="font-mono text-xs text-sky-300 hover:text-white">
-          {isVi ? "← Mộc Bản" : "← Woodblock"}
+        <a href="/moc-ban" className="inline-flex items-center gap-1.5 font-mono text-xs text-sky-300 hover:text-white">
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>{isVi ? "Mộc Bản" : "Woodblock"}</span>
         </a>
         <div className="mt-16 max-w-3xl">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-sky-300">

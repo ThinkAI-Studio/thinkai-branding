@@ -9,10 +9,10 @@ import {
   CheckCircle2,
   Inbox,
   Layers,
-  Megaphone,
+  Radio,
   ShieldCheck,
   X,
-} from "lucide-react";
+} from "@/components/tai-ui/icons";
 import type { BookingStatus, CalendarStoreData } from "@/lib/calendar-store";
 import type { StudioStoreData } from "@/lib/studio-store";
 import { getTodayInHcmc } from "@/lib/time-utils";
@@ -124,7 +124,7 @@ export function AdminOverviewTab({
       label: isVi ? "Banner thông báo" : "Announcement Banner",
       active: Boolean(studioStore?.announcement.enabled),
       onClick: onToggleAnnouncement,
-      icon: Megaphone,
+      icon: Radio,
     },
     {
       label: isVi ? "Calendar công khai" : "Public #calendar",

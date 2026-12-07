@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Copy, Megaphone, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Radio, X } from "@/components/tai-ui/icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { getWrappedRunOncePrompt } from "@/data/wrapped-prompts";
 import type { PublicStudioPayload } from "@/lib/studio-store";
@@ -56,7 +56,7 @@ export function SiteAnnouncementBar() {
           className="flex items-center gap-2.5 text-neutral-200 hover:text-white transition-colors min-w-0 flex-1"
         >
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#2985b8]/20 text-[#7dd3fc] font-bold uppercase shrink-0">
-            <Megaphone className="w-3 h-3" />
+            <Radio className="w-3 h-3" />
             {badge}
           </span>
           <span className="truncate">{text}</span>

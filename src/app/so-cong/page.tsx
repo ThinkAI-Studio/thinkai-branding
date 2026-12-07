@@ -3,14 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
-  ExternalLink,
-  PlugZap,
+  Plug,
   ShieldCheck,
   Terminal,
-} from "lucide-react";
+} from "@/components/tai-ui/icons";
 import { PlatformPageShell } from "@/components/platform/PlatformSkeleton";
 import { WrappedStoryPreview } from "@/components/wrapped/WrappedStoryPreview";
 import {
@@ -81,7 +81,7 @@ export default function WrappedPage() {
                 promptMode === "mcp" ? "bg-white text-black" : "text-neutral-400 hover:text-white"
               }`}
             >
-              <PlugZap className="w-3.5 h-3.5" />
+              <Plug className="w-3.5 h-3.5" />
               <span>{isVi ? "Cài MCP Server + /wrap" : "Install MCP + /wrap"}</span>
             </button>
           </div>
@@ -94,7 +94,7 @@ export default function WrappedPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.14] font-mono text-xs font-semibold text-neutral-200 hover:text-white transition-colors"
             >
               <span>GitHub · ThinkAI-Studio/tai-wrapped</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
 
             <button
@@ -126,7 +126,7 @@ export default function WrappedPage() {
             <span className="truncate">
               {isVi ? "Xem Agent Instruction đầy đủ" : "View full Agent Instruction"}
             </span>
-            <span className="hidden sm:inline text-neutral-500 shrink-0">
+            <span className="hidden sm:inline text-neutral-400 shrink-0">
               · {instructionText.split("\n").length} {isVi ? "dòng" : "lines"}
             </span>
           </span>
@@ -195,11 +195,11 @@ export default function WrappedPage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-mono text-xs font-bold text-white">{agent.name}</h3>
-                <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] font-mono text-[10px] text-[#7dd3fc]">
+                <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] font-mono text-[11px] text-[#7dd3fc]">
                   {agent.format}
                 </span>
               </div>
-              <p className="font-mono text-[10px] text-neutral-400 truncate" title={agent.sourcePath}>
+              <p className="font-mono text-[11px] text-neutral-400 truncate" title={agent.sourcePath}>
                 {agent.sourcePath}
               </p>
               <p className="font-mono text-[11px] text-neutral-300">{agent.metrics}</p>

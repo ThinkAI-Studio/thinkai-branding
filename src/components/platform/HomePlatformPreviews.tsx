@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Layers, Cpu } from "lucide-react";
+import { ArrowUpRight, Layers, Cpu } from "@/components/tai-ui/icons";
 import { motion } from "motion/react";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
 import { RevealBlock, StaggerContainer, StaggerCard } from "@/components/tai-ui/MotionPrimitives";
@@ -73,7 +73,7 @@ export function HomeCoursesPreview() {
                     </div>
 
                     <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between">
-                      <span className="font-mono text-[11px] text-neutral-500">
+                      <span className="font-mono text-[11px] text-neutral-400">
                         {isVi ? "BẢN STUDIO" : "STUDIO EDITION"}
                       </span>
                       <button
@@ -220,7 +220,7 @@ export function HomeVaultPreview() {
                           <PonytailTextLine
                             pattern={liveItem ? `:: + / ${liveItem.title}` : tab === "templates" ? ":: + / UI-KIT-0" + (i + 1) : ":: + / AGENT-SPEC-0" + (i + 1)}
                           />
-                          <span className="font-mono text-[10px] text-[#7dd3fc] uppercase shrink-0 ml-2">
+                          <span className="font-mono text-[11px] text-[#7dd3fc] uppercase shrink-0 ml-2">
                             {liveItem ? liveItem.license : tab === "templates" ? "NEXT.JS" : "SKILL.MD"}
                           </span>
                         </div>
@@ -236,7 +236,7 @@ export function HomeVaultPreview() {
                       </div>
 
                       <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                        <span className="font-mono text-[10px] text-neutral-500">
+                        <span className="font-mono text-[11px] text-neutral-400">
                           {liveItem
                             ? isVi ? liveItem.statusVi : liveItem.statusEn
                             : isVi ? "SẮP TRIỂN KHAI" : "COMING SOON"}

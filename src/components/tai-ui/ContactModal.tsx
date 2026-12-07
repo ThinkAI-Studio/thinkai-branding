@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { Copy, Check, ExternalLink, Mail, Download, FileText } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download, FileText, Mail } from "@/components/tai-ui/icons";
 import { ButtonTextRoll } from "./ButtonTextRoll";
 import { WipeButton } from "./WipeButton";
 import { useDialogTrap } from "@/hooks/use-dialog-trap";
@@ -187,7 +187,7 @@ export function ContactModal({ isOpen, onClose, lang = "en" }: ContactModalProps
               >
                 <Mail className="w-4 h-4 shrink-0" />
                 <span>{t.openGmail}</span>
-                <ExternalLink className="w-3 h-3 text-neutral-400" />
+                <ArrowUpRight className="w-3 h-3 text-neutral-400" />
               </WipeButton>
 
               <WipeButton
@@ -202,7 +202,7 @@ export function ContactModal({ isOpen, onClose, lang = "en" }: ContactModalProps
               >
                 <Mail className="w-4 h-4 shrink-0" />
                 <span>{t.defaultMail}</span>
-                <ExternalLink className="w-3 h-3 text-neutral-400" />
+                <ArrowUpRight className="w-3 h-3 text-neutral-400" />
               </WipeButton>
             </div>
 
@@ -253,18 +253,20 @@ export function ContactModal({ isOpen, onClose, lang = "en" }: ContactModalProps
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
                 >
-                  GitHub ↗
+                  <span>GitHub</span>
+                  <ArrowUpRight className="w-3 h-3 shrink-0" />
                 </a>
                 <span>·</span>
                 <a
                   href={profile.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
                 >
-                  LinkedIn ↗
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="w-3 h-3 shrink-0" />
                 </a>
               </div>
             </div>

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Download, Moon, Sun } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Download, Moon, Sun } from "@/components/tai-ui/icons";
 import { profile, copy } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 import { RevealBlock, StaggerContainer, StaggerCard } from "@/components/tai-ui/MotionPrimitives";
@@ -132,7 +132,7 @@ export default function AboutPage() {
                     SYSTEMS ENGINEER · THINKAI STUDIO
                   </span>
                   <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-[11px] font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 tai-led-glow" />
                     VERON GROUP · NOV 2026
                   </span>
                 </div>

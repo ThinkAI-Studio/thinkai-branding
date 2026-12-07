@@ -5,10 +5,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
+  ArrowUpRight,
   Bell,
-  Bot,
   Calendar as CalendarIcon,
   Check,
+  Cpu,
   Download,
   Edit3,
   FileText,
@@ -29,7 +30,7 @@ import {
   LogOut,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/tai-ui/icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { getTodayInHcmc } from "@/lib/time-utils";
 import { AdminOverviewTab, type StudioHealth } from "@/components/admin/AdminOverviewTab";
@@ -479,7 +480,7 @@ export default function AdminDashboardPage() {
         items: [
           {
             id: "assistant" as const,
-            icon: Bot,
+            icon: Cpu,
             label: "TAI Harness (AI)",
             badge: assistantMeta?.telemetry.totalRequests ?? 0,
             badgeTone: "neutral" as const,
@@ -642,7 +643,12 @@ export default function AdminDashboardPage() {
             className="w-full flex items-center justify-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] font-mono text-[11px] font-bold text-neutral-300 hover:text-white transition-colors"
           >
             <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
-            {!sidebarCollapsed && <span>{isVi ? "Xem lịch công khai" : "Public Site ↗"}</span>}
+            {!sidebarCollapsed && (
+              <span className="inline-flex items-center gap-1">
+                <span>{isVi ? "Xem lịch công khai" : "Public Site"}</span>
+                {!isVi && <ArrowUpRight className="w-3 h-3 shrink-0" />}
+              </span>
+            )}
           </Link>
         </div>
       </aside>

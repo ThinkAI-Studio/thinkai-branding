@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/tai-ui/icons";
 import { PlatformPageShell, SkeletonCourseList } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
@@ -77,7 +77,7 @@ export default function CoursesPage() {
                   </div>
 
                   <div className="space-y-2.5 flex-1 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                       <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.1] text-neutral-300">
                         {course.level}
                       </span>
@@ -102,7 +102,7 @@ export default function CoursesPage() {
                       {course.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="font-mono text-[10px] text-neutral-500"
+                          className="font-mono text-[11px] text-neutral-400"
                         >
                           [{tag}]
                         </span>

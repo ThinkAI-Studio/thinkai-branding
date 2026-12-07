@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/tai-ui/icons";
 import { reviews } from "@/data/reviews";
 import { useLanguage } from "@/context/LanguageContext";
 import { SpotlightGroup } from "@/components/tai-ui/SpotlightCard";
@@ -40,11 +40,11 @@ function ReviewCard({
           <span className="w-8 h-8 rounded-lg bg-[#2985b8]/15 border border-[#38bdf8]/30 flex items-center justify-center font-mono text-[11px] font-bold text-[#e8f6ff] shrink-0 transition-transform duration-200 group-hover:scale-105">
             {getInitials(authorName)}
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 truncate">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400 truncate">
             {review.role[language]}
           </span>
         </div>
-        <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] text-[#7dd3fc] shrink-0">
+        <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] text-[#7dd3fc] shrink-0">
           {review.product}
         </span>
       </div>
@@ -55,7 +55,7 @@ function ReviewCard({
 
       <figcaption className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-white">{authorName}</span>
-        <span className="font-mono text-[10px] text-neutral-500 tai-tabular">
+        <span className="font-mono text-[11px] text-neutral-400 tai-tabular">
           {indexLabel}
         </span>
       </figcaption>
@@ -101,7 +101,7 @@ export function ReviewMarquee() {
               className="min-h-[40px] min-w-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-xs font-mono font-semibold text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
             >
               {isPaused ? (
-                <span aria-hidden="true" className="text-[10px]">▶</span>
+                <span aria-hidden="true" className="text-[11px]">▶</span>
               ) : (
                 <span aria-hidden="true" className="flex gap-0.5">
                   <span className="block w-1 h-3 bg-current rounded-sm" />

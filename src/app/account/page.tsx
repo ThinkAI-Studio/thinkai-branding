@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { KeyRound, User, Bookmark, CreditCard } from "lucide-react";
+import { KeyRound, User, Bookmark, CreditCard } from "@/components/tai-ui/icons";
 import { PlatformPageShell } from "@/components/platform/PlatformSkeleton";
 import { ApiPendingModal } from "@/components/platform/ApiPendingModal";
 import { PonytailCanvasFrame, PonytailTextLine } from "@/components/tai-ui/PonytailPlaceholder";

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Download, Mail, Search, Trash2 } from "lucide-react";
+import { Download, Mail, Search, Trash2 } from "@/components/tai-ui/icons";
 import type { WaitlistEntry, WaitlistStatus } from "@/lib/studio-store";
 
 interface AdminWaitlistTabProps {

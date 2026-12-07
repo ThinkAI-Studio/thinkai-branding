@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, KeyRound, Lock } from "lucide-react";
+import { ArrowLeft, KeyRound, Lock } from "@/components/tai-ui/icons";
 import { useLanguage } from "@/context/LanguageContext";
 
 function sanitizeNextPath(raw: string | null): string {

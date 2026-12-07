@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "@/components/tai-ui/icons";
 import type { CatalogModule, CatalogStatus, StudioCatalogItem } from "@/lib/studio-store";
 
 interface AdminCatalogTabProps {

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Code2 } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Code2 } from "@/components/tai-ui/icons";
 import { PlatformPageShell } from "@/components/platform/PlatformSkeleton";
 import { useLanguage } from "@/context/LanguageContext";
 

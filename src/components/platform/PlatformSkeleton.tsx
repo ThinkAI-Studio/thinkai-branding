@@ -58,7 +58,7 @@ export function PlatformPageShell({
             </div>
 
             <h1 className="tai-heading-hero text-white tracking-[-0.03em]">{title}</h1>
-            <p className="max-w-2xl text-sm sm:text-base text-neutral-400 leading-relaxed">
+            <p className="max-w-[65ch] text-sm sm:text-base text-neutral-400 leading-relaxed">
               {subtitle}
             </p>
           </div>
@@ -100,7 +100,7 @@ export function SkeletonCardGrid({
               <PonytailCanvasFrame code={`MOD-0${i + 1}`} label="SPECIMEN PREVIEW" heightClass="h-36" rows={5} />
               <div className="flex items-center justify-between gap-2">
                 <PonytailTextLine pattern=":: + / MODULE-NAME" />
-                <span className="font-mono text-[10px] text-[#7dd3fc] shrink-0">
+                <span className="font-mono text-[11px] text-[#7dd3fc] shrink-0">
                   {language === "vi" ? "[SẮP RA MẮT]" : "[COMING SOON]"}
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function SkeletonCardGrid({
               </div>
             </div>
             <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-              <span className="font-mono text-[10px] text-neutral-500">STUDIO EDITION</span>
+              <span className="font-mono text-[11px] text-neutral-400">STUDIO EDITION</span>
               <button
                 type="button"
                 data-coming-soon="Platform module"
@@ -146,15 +146,15 @@ export function SkeletonCourseList({
           className="tai-spotlight-card tai-micro-bevel rounded-xl bg-[#101216] border border-white/[0.08] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
         >
           <div className="flex items-center gap-4 flex-1">
-            <div className="w-16 h-16 rounded-lg bg-[#040507] border border-white/[0.08] flex items-center justify-center font-mono text-[10px] text-neutral-500 shrink-0">
+            <div className="w-16 h-16 rounded-lg bg-[#040507] border border-white/[0.08] flex items-center justify-center font-mono text-[11px] text-neutral-400 shrink-0">
               +0{i + 1}+
             </div>
             <div className="space-y-2 flex-1 max-w-xl">
               <PonytailTextLine pattern={`:: + / TRACK-0${i + 1} · [CURRICULUM]`} />
               <PonytailTextLine pattern=". : + / = - . : + / = - . : + / = -" />
               <div className="flex gap-3">
-                <span className="font-mono text-[10px] text-neutral-500">[SYSTEMS]</span>
-                <span className="font-mono text-[10px] text-neutral-500">[LABS]</span>
+                <span className="font-mono text-[11px] text-neutral-400">[SYSTEMS]</span>
+                <span className="font-mono text-[11px] text-neutral-400">[LABS]</span>
               </div>
             </div>
           </div>

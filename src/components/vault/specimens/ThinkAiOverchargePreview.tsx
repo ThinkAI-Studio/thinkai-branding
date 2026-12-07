@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { Flame } from "lucide-react";
+import { Gauge } from "@/components/tai-ui/icons";
 import { DemoWebsiteShell } from "./DemoWebsiteShell";
 
 const EMBER_GLYPHS = ["$", ">", "{", "}", "[", "]", "|", "#", "~", "*"] as const;
@@ -199,7 +199,7 @@ export function ThinkAiOverchargePreview({
               : "bg-[#07090f]/90 border-white/[0.16] text-neutral-200 hover:border-white/30"
           }`}
         >
-          <Flame className="w-3.5 h-3.5 text-[#f97316]" />
+          <Gauge className="w-3.5 h-3.5 text-[#f97316]" />
           <span>{speedMode === "turbo" ? "Turbo 1.85x" : "Steady Flow"}</span>
         </button>
       }

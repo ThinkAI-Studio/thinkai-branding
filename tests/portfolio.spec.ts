@@ -224,10 +224,41 @@ test("coming-soon actions show a ThinkAI notice and launch the offline runner", 
   await page.goto("/customers");
   await page.locator("[data-coming-soon]").first().click();
   await expect(page.getByRole("status")).toBeVisible();
+  await page.getByTestId("coming-soon-stay-btn").click();
+  await expect(page).toHaveURL(/\/customers$/);
+  await expect(page.getByRole("status")).toHaveCount(0);
+
+  await page.locator("[data-coming-soon]").first().click();
+  await expect(page.getByRole("status")).toBeVisible();
   await page.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
-  await expect(page).toHaveURL(/\/offline\?from=/);
+  await expect(page).toHaveURL(/\/offline$/);
+  await expect(page.getByRole("status")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Ship it anyway|Vẫn ship thôi/i })).toBeVisible();
   await expect(page.locator("canvas")).toBeVisible();
+});
+
+test("offline ASCII runner launches directly on /offline and supports arcade controls", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("/offline");
+  const badge = page.getByTestId("offline-context-badge");
+  await expect(badge).toContainText(/IN THE PIPELINE|ĐANG HOÀN THIỆN/);
+  await expect(page.getByRole("heading", { name: /Ship it anyway|Vẫn ship thôi/i })).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("runner-jump-btn")).toBeVisible();
+  await expect(page.getByTestId("runner-duck-btn")).toBeVisible();
+  await expect(page.getByTestId("runner-sound-btn")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    .toBe(true);
+
+  await page.keyboard.press("Space");
+  await page.keyboard.down("ArrowDown");
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.press("r");
+  await page.getByTestId("runner-sound-btn").click();
+  await expect(errors).toEqual([]);
 });
 
 test("Work Ledger Studio parses a selected JSONL file locally", async ({ page }) => {
@@ -624,7 +655,8 @@ test("coming-soon game route preserves waitlist records in the /admin control pl
   await page.getByRole("button", { name: /Download Template|Tải Template/i }).first().click();
   await expect(page.getByRole("status")).toBeVisible();
   await page.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
-  await expect(page).toHaveURL(/\/offline\?from=/);
+  await expect(page).toHaveURL(/\/offline$/);
+  await expect(page.getByRole("status")).toHaveCount(0);
   await page.request.post("/api/waitlist", {
     data: { email: "e2e-waitlist@thinkai.id.vn", feature: "Woodblock bundle" },
   });
@@ -781,6 +813,12 @@ test("#products displays Coming Soon pipeline cards wired to waitlist modal", as
   await dialog.getByPlaceholder(/Enter your email|Email nhận thông báo/i).fill("e2e-products@thinkai.id.vn");
   await dialog.getByRole("button", { name: /Notify Me|Nhận thông báo/i }).click();
   await expect(dialog.getByTestId("waitlist-confirmation")).toBeVisible();
+
+  const statusPrompt = page.getByRole("status");
+  await expect(statusPrompt).toBeVisible();
+  await statusPrompt.getByRole("button", { name: /Play now|Chơi ngay/i }).click({ force: true });
+  await expect(page).toHaveURL(/\/offline$/);
+  await expect(page.getByRole("status")).toHaveCount(0);
 
   await page.request.patch("/api/studio", {
     headers: ADMIN_AUTH_HEADERS,
